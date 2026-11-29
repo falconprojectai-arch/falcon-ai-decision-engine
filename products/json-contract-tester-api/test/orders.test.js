@@ -23,6 +23,9 @@ test('paid and refunded states have strict manual evidence gates',async()=>{
  assert.match(src,/token!==USDC_BASE/);
  assert.match(src,/recipient!==RECEIVER_BASE/);
  assert.match(src,/conf<12/);
+ assert.match(src,/receiptStatus!=='success'/);
+ assert.match(src,/refundRecipient!==payer/);
+ assert.match(src,/Number\(refundAmount\)>Number\(found.amount_usdc\)/);
  assert.match(src,/status==='refunded'/);
  assert.match(src,/warning:'The API records operator assertions/);
 });
