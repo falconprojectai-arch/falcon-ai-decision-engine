@@ -60,7 +60,7 @@ A Cloudflare D1-backed order register is being provisioned by the Worker deploym
 
 The D1 migration is `migrations/0001_orders.sql`. It creates orders, unique idempotency and transaction-hash constraints, and an event-history table. Paid and refunded status updates require explicit reconciliation fields, but the API does not independently query BaseScan; the operator must verify chain evidence. The audit table is append-only through this API, not cryptographically immutable against Cloudflare account administrators.
 
-**Deployment gate:** set a high-entropy `ORDERS_ADMIN_TOKEN` as a GitHub Actions repository secret before the Worker deployment can proceed. Do not reuse a wallet seed, password, or any existing API credential. Payments remain paused; this API does not activate x402 checkout.
+**Runtime secret:** set a high-entropy `ORDERS_ADMIN_TOKEN` as a Cloudflare Worker secret for this Worker (for example, `npx wrangler secret put ORDERS_ADMIN_TOKEN` from this product directory, or via the Cloudflare dashboard). The deploy workflow does not read this value from GitHub Actions secrets and does not provision it. The API rejects admin requests unless the runtime secret is present and at least 32 characters long. Never put its value in the repository, browser code, customer messages, or logs. Payments remain paused; this API does not activate x402 checkout.
 
 ## Hosting and privacy
 
