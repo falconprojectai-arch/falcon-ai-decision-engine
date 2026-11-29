@@ -119,7 +119,7 @@ jobs:
           test -n "$db_id"
           jq --arg id "$db_id" '.d1_databases=[{"binding":"ORDERS_DB","database_name":"falcon-payment-orders","database_id":$id,"migrations_dir":"migrations"}]' wrangler.jsonc > wrangler.deploy.jsonc
           echo "D1_DATABASE_ID=$db_id" >> "$GITHUB_ENV"
-          npx wrangler d1 execute falcon-payment-orders --remote --file migrations/0001_orders.sql --config wrangler.deploy.jsonc
+          npx wrangler d1 execute falcon-payment-orders --remote --yes --file migrations/0001_orders.sql --config wrangler.deploy.jsonc
 
       - name: Deploy Worker
         working-directory: products/json-contract-tester-api
