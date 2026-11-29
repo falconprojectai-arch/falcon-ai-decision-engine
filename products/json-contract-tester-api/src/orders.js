@@ -25,11 +25,13 @@ async function audit(db,orderId,eventType,oldStatus,newStatus,details={}){
     .bind(crypto.randomUUID(),orderId,eventType,oldStatus,newStatus,'admin_api',JSON.stringify(details),new Date().toISOString()).run();
 }
 export function registerOrderRoutes(app){
-  app.use('/v1/admin/orders',async(c,next)=>{
+  const adminAuth=async(c,next)=>{
     if(!await authorized(c))return json(c,{error:'Unauthorized.'},401);
     if(!c.env.ORDERS_DB)return json(c,{error:'Order database is not configured.'},503);
     return next();
-  });
+  };
+  app.use('/v1/admin/orders',adminAuth);
+  app.use('/v1/admin/orders/*',adminAuth);
   app.get('/v1/admin/orders',async c=>{
     const limit=Math.min(100,Math.max(1,Number(c.req.query('limit')||50)));
     const result=await c.env.ORDERS_DB.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT ?').bind(limit).all();
