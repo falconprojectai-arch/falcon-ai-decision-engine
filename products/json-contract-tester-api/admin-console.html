@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>پنل تست امن سفارش‌ها</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#10151d;color:#edf2f7}
+*{box-sizing:border-box}body{margin:0;padding:20px 14px;max-width:720px;margin-inline:auto}
+main{background:#192330;border:1px solid #344253;border-radius:16px;padding:20px}
+h1{font-size:1.35rem;margin:0 0 8px}p{line-height:1.8;color:#c4cfdb}
+label{display:block;margin:18px 0 8px;font-weight:650}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #506176;background:#0e1722;color:#fff;font-size:16px}
+button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:10px;background:#2775cf;color:white;font-weight:700;font-size:16px}
+button:disabled{opacity:.55}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1119;border:1px solid #344253;padding:14px;border-radius:10px;min-height:90px;direction:ltr;text-align:left;color:#d9e7f5}
+.small{font-size:.9rem;color:#aebdce}.warn{border-right:3px solid #d39a35;padding-right:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>پنل تست امن سفارش‌ها</h1>
+<p>این ابزار فقط API مدیریتی پروژه را آزمایش می‌کند. هیچ پرداخت، امضا یا انتقالی انجام نمی‌دهد.</p>
+<p class="warn">توکن فقط در حافظه همین صفحه استفاده می‌شود؛ در URL، فایل، کوکی یا Local Storage ذخیره نمی‌شود. بعد از اجرای تست، فیلد توکن پاک می‌شود. فقط روی دامنه رسمی GitHub Pages پروژه از آن استفاده کن.</p>
+<label for="token">ORDERS_ADMIN_TOKEN</label>
+<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="توکن را اینجا وارد کن">
+<button id="run">اجرای تست‌ها</button>
+<p class="small">تست‌ها: احراز هویت، ایجاد یک سفارش آزمایشی ۰٫۱۰ USDC، رد کلید تکراری، فهرست سفارش‌ها و Audit Events.</p>
+<h2 style="font-size:1.05rem">نتیجه</h2>
+<pre id="output" aria-live="polite">آماده اجرا</pre>
+</main>
+<script>
+(() => {
+  const API = "https://json-contract-tester-api.falcon-project-ai.workers.dev";
+  const tokenInput = document.getElementById("token");
+  const button = document.getElementById("run");
+  const output = document.getElementById("output");
+  const show = (lines) => { output.textContent = lines.join("\n"); };
+  button.addEventListener("click", async () => {
+    let token = tokenInput.value.trim();
+    tokenInput.value = "";
+    if (token.length < 32) { show(["FAILED: توکن معتبر به نظر نمی‌رسد (حداقل ۳۲ کاراکتر)."]); token = ""; return; }
+    button.disabled = true;
+    const lines = ["شروع تست؛ هیچ پرداختی انجام نمی‌شود."];
+    const headers = { "Authorization": "Bearer " + token, "Content-Type": "application/json" };
+    const key = "mobile-smoke-" + crypto.randomUUID();
+    let orderId = "";
+    try {
+      const create = await fetch(API + "/v1/admin/orders", {
+        method: "POST", headers: { ...headers, "Idempotency-Key": key },
+        body: JSON.stringify({ customer_ref: "mobile-smoke-test", amount_usdc: "0.10" })
+      });
+      const created = await create.json().catch(() => ({}));
+      if (create.status !== 201 || !created.id) throw new Error("ایجاد سفارش ناموفق؛ HTTP " + create.status + " — " + (created.error || "پاسخ نامعتبر"));
+      orderId = created.id;
+      lines.push("PASS — احراز هویت و ایجاد سفارش آزمایشی (HTTP 201).");
+      lines.push("Order ID: " + orderId);
+
+      const duplicate = await fetch(API + "/v1/admin/orders", {
+        method: "POST", headers: { ...headers, "Idempotency-Key": key },
+        body: JSON.stringify({ customer_ref: "mobile-smoke-test", amount_usdc: "0.10" })
+      });
+      const duplicateBody = await duplicate.json().catch(() => ({}));
+      if (duplicate.status !== 409) throw new Error("تست Idempotency ناموفق؛ انتظار HTTP 409، دریافت " + duplicate.status + " — " + (duplicateBody.error || ""));
+      lines.push("PASS — کلید تکراری با HTTP 409 رد شد.");
+
+      const listResponse = await fetch(API + "/v1/admin/orders?limit=100", { headers });
+      const listBody = await listResponse.json().catch(() => ({}));
+      if (!listResponse.ok || !Array.isArray(listBody.orders) || !listBody.orders.some(x => x.id === orderId))
+        throw new Error("سفارش در فهرست پیدا نشد؛ HTTP " + listResponse.status);
+      lines.push("PASS — سفارش در فهرست D1 پیدا شد.");
+
+      const eventsResponse = await fetch(API + "/v1/admin/orders/" + encodeURIComponent(orderId) + "/events", { headers });
+      const eventsBody = await eventsResponse.json().catch(() => ({}));
+      if (!eventsResponse.ok || !Array.isArray(eventsBody.events) || !eventsBody.events.some(x => x.event_type === "order_created"))
+        throw new Error("رویداد ایجاد سفارش در Audit Log پیدا نشد؛ HTTP " + eventsResponse.status);
+      lines.push("PASS — رویداد order_created در Audit Log ثبت شده.");
+      lines.push("پایان: ۴ تست موفق. سفارش آزمایشی با وضعیت inquiry_only باقی می‌ماند.");
+      show(lines);
+    } catch (error) {
+      lines.push("FAILED — " + error.message);
+      if (orderId) lines.push("سفارش آزمایشی ایجاد شده و برای بررسی باقی مانده است: " + orderId);
+      show(lines);
+    } finally {
+      token = "";
+      for (const k of Object.keys(headers)) headers[k] = "";
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
