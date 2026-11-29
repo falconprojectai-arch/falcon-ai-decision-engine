@@ -62,7 +62,7 @@ Nine distinct skills were validated and published anonymously in two batches on 
 - [JSON Contract Tester — free browser tool](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester/): Validate JSON examples against a documented schema subset locally in the browser. Inputs are processed in the browser and are not uploaded by this tool.
 - [JSON Contract Tester API](https://json-contract-tester-api.falcon-project-ai.workers.dev/): planned machine-to-machine endpoint for validating 1–10 JSON outputs in one batch; currently PAUSED and not available for purchase.
   - Endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch` — currently returns HTTP 503 while payments are disabled.
-  - Reference price: 0.005 USDC per batch on Base Mainnet (`eip155:8453`), not an active offer.
+  - Pricing: no public price or active offer is currently available; prior figures are planning-only.
   - Payment: disabled fail-closed; x402 discovery manifests return HTTP 503. No payment is accepted and no buyer should transfer funds.
   - [Buyer integration guide](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/BUYER_QUICKSTART.md)
   - [OpenAPI specification](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/openapi.yaml)
@@ -135,8 +135,8 @@ Supported subset:
 ## Safe use
 
 - Never submit secrets, personal data, credentials, or confidential production payloads.
-- Inspect the live x402 challenge's network, token, amount, and recipient before authorizing any payment.
-- A HTTP 402 challenge or directory listing is not proof of a completed sale. Count a sale only after a successful 2xx response and a verified settlement receipt.
+- The live API currently exposes no x402 payment challenge; its payment route and manifests return HTTP 503 while paused.
+- A historical HTTP 402 challenge or directory listing is not proof of a completed sale. Count a sale only after a successful paid response and independently verified settlement receipt.
 - The API is experimental; no uptime SLA or full JSON Schema conformance is claimed.
 
 ## Project and status
