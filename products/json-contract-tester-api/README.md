@@ -98,3 +98,10 @@ The live Worker now applies CORS to `/health`, `/.well-known/x402`, `/openapi.js
 - [PayAPI Market submission](https://payapi.market/agent/get?id=54bd4f89-23f8-47e7-b507-039362b51198) — pending review; public lookup currently returns not_found, and no canary result or receipt has been received.
 
 Directory registration is a discovery milestone only. No paid API call or on-chain settlement has been independently verified.
+
+## Mobile admin smoke-test console
+
+A no-dependency, mobile-friendly operator page is available at:
+https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/admin-console.html
+
+It runs only non-payment checks: authenticated order creation (a $0.10 USDC *inquiry record*, not a transfer), duplicate idempotency rejection, order listing, and the creation audit event. The page does not store the bearer token in Local Storage, cookies, or the URL; it clears the password field before making requests and clears its in-memory references when the run ends. The token is sent only in the Authorization header to this project's Worker API. Use only the official HTTPS GitHub Pages URL; do not use the page from an untrusted fork or modified copy. A test order remains in D1 with status `inquiry_only` and should be treated as a test record. The page does not test paid/refund transitions and does not activate payments.
