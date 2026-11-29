@@ -59,15 +59,15 @@ export function registerOrderRoutes(app){
     if(!ALLOWED.has(status))return json(c,{error:'Unsupported order status.'},400);
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
     if(status==='paid_manually_verified'){
-      if(!HASH_RE.test(tx)||token!==USDC_BASE||recipient!==RECEIVER_BASE||!validAmount(received)||Number(received)!==Number(found.amount_usdc)||!/^\\d+$/.test(block)||!Number.isInteger(conf)||conf<12||!evidence.startsWith('https://')||note.length<12)
+      if(!HASH_RE.test(tx)||token!==USDC_BASE||recipient!==RECEIVER_BASE||!ADDRESS_RE.test(payer)||receiptStatus!=='success'||!validAmount(received)||Number(received)!==Number(found.amount_usdc)||!/^\\d+$/.test(block)||!Number.isInteger(conf)||conf<12||!evidence.startsWith('https://')||note.length<12)
         return json(c,{error:'Paid status blocked: provide exact Base USDC contract, verified receiver, exact amount, unique TxID, block, >=12 confirmations, HTTPS evidence URL and operator note.'},422);
     }
-    const refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();
-    if(status==='refunded'&&(!HASH_RE.test(refund)||!validAmount(refundAmount)||!ADDRESS_RE.test(refundRecipient)||!evidence.startsWith('https://')||note.length<12))
+    const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20),refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();
+    if(status==='refunded'&&(!HASH_RE.test(refund)||!validAmount(refundAmount)||!ADDRESS_RE.test(refundRecipient)||!ADDRESS_RE.test(payer)||refundRecipient!==payer||!evidence.startsWith('https://')||note.length<12))
       return json(c,{error:'Refunded status blocked: refund TxID, amount, recipient, HTTPS evidence and operator note are required.'},422);
     try{
-      await db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,refund_tx_hash=?,refund_amount_usdc=?,refund_recipient=?,updated_at=? WHERE id=?`)
-       .bind(status,tx||null,token||null,recipient||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,refund||null,refundAmount||null,refundRecipient||null,new Date().toISOString(),id).run();
+      await db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,refund_tx_hash=?,refund_amount_usdc=?,refund_recipient=?,updated_at=? WHERE id=?`)
+       .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,refund||null,refundAmount||null,refundRecipient||null,new Date().toISOString(),id).run();
       await audit(db,id,'order_updated',found.status,status,{tx_hash:tx||null,refund_tx_hash:refund||null,operator_note:note});
     }catch(e){if(String(e).includes('UNIQUE'))return json(c,{error:'Transaction hash already assigned to another order.'},409);throw e;}
     return json(c,{id,status,updated:true,warning:'The API records operator assertions; it does not independently query BaseScan or prove settlement.'});
