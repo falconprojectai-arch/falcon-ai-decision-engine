@@ -261,7 +261,7 @@ const openApiDocument = {
 app.use('*', cors({
   origin: '*',
   allowMethods: ['GET', 'POST', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'PAYMENT-SIGNATURE'],
+  allowHeaders: ['Content-Type', 'PAYMENT-SIGNATURE', 'Authorization', 'Idempotency-Key'],
   exposeHeaders: ['PAYMENT-REQUIRED', 'PAYMENT-RESPONSE'],
   maxAge: 86400
 }));
