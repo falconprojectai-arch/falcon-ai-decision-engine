@@ -89,8 +89,8 @@ def test_paid_review_page_is_inquiry_only_until_destination_verification():
 
     assert "Reference price · one-time" in source
     assert "Payments are paused." in source
-    assert "does not match the previously documented receiving destination" in source
-    assert "owner control has not been independently verified" in source
+    assert "Wallet ownership has now been verified with a one-time message signature" in source
+    assert "No transaction was sent and no payment was authorized by that ownership check" in source
     assert "$4 amount is a reference price, not a request for payment." in source
     assert "Prepare payment confirmation" not in source
     assert 'id="order-ref"' not in source and 'id="txid"' not in source
