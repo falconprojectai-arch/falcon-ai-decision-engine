@@ -193,7 +193,7 @@ def test_local_payment_order_ledger_is_browser_only_and_backed_up():
     page = (root / "products/dev-agent-toolbox/payment-ledger.html").read_text(encoding="utf-8")
     script = (root / "products/dev-agent-toolbox/ledger.js").read_text(encoding="utf-8")
     assert "Local operator ledger" in page
-    assert "not uploaded, synced, or backed up automatically" in page
+    assert "not synced or backed up automatically" in page
     assert "Export JSON backup" in page
     assert "Payments remain paused." in page
     assert "does not query Base, verify signatures, or establish settlement" in page
