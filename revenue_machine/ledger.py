@@ -15,11 +15,14 @@ _REQUIRED_METRICS = (
 )
 
 
-def append_report(path: Path, report: dict[str, Any]) -> None:
+def append_report(path: Path, report: dict[str, Any]) -> Path:
     """Append one validated dry-run report as a JSON Lines record.
 
     This ledger stores audit metadata only; it does not authorize execution
     or treat revenue claims as verified payments.
+
+    Returns:
+        Path: The path to the ledger file that was written to.
     """
     if report.get("mode") != "dry-run" or report.get("status") != "report_recorded":
         raise ValueError("Only recorded dry-run reports can be added to the ledger.")
@@ -41,6 +44,7 @@ def append_report(path: Path, report: dict[str, Any]) -> None:
         stream.write(record)
         stream.flush()
         os.fsync(stream.fileno())
+    return path
 
 
 def read_reports(path: Path) -> list[dict[str, Any]]:
