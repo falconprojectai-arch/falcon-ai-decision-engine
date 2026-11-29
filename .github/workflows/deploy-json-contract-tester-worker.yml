@@ -107,16 +107,19 @@ jobs:
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
           code="$(curl -sS -o /tmp/d1-list.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api")"
-          test "$code" = "200"
-          jq -e '.success == true' /tmp/d1-list.json >/dev/null
+          echo "Cloudflare D1 list HTTP: $code"
+          if [ "$code" != "200" ]; then jq -c '{success,errors}' /tmp/d1-list.json || true; exit 1; fi
+          if ! jq -e '.success == true' /tmp/d1-list.json >/dev/null; then jq -c '{success,errors}' /tmp/d1-list.json; exit 1; fi
           db_id="$(jq -r '.result[]? | select(.name == "falcon-payment-orders") | .uuid' /tmp/d1-list.json | head -n1)"
           if [ -z "$db_id" ]; then
             code="$(curl -sS -o /tmp/d1-create.json -w '%{http_code}' -X POST "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"name":"falcon-payment-orders","primary_location_hint":"weur","read_replication":{"mode":"disabled"}}')"
-            test "$code" = "200"
-            jq -e '.success == true' /tmp/d1-create.json >/dev/null
+            echo "Cloudflare D1 create HTTP: $code"
+            if [ "$code" != "200" ]; then jq -c '{success,errors}' /tmp/d1-create.json || true; exit 1; fi
+            if ! jq -e '.success == true' /tmp/d1-create.json >/dev/null; then jq -c '{success,errors}' /tmp/d1-create.json; exit 1; fi
             db_id="$(jq -r '.result.uuid' /tmp/d1-create.json)"
           fi
-          test -n "$db_id"
+          if [ -z "$db_id" ]; then echo "D1 database ID was not returned."; exit 1; fi
+          echo "D1 database found or created."
           jq --arg id "$db_id" '.d1_databases=[{"binding":"ORDERS_DB","database_name":"falcon-payment-orders","database_id":$id,"migrations_dir":"migrations"}]' wrangler.jsonc > wrangler.deploy.jsonc
           echo "D1_DATABASE_ID=$db_id" >> "$GITHUB_ENV"
           npx wrangler d1 execute falcon-payment-orders --remote --yes --file migrations/0001_orders.sql --config wrangler.deploy.jsonc
