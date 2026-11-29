@@ -105,3 +105,8 @@ A no-dependency, mobile-friendly operator page is available at:
 https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/admin-console.html
 
 It runs only non-payment checks: authenticated order creation (a $0.10 USDC *inquiry record*, not a transfer), duplicate idempotency rejection, order listing, and the creation audit event. The page does not store the bearer token in Local Storage, cookies, or the URL; it clears the password field before making requests and clears its in-memory references when the run ends. The token is sent only in the Authorization header to this project's Worker API. Use only the official HTTPS GitHub Pages URL; do not use the page from an untrusted fork or modified copy. A test order remains in D1 with status `inquiry_only` and should be treated as a test record. The page does not test paid/refund transitions and does not activate payments.
+
+
+## Admin order API smoke test — 2026-11-30
+
+The mobile admin console operator-reported smoke test passed all four checks: authenticated inquiry creation (HTTP 201), duplicate idempotency rejection (HTTP 409), retrieval from D1 order listing, and retrieval of the `order_created` audit event. Test order: `5ef59174-0a58-400b-a665-0b8d697991cc`, reported status `inquiry_only`. This verifies the operator API path, not payment acceptance or settlement. No payment was made. See [smoke-test evidence](../../reports/ADMIN_ORDER_SMOKE_TEST_2026-11-30.md). Payments remain paused.
