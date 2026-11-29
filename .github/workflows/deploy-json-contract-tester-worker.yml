@@ -88,22 +88,51 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ORDERS_ADMIN_TOKEN: ${{ secrets.ORDERS_ADMIN_TOKEN }}
         run: |
           set -euo pipefail
           missing=()
           [ -n "$CLOUDFLARE_API_TOKEN" ] || missing+=("CLOUDFLARE_API_TOKEN")
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing+=("CLOUDFLARE_ACCOUNT_ID")
+          [ -n "$ORDERS_ADMIN_TOKEN" ] || missing+=("ORDERS_ADMIN_TOKEN")
           if [ "${#missing[@]}" -gt 0 ]; then
             printf 'Deployment blocked: missing GitHub Actions secrets: %s\n' "${missing[*]}"
             exit 1
           fi
 
-      - name: Deploy Worker
+      - name: Provision D1 and apply order schema
         working-directory: products/json-contract-tester-api
-        run: npx wrangler deploy --config wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          code="$(curl -sS -o /tmp/d1-list.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api")"
+          test "$code" = "200"
+          jq -e '.success == true' /tmp/d1-list.json >/dev/null
+          db_id="$(jq -r '.result[]? | select(.name == "falcon-payment-orders") | .uuid' /tmp/d1-list.json | head -n1)"
+          if [ -z "$db_id" ]; then
+            code="$(curl -sS -o /tmp/d1-create.json -w '%{http_code}' -X POST "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"name":"falcon-payment-orders","primary_location_hint":"weur","read_replication":{"mode":"disabled"}}')"
+            test "$code" = "200"
+            jq -e '.success == true' /tmp/d1-create.json >/dev/null
+            db_id="$(jq -r '.result.uuid' /tmp/d1-create.json)"
+          fi
+          test -n "$db_id"
+          jq --arg id "$db_id" '.d1_databases=[{"binding":"ORDERS_DB","database_name":"falcon-payment-orders","database_id":$id,"migrations_dir":"migrations"}]' wrangler.jsonc > wrangler.deploy.jsonc
+          echo "D1_DATABASE_ID=$db_id" >> "$GITHUB_ENV"
+          npx wrangler d1 execute falcon-payment-orders --remote --file migrations/0001_orders.sql --config wrangler.deploy.jsonc
+
+      - name: Deploy Worker
+        working-directory: products/json-contract-tester-api
+        run: |
+          set -euo pipefail
+          printf '%s' "$ORDERS_ADMIN_TOKEN" | npx wrangler secret put ORDERS_ADMIN_TOKEN --config wrangler.deploy.jsonc
+          npx wrangler deploy --config wrangler.deploy.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ORDERS_ADMIN_TOKEN: ${{ secrets.ORDERS_ADMIN_TOKEN }}
 
       # PAY_TO is intentionally kept as a Cloudflare Worker secret, not copied into GitHub.
       # The independent public smoke test verifies that the existing payment receiver is configured.
