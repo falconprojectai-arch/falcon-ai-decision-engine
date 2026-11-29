@@ -46,3 +46,13 @@ The GitHub Actions workflow **Test Revenue Machine**, run **46319386637** (run n
 - Verified settled revenue: **$0**
 - Payment transactions initiated by this workflow: **0**
 - External outreach or promotional submissions: **0**
+
+## Additional official platform guidance found
+
+A public FindAIapp About page states that publishers register and upload listings, and identifies `mark@highzo.com` for partnerships, press, bulk onboarding, and investment coordination. It does not explicitly identify that address as a listing-correction support channel. The platform's homepage also describes an anonymous publish endpoint, but it is for creating/publishing entries and is not a safe or verified method to mutate an existing listing. No duplicate listing was created.
+
+Sources:
+- https://www.ouraiw.com/sk/about
+- https://www.ouraiw.com/en
+
+Next safe route: use the listing's linked app deep-link after the publisher account is already authenticated, or contact the platform operator through its published business channel specifically to request correction of the stale x402 sentence. Neither action was performed in this run; no account session was available and no email was sent.
