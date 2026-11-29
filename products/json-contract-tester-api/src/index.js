@@ -308,6 +308,19 @@ app.get('/', c => c.json({
   product: 'https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester/'
 }));
 app.get('/health', c => c.json({ status: 'ok', service: 'json-contract-tester-api', version: '0.1.0' }));
+app.get('/health/orders-db', async c => {
+  const db = c.env.ORDERS_DB;
+  if (!db || typeof db.prepare !== 'function') {
+    return c.json({ status: 'error', code: 'orders_db_binding_missing' }, 503);
+  }
+  try {
+    const row = await db.prepare('SELECT 1 AS ok').first();
+    if (row?.ok !== 1) throw new Error('D1 health query returned an unexpected result');
+    return c.json({ status: 'ok', binding: 'ORDERS_DB' });
+  } catch {
+    return c.json({ status: 'error', code: 'orders_db_query_failed' }, 503);
+  }
+});
 app.get('/.well-known/x402', c => {
   if (c.env.PAYMENTS_ENABLED !== 'true') return c.json({ error: 'Payments are disabled pending receiver verification.' }, 503);
   if (!getVerifiedPayTo(c.env)) return c.json({ error: 'Payment receiver is not independently pinned or does not match the expected wallet.' }, 503);
