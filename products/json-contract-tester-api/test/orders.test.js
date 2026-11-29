@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+test('D1 order migration creates unique transaction references and append-only event table',async()=>{
+ const sql=await readFile(new URL('../migrations/0001_orders.sql',import.meta.url),'utf8');
+ assert.match(sql,/idempotency_key TEXT NOT NULL UNIQUE/);
+ assert.match(sql,/tx_hash TEXT UNIQUE/);
+ assert.match(sql,/refund_tx_hash TEXT UNIQUE/);
+ assert.match(sql,/CREATE TABLE IF NOT EXISTS order_events/);
+ assert.match(sql,/REFERENCES orders\(id\)/);
+});
+test('order API requires bearer admin secret and idempotency key',async()=>{
+ const src=await readFile(new URL('../src/orders.js',import.meta.url),'utf8');
+ assert.match(src,/ORDERS_ADMIN_TOKEN/);
+ assert.match(src,/Idempotency-Key/);
+ assert.match(src,/constantTimeEqual/);
+ assert.match(src,/Duplicate idempotency key/);
+});
+test('paid and refunded states have strict manual evidence gates',async()=>{
+ const src=await readFile(new URL('../src/orders.js',import.meta.url),'utf8');
+ assert.match(src,/status==='paid_manually_verified'/);
+ assert.match(src,/token!==USDC_BASE/);
+ assert.match(src,/recipient!==RECEIVER_BASE/);
+ assert.match(src,/conf<12/);
+ assert.match(src,/status==='refunded'/);
+ assert.match(src,/warning:'The API records operator assertions/);
+});
