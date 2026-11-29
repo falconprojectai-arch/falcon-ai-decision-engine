@@ -115,3 +115,17 @@ Do not use this local worksheet as the sole production accounting system or as e
 ## 9. Current decision
 
 **Payments remain paused.** The current next work is to validate the revised local ledger and public-page deployment, then design a durable, auditable order and refund workflow. Do not send payment instructions or accept funds until the launch gate in section 2 is fully satisfied.
+
+
+## 10. Admin API smoke test result — 2026-11-30
+
+The operator reported all four mobile admin-console checks as PASS:
+
+- Authenticated inquiry creation returned HTTP 201.
+- Reusing the same idempotency key returned HTTP 409.
+- The new order was found through the D1 list endpoint.
+- The `order_created` audit event was present.
+
+Test order ID: `5ef59174-0a58-400b-a665-0b8d697991cc`; reported state: `inquiry_only`.
+
+This closes the create/idempotency/list/event smoke-test items only. It does not test or authorize paid-state transitions, refunds, buyer checkout, on-chain reconciliation, or delivery. Payments remain **PAUSED / INQUIRY ONLY**. No payment was made. Evidence: [Admin order smoke test](./ADMIN_ORDER_SMOKE_TEST_2026-11-30.md).
