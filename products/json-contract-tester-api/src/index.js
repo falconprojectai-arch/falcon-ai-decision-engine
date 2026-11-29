@@ -7,6 +7,7 @@ import { bazaarResourceServerExtension } from '@x402/extensions/bazaar';
 import { validateBatch, LIMITS } from './validator.js';
 import { registerWalletAuth, NonceStore } from './wallet-auth.js';
 import { getVerifiedPayTo } from './receiver.js';
+import { registerOrderRoutes } from './orders.js';
 
 const app = new Hono();
 export { NonceStore };
@@ -265,6 +266,7 @@ app.use('*', cors({
   maxAge: 86400
 }));
 registerWalletAuth(app);
+registerOrderRoutes(app);
 const facilitator = new HTTPFacilitatorClient({ url: 'https://facilitator.payai.network' });
 const resourceServer = new x402ResourceServer(facilitator);
 registerExactEvmScheme(resourceServer);
