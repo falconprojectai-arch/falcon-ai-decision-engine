@@ -74,7 +74,22 @@ Before any future payment launch, publish a written refund policy covering eligi
 6. Record refund TxID and evidence; notify the customer only after independent confirmation.
 7. If a refund fails or is underpaid, keep status Refund pending and escalate; never mark Refunded.
 
-## 6. Current local ledger limitations
+## 6. Durable operator order API
+
+The Worker now includes a D1-backed operator API. Deployment provisions/reuses the D1 database `falcon-payment-orders`, applies `migrations/0001_orders.sql`, and binds it as `ORDERS_DB`.
+
+- `GET /v1/admin/orders` — list recent orders.
+- `POST /v1/admin/orders` — create an inquiry; require an `Idempotency-Key`.
+- `PATCH /v1/admin/orders/:id` — update status and reconciliation fields.
+- `GET /v1/admin/orders/:id/events` — read order history.
+- All routes require a high-entropy `ORDERS_ADMIN_TOKEN` Worker secret via Bearer authentication. This token must be set directly in Cloudflare Worker settings and never placed in browser code or this repository.
+- The API requires a successful receipt status, exact Base USDC contract, pinned receiver, exact amount, payer address, block, at least 12 confirmations, HTTPS evidence URL, and operator note before allowing Paid status.
+- A refund must include a unique refund TxID, an amount no greater than the original order, and a refund recipient matching the recorded payer address.
+- Unique constraints prevent reuse of idempotency keys, payment TxIDs, and refund TxIDs.
+
+The audit events are append-only through this API, but are not cryptographically immutable against Cloudflare account administrators. The API records operator assertions; it does not independently query BaseScan or prove settlement.
+
+## 7. Current local ledger limitations
 
 `payment-ledger.html` is a local browser worksheet:
 - Data is stored in that browser profile only.
@@ -85,7 +100,7 @@ Before any future payment launch, publish a written refund policy covering eligi
 
 Do not use this local worksheet as the sole production accounting system or as evidence that a customer has paid.
 
-## 7. Required acceptance tests
+## 8. Required acceptance tests
 
 - Create inquiry reference with valid values; reject blank customer, invalid amount, and missing date.
 - Reject malformed transaction hashes.
@@ -97,6 +112,6 @@ Do not use this local worksheet as the sole production accounting system or as e
 - Verify that public payment page contains no receiver address, no payment form, and no request to transfer USDC while paused.
 - Verify API payment endpoints continue to return HTTP 503 while payment pause is in force.
 
-## 8. Current decision
+## 9. Current decision
 
 **Payments remain paused.** The current next work is to validate the revised local ledger and public-page deployment, then design a durable, auditable order and refund workflow. Do not send payment instructions or accept funds until the launch gate in section 2 is fully satisfied.
