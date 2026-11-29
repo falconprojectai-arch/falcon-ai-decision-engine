@@ -41,6 +41,12 @@ button:disabled{opacity:.55}pre{white-space:pre-wrap;overflow-wrap:anywhere;back
     let token = tokenInput.value.trim();
     tokenInput.value = "";
     if (token.length < 32) { show(["FAILED: توکن معتبر به نظر نمی‌رسد (حداقل ۳۲ کاراکتر)."]); token = ""; return; }
+    // HTTP header values must be ASCII-compatible; reject Unicode locally.
+    if (!/^[\x21-\x7E]+$/.test(token)) {
+      show(["FAILED: توکن شامل کاراکتر غیرلاتین یا نامعتبر است.", "توکن را مستقیماً از Cloudflare Worker Secrets کپی کن؛ مقدارش را در چت نفرست.", "هیچ درخواستی ارسال نشد و هیچ سفارشی ساخته نشد."]);
+      token = "";
+      return;
+    }
     button.disabled = true;
     const lines = ["شروع تست؛ هیچ پرداختی انجام نمی‌شود."];
     const headers = { "Authorization": "Bearer " + token, "Content-Type": "application/json" };
