@@ -99,6 +99,7 @@ jobs:
           cp products/dev-agent-toolbox/agent-marketplaces.html site/products/dev-agent-toolbox/agent-marketplaces.html
           cp products/json-contract-tester-api/payment-preflight.html site/products/json-contract-tester-api/payment-preflight.html
           cp products/json-contract-tester-api/wallet-ownership.html site/products/json-contract-tester-api/wallet-ownership.html
+          cp products/json-contract-tester-api/admin-console.html site/products/json-contract-tester-api/admin-console.html
           cp products/index.html site/products/index.html
           cp products/marketplace-hub.html site/products/marketplace-hub.html
           cp products/localbiz-followup/index.html site/products/localbiz-followup/index.html
@@ -297,6 +298,35 @@ jobs:
                   assert await page.locator("#preflight").count() == 1
                   assert await page.locator("#contact-email").count() == 1
                   assert await page.locator("#problem").count() == 1
+                  assert not errors, f"Browser JavaScript errors: {errors}"
+                  await browser.close()
+
+          asyncio.run(main())
+          PY
+      - name: Smoke-test mobile admin console in Chromium
+        env:
+          ADMIN_CONSOLE_URL: ${{ steps.deployment.outputs.page_url }}products/json-contract-tester-api/admin-console.html
+        run: |
+          python - <<'PY'
+          import asyncio, os
+          from playwright.async_api import async_playwright
+
+          async def main():
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
+                  errors = []
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  response = await page.goto(os.environ["ADMIN_CONSOLE_URL"], wait_until="networkidle", timeout=60000)
+                  assert response and response.status == 200, f"Admin console HTTP {response.status if response else 'none'}"
+                  assert await page.title() == "پنل تست امن سفارش‌ها"
+                  assert await page.locator("#token").get_attribute("type") == "password"
+                  assert await page.locator("#run").is_visible()
+                  source = await page.locator("body").inner_text()
+                  assert "هیچ پرداخت" in source
+                  script = await page.locator("script").inner_text()
+                  assert "localStorage" not in script and "document.cookie" not in script
+                  assert "eth_sendTransaction" not in script and "personal_sign" not in script
                   assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
 
