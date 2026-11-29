@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS orders (
   tx_hash TEXT UNIQUE,
   token_contract TEXT,
   recipient TEXT,
+  payer_address TEXT,
+  receipt_status TEXT,
   received_amount_usdc TEXT,
   block_number TEXT,
   confirmations INTEGER,
