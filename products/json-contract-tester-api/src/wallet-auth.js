@@ -51,12 +51,20 @@ export function registerWalletAuth(app) {
       return c.json({ error: 'Challenge address must match the configured receiving wallet.' }, 403);
     }
     if (!c.env.NONCE_STORE) return c.json({ error: 'Wallet-auth nonce storage is not configured.' }, 503);
+    // Bind the SIWE-style message to the actual browser frontend origin,
+    // not the API Worker hostname. This prevents wallet UI domain-mismatch
+    // warnings and rejects challenges initiated by unapproved websites.
+    const origin = c.req.header('origin');
+    const allowedOrigin = 'https://falconprojectai-arch.github.io';
+    if (origin !== allowedOrigin) {
+      return c.json({ error: 'Wallet ownership challenges are only allowed from the official project site.' }, 403);
+    }
     const address = body.address.toLowerCase();
     const issued = new Date();
     const expires = new Date(issued.getTime() + CHALLENGE_TTL_SECONDS * 1000);
     const value = nonce();
     const message = challengeMessage({
-      domain: new URL(c.req.url).host,
+      domain: new URL(origin).host,
       address,
       nonce: value,
       issuedAt: issued.toISOString(),
