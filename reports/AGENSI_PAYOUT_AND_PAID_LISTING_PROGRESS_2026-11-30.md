@@ -5,24 +5,24 @@
 - [x] Re-check Agensi creator payout status
 - [x] Re-check all live creator listings
 - [x] Review official Agensi payout documentation
-- [x] Prepare a paid-listing draft
+- [x] Prepare paid-listing draft
+- [x] Obtain creator approval and submit paid listing
+- [ ] Agensi security review and publication (submitted; pending)
 - [ ] Independently verify Zoneless identity/KYC status
 - [ ] Independently verify saved Solana payout address
-- [ ] Creator approval of paid-listing draft
-- [ ] Publish and pass Agensi review
 - [ ] Confirm first sale and settlement
 
-## Account status (live connector response)
+## Account status (live connector response before submission)
 
 - creator_mode: true
 - can_publish_paid: true
 - payouts_connected: true
 - payout_method: zoneless
-- live listings: 9
-- all 9 existing listings currently Free
+- live listings before this submission: 9
+- all 9 existing listings were Free
 - JSON Contract Tester: live, security approved, Free, 0 uses
 
-The connector does not expose the saved wallet address or Zoneless identity/KYC completion state. The connected flag therefore confirms the payout method is registered, not that all identity checks are complete or that a particular wallet address is correct.
+The connector does not expose the saved wallet address or Zoneless identity/KYC completion state. The connected flag confirms the payout method is registered, not that all identity checks are complete or that a particular wallet address is correct.
 
 ## Official payout terms
 
@@ -38,28 +38,35 @@ Sources:
 
 A read-only inspection of Creator Studio → Payouts was attempted, but the Browser Use service refused to start because its project has insufficient credits. No browser session was started and no account setting was changed.
 
-## Paid product draft
+## Paid product listing — submitted, pending review
 
-Prepared a new listing draft:
+Creator approval was received in chat to publish the reviewed draft at its proposed $4.00 one-time price. The existing draft was submitted without re-sending its files.
 
 - Name: API Contract Diagnostic Pro
 - Draft ID: 4b1fa755-df32-49bb-b235-0e87d9ad5705
+- Agensi skill ID: 823731b8-02ee-4608-8b16-d31797a9accb
 - Proposed one-time price: $4.00
-- Scope: one documented JSON contract and up to 10 redacted JSON samples; path-specific structural diagnostics, unsupported-keyword disclosure, cross-sample drift observations, and actionable fixes.
-- Explicit exclusions: hosted API, CI integration, full JSON Schema certification, live endpoint testing, implementation, and security audit.
-- Status: DRAFT PREVIEW ONLY. Not published; awaiting creator review/approval. Agensi review would take 24–48 hours after submission.
+- Submission status: submitted; pending Agensi review
+- Listing URL: https://agensi.io/skills/api-contract-diagnostic-pro
+- Creator dashboard: https://agensi.io/dashboard#my-skills
+- Agensi response: security scan and review typically take 24–48 hours; creator will be notified when the listing goes live.
+- Warnings returned by submission: none
 
-This is a separate paid skill listing, not a price change to the existing free JSON Contract Tester listing. The existing free listing remains live.
+Scope: one documented JSON contract and up to 10 redacted JSON samples; path-specific structural diagnostics, unsupported-keyword disclosure, cross-sample drift observations, and actionable fixes.
+
+Explicit exclusions: hosted API, CI integration, full JSON Schema certification, live endpoint testing, implementation, and security audit.
+
+This is a separate paid skill listing, not a price change to the existing free JSON Contract Tester listing. Submission is not publication: it must pass Agensi review and reach live status before it can be treated as available for purchase.
 
 ## Revenue
 
-No purchase or payout was observed in this check. Confirmed revenue remains $0.
+No purchase or payout was observed in this check. Confirmed revenue remains $0. Submission does not constitute a sale.
 
-## Next required user action
+## Remaining manual verification
 
 Open Creator Studio → Payouts → Zoneless and verify:
 1. Identity verification/onboarding shows complete or enabled.
 2. The payout wallet shown is the intended Solana address.
-3. The displayed address is copied from the Zoneless dashboard and compared locally with the wallet address the creator controls.
+3. The displayed address is compared locally with the wallet address the creator controls.
 
-Do not paste seed phrases, private keys, passwords, or recovery codes into chat. Only the public wallet address may be shared if an additional comparison is needed.
+Do not share seed phrases, private keys, passwords, or recovery codes in chat. Only the public wallet address may be shared if an additional comparison is needed.
