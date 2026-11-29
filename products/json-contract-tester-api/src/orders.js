@@ -6,7 +6,7 @@ const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_
 
 function json(c, body, status=200){ return c.json(body,status); }
 function cleanText(v,max=160){ return typeof v==='string' ? v.trim().slice(0,max) : ''; }
-function validAmount(v){ return typeof v==='string' && /^\d+(?:\\.\d{1,6})?$/.test(v) && Number(v)>0 && Number.isFinite(Number(v)); }
+function validAmount(v){ return typeof v==='string' && /^\d+(?:\.\d{1,6})?$/.test(v) && Number(v)>0 && Number.isFinite(Number(v)); }
 async function constantTimeEqual(a,b){
   const enc=new TextEncoder();
   const [x,y]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(a)),crypto.subtle.digest('SHA-256',enc.encode(b))]);
