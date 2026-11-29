@@ -178,6 +178,10 @@ jobs:
           health="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/health")"
           echo "$health" | jq -e '.status == "ok" and .service == "json-contract-tester-api"'
 
+          echo "Checking live D1 binding and read access..."
+          orders_db="$(curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/health/orders-db")"
+          echo "$orders_db" | jq -e '.status == "ok" and .binding == "ORDERS_DB"'
+
           echo "Checking x402 discovery is disabled until receiver verification..."
           for path in /.well-known/x402 /.well-known/x402.json; do
             status="$(curl -sS -o /tmp/manifest-body.txt -w '%{http_code}' "$WORKER_URL$path")"
