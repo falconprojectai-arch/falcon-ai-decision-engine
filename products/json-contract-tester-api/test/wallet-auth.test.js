@@ -143,7 +143,10 @@ test('wallet auth verifies a real EIP-191 signature and rejects replay', async (
 
   const challengeResponse = await app.request('/v1/auth/challenge', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      origin: 'https://falconprojectai-arch.github.io'
+    },
     body: JSON.stringify({ address: account.address })
   }, env);
   assert.equal(challengeResponse.status, 200);
