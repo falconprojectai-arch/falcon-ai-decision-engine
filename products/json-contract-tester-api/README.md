@@ -49,6 +49,19 @@ npx wrangler secret put PAY_TO_EXPECTED
 Set both secrets independently. `PAY_TO_EXPECTED` is the pinned security baseline, not an alias or automatic mirror of `PAY_TO`. Do not set `PAYMENTS_ENABLED=true` until the two values have been compared against independently verified wallet-control evidence and the remaining settlement controls have passed.
 Deploy only after a self-custody wallet has been created and its recovery material safely backed up. No private key belongs in this repository or Worker code. The facilitator is PayAI's public x402 facilitator (`https://facilitator.payai.network`), which supports Base mainnet (`eip155:8453`) and EVM USDC payments. Verify current supported networks at its `/supported` endpoint before changing production configuration.
 
+## Durable order register (operator-only)
+
+A Cloudflare D1-backed order register is being provisioned by the Worker deployment workflow. It is separate from the public validation API and is protected by the Worker secret `ORDERS_ADMIN_TOKEN` (Bearer authentication). Never expose this token in browser code, repository files, customer messages, or logs.
+
+- `GET /v1/admin/orders` — list recent order records (default 50, maximum 100).
+- `POST /v1/admin/orders` — create an inquiry record; requires `Idempotency-Key`, `customer_ref`, and `amount_usdc`.
+- `PATCH /v1/admin/orders/:id` — update operator status and reconciliation fields.
+- `GET /v1/admin/orders/:id/events` — inspect the order audit events.
+
+The D1 migration is `migrations/0001_orders.sql`. It creates orders, unique idempotency and transaction-hash constraints, and an event-history table. Paid and refunded status updates require explicit reconciliation fields, but the API does not independently query BaseScan; the operator must verify chain evidence. The audit table is append-only through this API, not cryptographically immutable against Cloudflare account administrators.
+
+**Deployment gate:** set a high-entropy `ORDERS_ADMIN_TOKEN` as a GitHub Actions repository secret before the Worker deployment can proceed. Do not reuse a wallet seed, password, or any existing API credential. Payments remain paused; this API does not activate x402 checkout.
+
 ## Hosting and privacy
 
 Designed for Cloudflare Workers Free, within bounded limits: 64 KiB request body, 10 samples, 32 levels of nesting, 2,000 total JSON nodes, 100 diagnostics per sample. No database, file storage, or request-body logging is implemented. However, callers transmit the schema and JSON payloads to Cloudflare and the facilitator/payment infrastructure; this is separate from the browser tool, whose inputs stay local. Do not send secrets, personal data, or confidential production payloads.
