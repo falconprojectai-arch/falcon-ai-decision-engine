@@ -60,14 +60,12 @@ Nine distinct skills were validated and published anonymously in two batches on 
 ## Primary products
 
 - [JSON Contract Tester — free browser tool](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester/): Validate JSON examples against a documented schema subset locally in the browser. Inputs are processed in the browser and are not uploaded by this tool.
-- [JSON Contract Tester API](https://json-contract-tester-api.falcon-project-ai.workers.dev/): Stateless machine-to-machine endpoint for validating 1–10 JSON outputs in one batch.
-  - Endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch`
-  - Price: 0.10 USDC per batch on Base Mainnet (`eip155:8453`).
-  - Payment: x402 v2; unpaid valid requests return HTTP 402 with a `PAYMENT-REQUIRED` challenge.
-  - No API key or account is required; an x402-compatible client and a wallet able to authorize Base USDC payments are required for paid calls.
-  - [Buyer quickstart — Node.js and Python](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/BUYER_QUICKSTART.md)
-  - [OpenAPI 3.1 JSON](https://json-contract-tester-api.falcon-project-ai.workers.dev/openapi.json)
-  - [x402 v2 manifest](https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402.json)
+- [JSON Contract Tester API](https://json-contract-tester-api.falcon-project-ai.workers.dev/): planned machine-to-machine endpoint for validating 1–10 JSON outputs in one batch; currently PAUSED and not available for purchase.
+  - Endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch` — currently returns HTTP 503 while payments are disabled.
+  - Reference price: 0.005 USDC per batch on Base Mainnet (`eip155:8453`), not an active offer.
+  - Payment: disabled fail-closed; x402 discovery manifests return HTTP 503. No payment is accepted and no buyer should transfer funds.
+  - [Buyer integration guide](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/BUYER_QUICKSTART.md)
+  - [OpenAPI specification](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/openapi.yaml)
   - [No-payment preflight](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html)
 - [Dev & Agent Toolbox](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/dev-agent-toolbox/): Free developer utilities for API and agent workflows.
 - [LocalBiz FollowUp](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/localbiz-followup/): local-first lead and customer enquiry tracker for shops, service providers and online sellers, now including last-contact date, next action and notes; no cloud sync, background alerts or automatic message sending.
@@ -80,7 +78,7 @@ Nine distinct skills were validated and published anonymously in two batches on 
 
 The following products and API have public TechTools Launchpad listings. Four new records were accepted with HTTP 201 on 12 November 2026; the remaining six records were verified by exact-URL lookup.
 
-- [JSON Contract Tester API — paid x402 API, 0.10 USDC/batch on Base](https://techtools.cz/tools/launchpad/?tool=7727)
+- [JSON Contract Tester API — paused x402 API; no checkout or payment accepted](https://techtools.cz/tools/launchpad/?tool=7727)
 - [JSON Contract Tester — free browser tool](https://techtools.cz/tools/launchpad/?tool=9746)
 - [Dev & Agent Toolbox](https://techtools.cz/tools/launchpad/?tool=9747)
 - [Lead Follow-up Strategist](https://techtools.cz/tools/launchpad/?tool=9748)
