@@ -195,9 +195,14 @@ def test_local_payment_order_ledger_is_browser_only_and_backed_up():
     assert "Local operator ledger" in page
     assert "not uploaded, synced, or backed up automatically" in page
     assert "Export JSON backup" in page
+    assert "Payments remain paused." in page
+    assert "does not query Base, verify signatures, or establish settlement" in page
     assert "localStorage" in script
-    assert "fpa.payment.orders.v1" in script
-    assert "Paid — verified" in script
+    assert "fpa.payment.orders.v2" in script
+    assert "Paid — manually verified" in script
+    assert "duplicate=rows.some" in script
+    assert "confirmations)<12" in script
+    assert "does not itself verify the chain" in script
     assert "0x[a-fA-F0-9]{64}" in script
     result = subprocess.run(["node", "--check", str(root / "products/dev-agent-toolbox/ledger.js")], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
