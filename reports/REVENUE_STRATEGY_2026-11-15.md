@@ -326,3 +326,15 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Decision unchanged: Golden River is the active first-dollar path; x402 remains maintenance-only.
 - No new qualified buyer conversation or verified net revenue found in the inspected evidence.
 - Next action: inspect only fresh, explicit, permitted JSON/API contract-debugging requests; do not manufacture activity.
+
+
+## Super Scout run evidence — 2026-12-01 (automation run 10)
+
+- Re-read the strategy and inspected the current main-branch repository state.
+- Found and corrected a material payment-copy inconsistency in `products/dev-agent-toolbox/payment.html`: the page stated that wallet ownership “has now been verified with a one-time message signature,” while the current safety gate still requires independent verification of the exact receiving destination/token/network and tested order/reconciliation/refund controls before accepting payment. The page now states that the prior signature check is insufficient to reopen customer settlement and that no payment is authorized. Commit: `1d6eec5ad6d5408437304cc74a8e98b4e4529268`.
+- The correction was documentation-only. No wallet, network, processor, payout setting, transfer, signature, top-up, checkout activation, or customer order was changed.
+- Combined status for the correction commit returned no status entries; therefore CI/deployment/publication is not independently verified from this run.
+- Current funnel evidence remains: browser tester is free/local-first; human-reviewed offer is $4 USD reference price and inquiry-only; x402 route is maintenance-only and disabled while payment controls remain incomplete.
+- Fresh public search found concrete structured-output and schema/contract failure reports in public GitHub issues, including array values serialized as JSON strings causing repeated validation failures, missing top-level `type: "object"` causing strict-provider rejection, and tool arguments passing JSON parsing but failing type validation. These are useful problem signals, not qualified buyer requests. No author explicitly requested a paid service or invited a service recommendation in the inspected results; no comments, pitches, DMs, or outreach were sent.
+- Metrics: qualified buyer conversations 0; free preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00.
+- Next exact step: keep payment inquiry-only; do not count issue reports, listings, or technical discussions as buyer demand; continue only against fresh, explicit, platform-permitted requests.
