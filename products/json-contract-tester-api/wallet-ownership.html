@@ -21,7 +21,7 @@
 <main>
   <h1>Verify the project receiving wallet</h1>
   <p>This check proves control of the configured Base wallet by signing a one-time message. It does not send a transaction, transfer tokens, or authorize a payment.</p>
-  <p><strong>Expected wallet:</strong><br><code id="wallet">0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab</code></p>
+  <p><strong>Expected wallet:</strong><br><code id="wallet">0xFEFA6Cb78Cb79bc140Cd776e038d2093F7A170a5</code></p>
   <p><strong>Network:</strong> Base Mainnet (Chain ID 8453)</p>
   <p><strong>What happens:</strong></p>
   <ul>
@@ -36,7 +36,7 @@
 </main>
 <script>
 (() => {
-  const EXPECTED = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab';
+  const EXPECTED = '0xFEFA6Cb78Cb79bc140Cd776e038d2093F7A170a5';
   const API = 'https://json-contract-tester-api.falcon-project-ai.workers.dev';
   const button = document.getElementById('verify');
   const status = document.getElementById('status');
@@ -74,7 +74,7 @@
     }
     setStatus('Requesting a one-time ownership challenge…');
     const challenge = await request('/v1/auth/challenge', { address });
-    if (challenge.purpose !== 'wallet_ownership_proof_only' || challenge.paymentAuthorized !== false) {
+    if (challenge.address?.toLowerCase() !== EXPECTED.toLowerCase() || challenge.chainId !== 8453 || challenge.purpose !== 'wallet_ownership_proof_only' || challenge.paymentAuthorized !== false || typeof challenge.nonce !== 'string' || !challenge.message?.includes('This does not authorize a payment or transfer.')) {
       throw new Error('Unexpected challenge purpose. Stopped without signing.');
     }
     setStatus('Review the message in Rabby. It proves wallet control only and cannot transfer funds.');
