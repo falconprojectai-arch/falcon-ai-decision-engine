@@ -80,6 +80,6 @@ Sources:
 
 ## Next step
 
-**Wait for PayAPI Market's canary result email or a public listing/receipt.** No additional wallet funding, signature, transaction, listing submission, or outreach is required at this stage. If a failure email arrives, inspect its exact reason and only then change the relevant configuration.
+Resolve the independently verified receiving-destination and settlement-control gates first. Then, only after explicit owner approval, enable the x402 challenge and ask Chet to retest. Do not send funds, sign, top up, create a duplicate listing, or reply claiming the issue is fixed while the route remains paused.
 
 Verified project revenue remains **$0** until a real successful paid response and on-chain settlement receipt are independently confirmed.
