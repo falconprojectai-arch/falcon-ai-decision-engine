@@ -15,7 +15,7 @@ Keep payment paused if any of the following is true:
 - The operator cannot independently inspect the chain data from a trusted explorer or node.
 - The operator cannot safely return funds to the original payer if a refund is required.
 
-Never reuse a historical address, infer ownership from a prior message, infer USDC/USDT equivalence, or treat a transaction hash, screenshot, form, or wallet balance as proof by itself. Never transfer, sign, top up, or request a customer transfer as a test.
+Never reuse a historical address, infer ownership from a prior message, infer USDC/USDT equivalence, or treat a transaction hash, screenshot, form, or wallet balance as proof by itself. Never transfer tokens, approve spending, top up, or request a customer transfer as a test. A separately approved one-time message signature may be used only for the receiving-wallet control check described below; it is not a payment test.
 
 ## 2. Receiving-destination verification
 
@@ -27,7 +27,7 @@ Required evidence must establish all three values together:
 
 Acceptable evidence must come from an independently authenticated, owner-controlled source that can attest to the address and its control without moving funds. Record the evidence source, verification date, verifier, and exact values in a restricted operator record; never publish secrets or private account material.
 
-**Important limitation:** a screenshot of a self-custody wallet's address page, a copied address, or a public explorer page does not prove private-key control. If the wallet/provider cannot provide a trustworthy non-transfer ownership attestation, this gate remains OPEN. Do not ask for a signature or seed phrase as a workaround. A message signature is not permitted under the current operating rules.
+**Important limitation:** a screenshot of a self-custody wallet's address page, a copied address, or a public explorer page does not prove private-key control. A one-time EIP-191 personal-message signature can prove control of the private key for the stated address at signing time, but it does not prove legal/beneficial ownership, authorize payment, or permit token transfers. The project owner has explicitly authorized this message-only proof for the submitted receiving address. Never request a seed phrase, private key, transaction signature, token approval, or transfer.
 
 ### 2.1 Non-signing wallet connection — evaluated, not accepted as ownership proof
 
@@ -45,7 +45,7 @@ If a future connection flow is implemented, it must:
 - Disconnect/revoke the session when no longer needed and provide a clear disconnect control.
 - Never label this result “ownership verified” or use it alone to close the payment gate.
 
-**Decision for the current project:** because the operating requirement is owner-control verification, not merely address disclosure, this no-sign connection method is useful as a low-friction consistency check but does **not** satisfy the ownership gate. Without a trusted external owner attestation or a change to the no-sign rule, the payment gate stays OPEN and Golden River stays inquiry-only. No wallet connection has been implemented or executed in this change.
+**Decision for the current project:** a no-sign connection is only an address/chain consistency check and does **not** satisfy the control gate. The owner-approved message-only flow may be used as a separate proof: first obtain a fresh challenge from the official project origin; verify the returned address exactly matches the submitted receiver, chain ID is 8453, purpose is `wallet_ownership_proof_only`, and `paymentAuthorized` is `false`; then show the exact message to the owner for review in their wallet. Verify the resulting signature server-side against that exact message and address, consume the nonce once, and record the evidence privately. If any field differs, the challenge is unavailable, or the owner declines, stop without signing. This proof still does not close the payment gate by itself: exact token/network, order ledger, reconciliation, delivery, and refund controls must also pass. No signature has been requested or received in this change.
 
 After owner control is independently established, verify the token contract and chain separately from the token issuer's authoritative documentation and a trusted chain explorer. Do not assume a token ticker identifies a contract. A reviewer must compare the values character-for-character.
 
