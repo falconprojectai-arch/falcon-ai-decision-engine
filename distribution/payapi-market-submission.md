@@ -63,6 +63,12 @@ This supersedes the earlier assumption that a new listing submission was still r
 - API and validator tests: passed after the API test workflow was updated to install dependencies before importing the Hono app.
 - Paid signing, marketplace canary settlement, and a public settlement receipt have **not** yet been independently verified.
 
+## Latest review email — 2026-12-02
+
+Chet Parker (chet@payapi.market) emailed the primary project inbox on 2026-12-02. He reported that PayAPI's unpaid check on 2026-12-01 received HTTP 503 from the submitted route and could not decode an x402 402 challenge (`accepts[]` / `PAYMENT-REQUIRED` missing). He requested a valid x402 v2 exact challenge on Base USDC that pays the listing receiver. The email explicitly says nothing was charged and the check was free.
+
+This 503 is the intentional fail-closed state while the receiver destination and settlement controls remain unverified. Do not remove the payment pause merely to satisfy the marketplace probe. The code and documentation have been aligned to the submitted 0.005 USDC quote, and an unpaid challenge test has been added; the deployment must remain paused until the owner-controlled receiver and the other launch gates are independently verified and approved.
+
 ## Marketplace terms relevant to the pending canary
 
 PayAPI Market's current FAQ says listing is free, providers keep 100%, and the marketplace tests a route using one paid canary from its own wallet, up to $0.10. The submitted API's $0.005 price is below that ceiling. No provider top-up is called for by the published instructions for this price.
