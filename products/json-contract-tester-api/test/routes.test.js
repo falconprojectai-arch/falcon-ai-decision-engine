@@ -57,7 +57,7 @@ test('CDP Bazaar x402 manifest exposes the paid resource and public receiver', a
   assert.equal(body.resources[0].accepts[0].scheme, 'exact');
   assert.equal(body.resources[0].accepts[0].network, 'eip155:8453');
   assert.equal(body.resources[0].accepts[0].payTo, payTo);
-  assert.equal(body.resources[0].accepts[0].amount, '100000');
+  assert.equal(body.resources[0].accepts[0].amount, '5000');
   assert.equal(body.resources[0].serviceName, 'JSON Contract Tester API');
   assert.ok(body.resources[0].tags.includes('json-schema-validation'));
   assert.equal(body.resources[0].extensions.bazaar.info.input.method, 'POST');
@@ -112,4 +112,20 @@ test('paid route fails closed when the independent receiver pin is missing', asy
     PAYMENTS_ENABLED: 'true', PAY_TO: '0x1111111111111111111111111111111111111111'
   });
   assert.equal(response.status, 503);
+});
+
+test('enabled paid route exposes a decodable x402 v2 challenge at the submitted 0.005 USDC price without settling payment', async () => {
+  const payTo = '0x1111111111111111111111111111111111111111';
+  const response = await app.fetch(new Request('https://api.example.test/v1/validate-batch'), {
+    PAYMENTS_ENABLED: 'true', PAY_TO: payTo, PAY_TO_EXPECTED: payTo
+  });
+  assert.equal(response.status, 402);
+  assert.ok(response.headers.get('PAYMENT-REQUIRED'), 'canonical x402 payment challenge header must be present');
+  const body = await response.json();
+  assert.equal(body.x402Version, 2);
+  assert.equal(body.accepts[0].scheme, 'exact');
+  assert.equal(body.accepts[0].network, 'eip155:8453');
+  assert.equal(body.accepts[0].payTo, payTo);
+  assert.equal(body.accepts[0].asset, '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913');
+  assert.equal(body.accepts[0].amount, '5000');
 });
