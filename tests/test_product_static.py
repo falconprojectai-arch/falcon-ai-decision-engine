@@ -89,8 +89,8 @@ def test_paid_review_page_is_inquiry_only_until_destination_verification():
 
     assert "Reference price · one-time" in source
     assert "Payments are paused." in source
-    assert "Wallet ownership has now been verified with a one-time message signature" in source
-    assert "No transaction was sent and no payment was authorized by that ownership check" in source
+    assert "A prior ownership message-signature check is not sufficient to reopen payment in this workflow" in source
+    assert "No transaction was sent and no payment was authorized" in source
     assert "$4 amount is a reference price, not a request for payment." in source
     assert "Prepare payment confirmation" not in source
     assert 'id="order-ref"' not in source and 'id="txid"' not in source
@@ -202,7 +202,10 @@ def test_local_payment_order_ledger_is_browser_only_and_backed_up():
     assert "Paid — manually verified" in script
     assert "duplicate=rows.some" in script
     assert "confirmations)<12" in script
-    assert "does not itself verify the chain" in script
+    assert 'const VERIFIED_CHAIN_ID=""' in script
+    assert 'const VERIFIED_TOKEN_CONTRACT=""' in script
+    assert 'const VERIFIED_RECEIVER=""' in script
+    assert "Cannot record Paid: the owner-verified chain, token contract, and receiving address are not configured" in script
     assert "0x[a-fA-F0-9]{64}" in script
     result = subprocess.run(["node", "--check", str(root / "products/dev-agent-toolbox/ledger.js")], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
