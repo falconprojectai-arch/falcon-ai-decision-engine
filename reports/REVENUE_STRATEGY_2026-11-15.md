@@ -338,3 +338,15 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Fresh public search found concrete structured-output and schema/contract failure reports in public GitHub issues, including array values serialized as JSON strings causing repeated validation failures, missing top-level `type: "object"` causing strict-provider rejection, and tool arguments passing JSON parsing but failing type validation. These are useful problem signals, not qualified buyer requests. No author explicitly requested a paid service or invited a service recommendation in the inspected results; no comments, pitches, DMs, or outreach were sent.
 - Metrics: qualified buyer conversations 0; free preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00.
 - Next exact step: keep payment inquiry-only; do not count issue reports, listings, or technical discussions as buyer demand; continue only against fresh, explicit, platform-permitted requests.
+
+
+## Super Scout run evidence — 2026-12-02 (automation run 11)
+
+- Re-read the strategy and inspected the current default-branch repository state. Latest repository evidence includes `reports/2026-12-02-golden-desk-qc.md` in commit `e1ca5392a0179b76d3f57c716daea60180d572fe`.
+- Golden River remains the only active first-dollar route: bounded human-reviewed JSON/API contract review, $4 USD reference price, inquiry-only. x402 remains maintenance-only/secondary.
+- Fresh QC confirms no recent explicit, permitted buyer request; no qualified buyer conversation, preflight request, paid inquiry, accepted scope, completed review, or independently verified net revenue.
+- Payment remains fail-closed. Destination owner-control, exact token/network, order register, manual reconciliation, refund, and acceptance procedures are not independently verified and tested. No transfer, signature, top-up, credential access, payout change, canary, settlement, or revenue recognition occurred.
+- Repository issues/PRs cited by the latest QC were treated as evidence only: prior payment tests are not current independent verification; the D1 bootstrap HTTP 401 remains an engineering blocker unrelated to buyer demand; preview/CI evidence is not production settlement evidence; PRs #31–#34 do not establish a buyer or revenue.
+- No production code, payment settings, secrets, wallet data, deployment configuration, listing, or account action was changed in this run. No unsolicited outreach or discussion replies were made.
+- Metrics remain: qualified conversations 0; preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net revenue $0.00; support burden 0 minutes.
+- Next exact action: continue monitoring only for fresh, explicit, permitted JSON/API contract-debugging requests; if none exist, preserve the fail-closed state and make no promotional change.
