@@ -29,6 +29,24 @@ Acceptable evidence must come from an independently authenticated, owner-control
 
 **Important limitation:** a screenshot of a self-custody wallet's address page, a copied address, or a public explorer page does not prove private-key control. If the wallet/provider cannot provide a trustworthy non-transfer ownership attestation, this gate remains OPEN. Do not ask for a signature or seed phrase as a workaround. A message signature is not permitted under the current operating rules.
 
+### 2.1 Non-signing wallet connection — evaluated, not accepted as ownership proof
+
+A dapp can request account exposure through EIP-1193 `eth_requestAccounts` (MetaMask documents this as an opt-in permission request), or establish a WalletConnect session whose approved namespace exposes the selected account. These flows can be designed to request only account access and chain identification; they do not inherently require a transaction or message-signing request.
+
+However, this is **wallet-authorized address disclosure, not cryptographic proof of private-key possession or legal/beneficial ownership**. The address is returned by the wallet/provider interface, and EIP-1193 explicitly treats the provider as a communication interface rather than the private-key manager. WalletConnect session approval similarly exposes accounts and approved RPC methods; it is not itself a signature over a Golden River challenge.
+
+If a future connection flow is implemented, it must:
+- Start only after a deliberate user click; never auto-connect on page load.
+- Request only account exposure and read-only chain information. Do not request `personal_sign`, `eth_sign`, `eth_signTypedData`, `eth_sendTransaction`, `eth_signTransaction`, token approvals, or any write method.
+- Request no spending permissions, token allowance, or transaction capability.
+- Display the returned address and chain to the user for comparison; require explicit confirmation that this is the intended receiving account.
+- Record provider type, connection/session status, returned address, chain ID, timestamp, and the fact that the assurance level is **wallet connection / address disclosure only**.
+- Treat provider data as untrusted input; validate address format and chain ID independently.
+- Disconnect/revoke the session when no longer needed and provide a clear disconnect control.
+- Never label this result “ownership verified” or use it alone to close the payment gate.
+
+**Decision for the current project:** because the operating requirement is owner-control verification, not merely address disclosure, this no-sign connection method is useful as a low-friction consistency check but does **not** satisfy the ownership gate. Without a trusted external owner attestation or a change to the no-sign rule, the payment gate stays OPEN and Golden River stays inquiry-only. No wallet connection has been implemented or executed in this change.
+
 After owner control is independently established, verify the token contract and chain separately from the token issuer's authoritative documentation and a trusted chain explorer. Do not assume a token ticker identifies a contract. A reviewer must compare the values character-for-character.
 
 ## 3. Manual order acceptance
