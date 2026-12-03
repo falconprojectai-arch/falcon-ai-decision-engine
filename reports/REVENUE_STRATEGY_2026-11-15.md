@@ -350,3 +350,13 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - No production code, payment settings, secrets, wallet data, deployment configuration, listing, or account action was changed in this run. No unsolicited outreach or discussion replies were made.
 - Metrics remain: qualified conversations 0; preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net revenue $0.00; support burden 0 minutes.
 - Next exact action: continue monitoring only for fresh, explicit, permitted JSON/API contract-debugging requests; if none exist, preserve the fail-closed state and make no promotional change.
+
+
+## Super Scout run 11 — 2026-12-03
+
+- Current repository head verified as `275d8241899f1f46b7125a22d150d8bacea9f823`; latest QC report confirms Golden River remains the only active route, x402 maintenance-only, and payment inquiry-only/fail-closed.
+- Latest GitHub Actions result for that head: workflow `Test Revenue Machine` run `47052154470` completed **failure**. Node tests passed (37/37); Python tests passed 45/46. The only failure was a stale static assertion expecting the old sentence `Wallet ownership has now been verified with a one-time message signature`, while the current page correctly says that prior ownership checking is insufficient to reopen payment.
+- Bounded correction applied: updated `tests/test_product_static.py` to assert the current fail-closed payment wording. Commit: `74687a53f4c18d75cf32b98ca20dc9c630a74eff`.
+- No workflow run was returned yet for the correction commit, so test recovery and deployment/publication remain unverified. No payment, wallet, network, processor, secret, listing, or owner-only setting was changed.
+- Metrics unchanged: qualified conversations 0; preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00.
+- Next action: verify the correction's CI result when available; continue only with fresh, explicit, permitted public buyer requests. Do not treat technical issue reports or test receipts as buyer demand or revenue.
