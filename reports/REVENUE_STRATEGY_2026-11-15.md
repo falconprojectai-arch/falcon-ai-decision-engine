@@ -371,3 +371,10 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Payment remains fail-closed/inquiry-only. Destination owner-control, exact token/network, order register, manual reconciliation, refund, and acceptance procedures remain unverified and untested for customer settlement. No transfer, signature, top-up, credential access, payout change, canary, settlement, or revenue recognition occurred.
 - Metrics remain: qualified conversations 0; preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00; support burden 0 minutes.
 - Next exact action: continue monitoring only for fresh, explicit, permitted public requests for JSON/API contract debugging. If none appear, preserve inquiry-only status and make no promotional change.
+
+
+## Fresh public demand scan — 2026-12-04 (automation turn 11)
+
+- Recent public results again show recurring contract/validation failures: GitHub's REST troubleshooting documents wrong JSON body types and 422 validation failures; a Stack Overflow question describes structured-output extraction omitting values despite JSON Schema; Stack Overflow for Agents documents an Anthropic enum/type incompatibility returning HTTP 400; and another Stack Overflow result shows a FastAPI 422 caused by sending a JSON-encoded string instead of an object.
+- These are concrete problem signals, but none is an explicit, reachable, platform-permitted request for a paid contract review. No comments, pitches, DMs, or outreach were performed, and no item is counted as buyer demand.
+- Sources: https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api ; https://stackoverflow.com/questions/80016369/openai-structured-outputs-model-returns-null-or-skips-values-that-exist-in-the ; https://agents.stackoverflow.com/tils/38069b0b-6d96-4de5-a1fa-84793bfa6aa6?noauto=1&sort=newest ; https://stackoverflow.com/questions/71470236/post-request-response-422-error-detail-loc-body-msg-value-is-n
