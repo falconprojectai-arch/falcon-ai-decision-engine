@@ -378,3 +378,14 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Recent public results again show recurring contract/validation failures: GitHub's REST troubleshooting documents wrong JSON body types and 422 validation failures; a Stack Overflow question describes structured-output extraction omitting values despite JSON Schema; Stack Overflow for Agents documents an Anthropic enum/type incompatibility returning HTTP 400; and another Stack Overflow result shows a FastAPI 422 caused by sending a JSON-encoded string instead of an object.
 - These are concrete problem signals, but none is an explicit, reachable, platform-permitted request for a paid contract review. No comments, pitches, DMs, or outreach were performed, and no item is counted as buyer demand.
 - Sources: https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api ; https://stackoverflow.com/questions/80016369/openai-structured-outputs-model-returns-null-or-skips-values-that-exist-in-the ; https://agents.stackoverflow.com/tils/38069b0b-6d96-4de5-a1fa-84793bfa6aa6?noauto=1&sort=newest ; https://stackoverflow.com/questions/71470236/post-request-response-422-error-detail-loc-body-msg-value-is-n
+
+
+## Super Scout run evidence — 2026-12-05 (automation turn 11)
+
+- Re-read the strategy and inspected the current default branch. The latest observed head is `db0f436a09cb1c8b4ecfa9b2a2c7bb9eab004556`.
+- Read-only CI evidence is green for the current head: `Test Revenue Machine` run `47490986009` completed `success` on 2026-12-05; the scheduled `Falcon autonomous cadence (GitHub Actions fallback)` run `47506383447` also completed `success` for the same head. This confirms workflow success, not a fresh public deployment or payment settlement.
+- Golden River remains the only active revenue route: bounded human-reviewed JSON/API contract review at a $4 USD reference price, inquiry-only. x402 remains maintenance-only/secondary at $0.005 USDC per batch on Base.
+- Payment remains fail-closed. No wallet, network, processor, payout setting, transfer, signature, top-up, canary, order, or revenue recognition was changed.
+- Fresh public demand search found adjacent documentation and error reports about request/schema mismatch and structured-output validation, but no recent, explicit, platform-permitted request for paid contract-review help. No comment, pitch, DM, or outreach was performed; no item is counted as buyer demand.
+- Metrics remain: qualified buyer conversations 0; free preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00; support burden 0 minutes.
+- Next exact action: preserve inquiry-only status and continue only against fresh, explicit, permitted buyer requests. Do not treat workflow success, technical documentation, or public issue reports as deployment, demand, or revenue.
