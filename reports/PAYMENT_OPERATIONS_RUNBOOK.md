@@ -6,13 +6,11 @@ Product: JSON Contract Tester API and human-reviewed contract diagnostic service
 
 ## 1. Current verified facts
 
-- The configured receiving wallet was proven under wallet-auth challenge using a one-time message signature.
-- The ownership check returned success and explicitly stated that no transaction was sent and no payment was authorized.
-- Intended network: Base Mainnet, chain ID `8453`.
-- Intended asset: native USDC.
-- Native USDC contract on Base Mainnet: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`.
-- Project receiver recorded in the repository: `0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab`.
-- These facts do **not** mean the payment processor, order intake, reconciliation, or refund operation is ready.
+- No receiving destination is currently accepted as owner-controlled for customer settlement under the current no-sign/no-transfer policy.
+- A previous wallet-auth message-signature check appears in historical records, but it is not accepted as sufficient proof for this workflow and must not be repeated.
+- Candidate future rail only: Base Mainnet (chain ID `8453`) and native USDC. This is not an active payment instruction or a verified receiving rail.
+- No receiving address is published in this runbook.
+- The payment processor, order intake, reconciliation, refund operation, and settlement process are not ready.
 
 ## 2. Non-negotiable launch gate
 
@@ -114,7 +112,7 @@ Do not use this local worksheet as the sole production accounting system or as e
 
 ## 9. Current decision
 
-**Payments remain paused.** The current next work is to validate the revised local ledger and public-page deployment, then design a durable, auditable order and refund workflow. Do not send payment instructions or accept funds until the launch gate in section 2 is fully satisfied.
+**Payments remain paused / inquiry only.** The local browser ledger and Worker order-state route are fail-closed. The D1 binding and production health check must be confirmed after deployment; a database schema alone is not proof that the Worker can access it. No wallet signature, transfer, test payment, top-up, or payout change is authorized. Do not send payment instructions or accept funds until the launch gate in section 2 is fully satisfied.
 
 
 ## 10. Admin API smoke test result — 2026-11-30
