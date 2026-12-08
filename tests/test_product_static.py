@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -211,3 +212,21 @@ def test_local_payment_order_ledger_is_browser_only_and_backed_up():
     assert "0x[a-fA-F0-9]{64}" in script
     result = subprocess.run(["node", "--check", str(root / "products/dev-agent-toolbox/ledger.js")], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
+
+
+def test_worker_order_ledger_is_bound_to_d1_and_payment_rail_fails_closed():
+    root = Path(__file__).resolve().parents[1]
+    config = json.loads((root / "products/json-contract-tester-api/wrangler.jsonc").read_text(encoding="utf-8"))
+    bindings = config.get("d1_databases", [])
+    assert any(
+        item.get("binding") == "ORDERS_DB"
+        and item.get("database_name") == "falcon-payment-orders"
+        and item.get("database_id") == "fde395e0-d748-427f-b32d-43158432e0a2"
+        for item in bindings
+    )
+    routes = (root / "products/json-contract-tester-api/src/orders.js").read_text(encoding="utf-8")
+    assert "const VERIFIED_BASE_NETWORK = '';" in routes
+    assert "const VERIFIED_BASE_USDC_CONTRACT = '';" in routes
+    assert "const VERIFIED_BASE_RECEIVER = '';" in routes
+    assert "const USDC_BASE =" not in routes
+    assert "const RECEIVER_BASE =" not in routes
