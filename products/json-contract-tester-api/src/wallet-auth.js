@@ -40,6 +40,7 @@ async function nonceStore(env, address, action, payload = {}) {
 
 export function registerWalletAuth(app) {
   app.post('/v1/auth/challenge', async c => {
+    if (c.env.WALLET_VERIFICATION_ENABLED !== 'true') return c.json({ error: 'Wallet verification is disabled; no signature is requested.' }, 503);
     let body;
     try { body = await c.req.json(); } catch { return c.json({ error: 'A JSON body is required.' }, 400); }
     if (!body || typeof body.address !== 'string' || !ADDRESS_RE.test(body.address)) {
@@ -87,6 +88,7 @@ export function registerWalletAuth(app) {
   });
 
   app.post('/v1/auth/verify', async c => {
+    if (c.env.WALLET_VERIFICATION_ENABLED !== 'true') return c.json({ error: 'Wallet verification is disabled; no signature is accepted.' }, 503);
     let body;
     try { body = await c.req.json(); } catch { return c.json({ error: 'A JSON body is required.' }, 400); }
     if (!body || typeof body.address !== 'string' || !ADDRESS_RE.test(body.address) ||
