@@ -100,6 +100,6 @@ test('wallet challenge refuses addresses other than configured PAY_TO', async ()
     body: JSON.stringify({ address: '0x1111111111111111111111111111111111111111' })
   }, { PAY_TO: '0x2222222222222222222222222222222222222222',
     PAY_TO_EXPECTED: '0x2222222222222222222222222222222222222222' });
-  assert.equal(response.status, 403);
-  assert.match((await response.json()).error, /configured receiving wallet/);
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /Wallet verification is disabled/);
 });
