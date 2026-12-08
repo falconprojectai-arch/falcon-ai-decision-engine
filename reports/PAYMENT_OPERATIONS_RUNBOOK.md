@@ -74,18 +74,18 @@ Before any future payment launch, publish a written refund policy covering eligi
 
 ## 6. Durable operator order API
 
-The Worker now includes a D1-backed operator API. Deployment provisions/reuses the D1 database `falcon-payment-orders`, applies `migrations/0001_orders.sql`, and binds it as `ORDERS_DB`.
+Production deployment verified on 2026-12-08 (Worker version 858; GitHub Actions run 48138553875). The Worker has a live D1 binding to `falcon-payment-orders` as `ORDERS_DB`. The post-deploy smoke test passed `/health/orders-db` and confirmed read access. The D1 database contains the `orders` and `order_events` tables. The existing record count is one order and one audit event; the only order remains `inquiry_only`. No paid order was found.
 
 - `GET /v1/admin/orders` — list recent orders.
 - `POST /v1/admin/orders` — create an inquiry; require an `Idempotency-Key`.
 - `PATCH /v1/admin/orders/:id` — update status and reconciliation fields.
 - `GET /v1/admin/orders/:id/events` — read order history.
-- All routes require a high-entropy `ORDERS_ADMIN_TOKEN` Worker secret via Bearer authentication. This token must be set directly in Cloudflare Worker settings and never placed in browser code or this repository.
-- The API requires a successful receipt status, exact Base USDC contract, pinned receiver, exact amount, payer address, block, at least 12 confirmations, HTTPS evidence URL, and operator note before allowing Paid status.
-- A refund must include a unique refund TxID, an amount no greater than the original order, and a refund recipient matching the recorded payer address.
+- The `ORDERS_ADMIN_TOKEN` secret binding is present in the Worker. Its value was not read or exposed; authenticated admin operations were not re-tested in this run.
+- The payment-state route is fail-closed: owner-verified network, token contract, and receiver constants are intentionally blank, so Paid status cannot be recorded. A new unit test confirms a synthetic paid-state request returns HTTP 422 and performs no D1 update.
+- A refund must include a unique refund TxID, an amount no greater than the original order, and a refund recipient matching the recorded payer address; the route remains unavailable through normal state transitions until a paid order can be legitimately verified.
 - Unique constraints prevent reuse of idempotency keys, payment TxIDs, and refund TxIDs.
 
-The audit events are append-only through this API, but are not cryptographically immutable against Cloudflare account administrators. The API records operator assertions; it does not independently query BaseScan or prove settlement.
+The audit events are append-only through this API, but are not cryptographically immutable against Cloudflare account administrators. The API records operator assertions; it does not independently query BaseScan or prove settlement. The production smoke test also confirmed wallet verification remains disabled (HTTP 503) and the x402 discovery/paid routes remain paused (HTTP 503).
 
 ## 7. Current local ledger limitations
 
@@ -112,7 +112,7 @@ Do not use this local worksheet as the sole production accounting system or as e
 
 ## 9. Current decision
 
-**Payments remain paused / inquiry only.** The local browser ledger and Worker order-state route are fail-closed. The D1 binding and production health check must be confirmed after deployment; a database schema alone is not proof that the Worker can access it. No wallet signature, transfer, test payment, top-up, or payout change is authorized. Do not send payment instructions or accept funds until the launch gate in section 2 is fully satisfied.
+**Payments remain paused / inquiry only.** The local browser ledger and Worker order-state route are fail-closed. The D1 binding and production health check are now confirmed, but destination ownership, exact token/network approval, manual reconciliation, refund handling, and authenticated admin acceptance tests remain incomplete. Wallet verification is disabled by default; no wallet signature, transfer, test payment, top-up, or payout change is authorized. Do not send payment instructions or accept funds until the launch gate in section 2 is fully satisfied.
 
 
 ## 10. Admin API smoke test result — 2026-11-30
