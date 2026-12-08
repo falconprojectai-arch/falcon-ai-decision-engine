@@ -288,8 +288,9 @@ jobs:
                   body = await page.locator("body").inner_text()
                   assert "$4 USD" in body
                   assert "Payments are paused." in body
-                  assert "Wallet ownership has now been verified with a one-time message signature" in body
-                  assert "No transaction was sent and no payment was authorized by that ownership check" in body
+                  assert "receiving destination and exact token/network remain unverified for customer settlement" in body
+                  assert "No wallet signature or payment is requested." in body
+                  assert "No transaction was sent and no payment was authorized." in body
                   assert "$4 amount is a reference price, not a request for payment." in body
                   assert await page.locator("#receiving-address").count() == 0
                   assert await page.locator("#tx-form").count() == 0
