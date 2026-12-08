@@ -2,8 +2,11 @@
 (() => {
  const KEY="fpa.payment.orders.v2";
  const $=id=>document.getElementById(id);
- const CONTRACT="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913".toLowerCase();
- const RECEIVER="0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab".toLowerCase();
+ // Deliberately unset until the owner independently verifies the exact rail.
+ // Never restore historical receiver details or infer a payment destination.
+ const VERIFIED_CHAIN_ID="";
+ const VERIFIED_TOKEN_CONTRACT="";
+ const VERIFIED_RECEIVER="";
  const STATUSES=["Inquiry only","TxID reported","Under review","Paid — manually verified","Rejected","Refund pending","Refunded"];
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch{return []}};
  const save=rows=>localStorage.setItem(KEY,JSON.stringify(rows));
@@ -11,7 +14,7 @@
  const validAmount=s=>/^\\d+(?:\\.\\d{1,6})?$/.test(s)&&Number(s)>0;
  function render(){
   const rows=read();
-  $("orders").innerHTML=rows.length?rows.map((o,i)=>'<tr><td><strong>'+esc(o.ref)+'</strong><br>'+esc(o.customer)+'<br><span class="small muted">'+esc(o.created)+'</span></td><td>'+esc(o.amount)+' USDC</td><td><select data-status="'+i+'">'+STATUSES.map(s=>'<option>'+esc(s)+'</option>').join("")+'</select></td><td><label>TxID</label><input data-tx="'+i+'" value="'+esc(o.txid||"")+'" placeholder="0x…"><label>Chain ID</label><input data-chain="'+i+'" value="'+esc(o.chainId||"8453")+'"><label>Token contract</label><input data-token="'+i+'" value="'+esc(o.token||CONTRACT)+'"><label>Recipient</label><input data-recipient="'+i+'" value="'+esc(o.recipient||"")+'"><label>Received USDC</label><input data-received="'+i+'" value="'+esc(o.received||"")+'"><label>Block number</label><input data-block="'+i+'" value="'+esc(o.block||"")+'"><label>Confirmations</label><input data-confirms="'+i+'" value="'+esc(o.confirmations||"")+'"><label>Network fee (native token)</label><input data-fee="'+i+'" value="'+esc(o.fee||"")+'"><label>Refund TxID</label><input data-refund="'+i+'" value="'+esc(o.refundTxid||"")+'"><label>Operator note / BaseScan check</label><input data-note="'+i+'" value="'+esc(o.note||"")+'" placeholder="Independently checked; not customer screenshot"></td><td><button data-save="'+i+'">Save record</button><button class="danger" data-delete="'+i+'">Delete</button><p class="small muted" data-message="'+i+'"></p></td></tr>').join(""):'<tr><td colspan="5">No orders recorded in this browser.</td></tr>';
+  $("orders").innerHTML=rows.length?rows.map((o,i)=>'<tr><td><strong>'+esc(o.ref)+'</strong><br>'+esc(o.customer)+'<br><span class="small muted">'+esc(o.created)+'</span></td><td>'+esc(o.amount)+' USDC</td><td><select data-status="'+i+'">'+STATUSES.map(s=>'<option>'+esc(s)+'</option>').join("")+'</select></td><td><label>TxID</label><input data-tx="'+i+'" value="'+esc(o.txid||"")+'" placeholder="0x…"><label>Chain ID</label><input data-chain="'+i+'" value="'+esc(o.chainId||"")+'"><label>Token contract</label><input data-token="'+i+'" value="'+esc(o.token||"")+'"><label>Recipient</label><input data-recipient="'+i+'" value="'+esc(o.recipient||"")+'"><label>Received USDC</label><input data-received="'+i+'" value="'+esc(o.received||"")+'"><label>Block number</label><input data-block="'+i+'" value="'+esc(o.block||"")+'"><label>Confirmations</label><input data-confirms="'+i+'" value="'+esc(o.confirmations||"")+'"><label>Network fee (native token)</label><input data-fee="'+i+'" value="'+esc(o.fee||"")+'"><label>Refund TxID</label><input data-refund="'+i+'" value="'+esc(o.refundTxid||"")+'"><label>Operator note / BaseScan check</label><input data-note="'+i+'" value="'+esc(o.note||"")+'" placeholder="Independently checked; not customer screenshot"></td><td><button data-save="'+i+'">Save record</button><button class="danger" data-delete="'+i+'">Delete</button><p class="small muted" data-message="'+i+'"></p></td></tr>').join(""):'<tr><td colspan="5">No orders recorded in this browser.</td></tr>';
   rows.forEach((o,i)=>{const s=document.querySelector('[data-status="'+i+'"]');if(s)s.value=o.status;});
  }
  $("order-form").addEventListener("submit",e=>{
@@ -31,8 +34,8 @@
   if(txid&&!/^0x[a-fA-F0-9]{64}$/.test(txid)){alert("TxID must be 0x plus 64 hexadecimal characters.");return;}
   if(status==="Paid — manually verified"){
    const duplicate=rows.some((o,j)=>j!==i&&o.txid&&o.txid.toLowerCase()===txid.toLowerCase());
-   if(!txid||duplicate||chainId!=="8453"||token!==CONTRACT||recipient!==RECEIVER||!validAmount(received)||Number(received)!==Number(row.amount)||!/^\\d+$/.test(block)||!/^\\d+$/.test(confirmations)||Number(confirmations)<12||!note){
-    alert("Cannot record Paid: independently check a successful Base Mainnet transfer, unique TxID, native USDC contract, exact receiver, exact amount, block number, at least 12 confirmations and operator note. Entering fields does not itself verify the chain.");return;
+   if(!txid||duplicate||!VERIFIED_CHAIN_ID||!VERIFIED_TOKEN_CONTRACT||!VERIFIED_RECEIVER||chainId!==VERIFIED_CHAIN_ID||token!==VERIFIED_TOKEN_CONTRACT||recipient!==VERIFIED_RECEIVER||!validAmount(received)||Number(received)!==Number(row.amount)||!/^\\d+$/.test(block)||!/^\\d+$/.test(confirmations)||Number(confirmations)<12||!note){
+    alert("Cannot record Paid: the owner-verified chain, token contract, and receiving address are not configured. Payments remain paused. Do not use historical addresses or infer the payment rail. After independent non-transfer verification and approval, update the constants through a reviewed change; then independently check the successful transfer, unique TxID, exact amount/recipient, block, confirmations, fees, and evidence.");return;
    }
   }
   if(status==="Refunded"&&!/^0x[a-fA-F0-9]{64}$/.test(refundTxid)){alert("Cannot record Refunded without a valid refund transaction hash. Independently verify it first.");return;}

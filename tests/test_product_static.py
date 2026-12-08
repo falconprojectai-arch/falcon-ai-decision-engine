@@ -202,7 +202,10 @@ def test_local_payment_order_ledger_is_browser_only_and_backed_up():
     assert "Paid — manually verified" in script
     assert "duplicate=rows.some" in script
     assert "confirmations)<12" in script
-    assert "does not itself verify the chain" in script
+    assert 'const VERIFIED_CHAIN_ID=""' in script
+    assert 'const VERIFIED_TOKEN_CONTRACT=""' in script
+    assert 'const VERIFIED_RECEIVER=""' in script
+    assert "Cannot record Paid: the owner-verified chain, token contract, and receiving address are not configured" in script
     assert "0x[a-fA-F0-9]{64}" in script
     result = subprocess.run(["node", "--check", str(root / "products/dev-agent-toolbox/ledger.js")], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
