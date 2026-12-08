@@ -1,5 +1,7 @@
-const USDC_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'.toLowerCase();
-const RECEIVER_BASE = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'.toLowerCase();
+// Payment reconciliation remains fail-closed until the owner independently verifies the exact rail.
+const VERIFIED_BASE_NETWORK = '';
+const VERIFIED_BASE_USDC_CONTRACT = '';
+const VERIFIED_BASE_RECEIVER = '';
 const HASH_RE = /^0x[a-fA-F0-9]{64}$/;
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_review','rejected','refund_pending','paid_manually_verified','refunded']);
@@ -65,8 +67,10 @@ export function registerOrderRoutes(app){
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
     const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20),refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();
     if(status==='paid_manually_verified'){
-      if(!HASH_RE.test(tx)||token!==USDC_BASE||recipient!==RECEIVER_BASE||!ADDRESS_RE.test(payer)||receiptStatus!=='success'||!validAmount(received)||Number(received)!==Number(found.amount_usdc)||!/^\d+$/.test(block)||!Number.isInteger(conf)||conf<12||!evidence.startsWith('https://')||note.length<12)
-        return json(c,{error:'Paid status blocked: provide exact Base USDC contract, verified receiver, exact amount, unique TxID, block, >=12 confirmations, HTTPS evidence URL and operator note.'},422);
+      if(!VERIFIED_BASE_NETWORK||!VERIFIED_BASE_USDC_CONTRACT||!VERIFIED_BASE_RECEIVER)
+        return json(c,{error:'Paid status blocked: the owner-verified payment network, token contract, and receiving address are not configured. Payments remain paused.'},422);
+      if(found.network!==VERIFIED_BASE_NETWORK||!HASH_RE.test(tx)||token!==VERIFIED_BASE_USDC_CONTRACT||recipient!==VERIFIED_BASE_RECEIVER||!ADDRESS_RE.test(payer)||receiptStatus!=='success'||!validAmount(received)||Number(received)!==Number(found.amount_usdc)||!/^\d+$/.test(block)||!Number.isInteger(conf)||conf<12||!evidence.startsWith('https://')||note.length<12)
+        return json(c,{error:'Paid status blocked: exact verified network, USDC contract, receiving address, amount, unique TxID, block, >=12 confirmations, HTTPS evidence URL and operator note are required.'},422);
     }
     if(status==='refunded'&&(!HASH_RE.test(refund)||!validAmount(refundAmount)||Number(refundAmount)>Number(found.amount_usdc)||!ADDRESS_RE.test(refundRecipient)||!ADDRESS_RE.test(payer)||refundRecipient!==payer||!evidence.startsWith('https://')||note.length<12))
       return json(c,{error:'Refunded status blocked: refund TxID, amount, recipient, HTTPS evidence and operator note are required.'},422);
