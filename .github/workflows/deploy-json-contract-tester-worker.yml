@@ -135,29 +135,21 @@ jobs:
 
       # Existing PAY_TO and PAY_TO_EXPECTED secrets are never overwritten by deployment.
       # The following live challenge test checks that the independently pinned receiver is already configured.
-      - name: Verify live receiving-wallet binding
+      - name: Verify wallet signing remains disabled
         env:
           WORKER_URL: https://json-contract-tester-api.falcon-project-ai.workers.dev
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
-          
-
-          // This deterministic public key is test-only and must never hold funds.
-          // Production must reject it because PAY_TO is a different, private receiver address.
-          const account = { address: '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf' };
-          const post = async (path, body) => fetch(new URL(path, process.env.WORKER_URL), {
+          const response = await fetch(new URL('/v1/auth/challenge', process.env.WORKER_URL), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ address: '0x1111111111111111111111111111111111111111' })
           });
-
-          const challengeResponse = await post('/v1/auth/challenge', { address: account.address });
-          const challenge = await challengeResponse.json();
-          assert.equal(challengeResponse.status, 403, 'the independently pinned receiver must be configured and reject a non-receiver wallet');
-          assert.match(challenge.error, /must match the configured receiving wallet/);
-
-          console.log('Live challenge safety check passed: a non-receiver cannot obtain an ownership challenge.');
+          const result = await response.json();
+          assert.equal(response.status, 503, 'wallet verification must remain disabled');
+          assert.match(result.error, /Wallet verification is disabled/);
+          console.log('Wallet verification remains disabled; no signature was requested.');
           NODE
 
       - name: Verify production health and x402 challenge
