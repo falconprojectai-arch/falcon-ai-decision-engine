@@ -90,7 +90,7 @@ def test_paid_review_page_is_inquiry_only_until_destination_verification():
 
     assert "Reference price · one-time" in source
     assert "Payments are paused." in source
-    assert "A prior ownership message-signature check is not sufficient to reopen payment in this workflow" in source
+    assert "receiving destination and exact token/network remain unverified for customer settlement" in source
     assert "No transaction was sent and no payment was authorized" in source
     assert "$4 amount is a reference price, not a request for payment." in source
     assert "Prepare payment confirmation" not in source
