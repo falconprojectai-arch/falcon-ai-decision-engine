@@ -40,7 +40,7 @@ The JSON Contract Tester has a machine-to-machine API intended for AI agents and
 - OpenAPI: https://json-contract-tester-api.falcon-project-ai.workers.dev/openapi.json
 - No-payment diagnostics: https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html
 
-While `PAYMENTS_ENABLED` is not explicitly set to `true`, both x402 discovery manifests and the paid route must return HTTP 503. A wallet message signature proves control of the configured receiving address only; it does not activate payments or prove settlement. The wallet-authentication implementation is being hardened to require the challenge and verification address to match `PAY_TO`. Production wallet proof, facilitator settlement, order reconciliation, and refund procedures remain unverified. Do not send USDC. No x402 sales or revenue are currently recorded. Directory listings are discovery records, not evidence of successful payment or buyers.
+While `PAYMENTS_ENABLED` is not explicitly set to `true`, both x402 discovery manifests and the paid route must return HTTP 503. Wallet verification endpoints are disabled by default; no wallet connection, message signature, transfer, or payment is requested. Any historical wallet-signature check is not accepted as sufficient proof for this workflow. Owner-control verification, facilitator settlement, end-to-end order reconciliation, and refund procedures remain unverified. Do not send USDC. No x402 sales or revenue are currently recorded. Directory listings are discovery records, not evidence of successful payment or buyers.
 
 ## Additional verified distribution
 
