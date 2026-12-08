@@ -28,7 +28,7 @@ A successful paid response contains valid, a batch summary, per-sample results, 
 
 ## Receiving-wallet ownership check
 
-A no-transfer wallet ownership page is available at https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/wallet-ownership.html. It connects an injected EVM wallet, checks the user-confirmed Base address and chain, requests a one-time `personal_sign` signature, and verifies it against the API. The message is ownership-only: it does not authorize payment, create a session, or move funds.
+Wallet verification is paused. Do not connect a wallet, sign a message, or send a transaction. No wallet signature or payment is requested. Payment remains inquiry-only until the owner independently approves a safe verification method and the exact network, token contract, and recipient are verified.
 
 ## No-payment preflight
 
