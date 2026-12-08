@@ -113,3 +113,43 @@ test('paid route fails closed when the independent receiver pin is missing', asy
   });
   assert.equal(response.status, 503);
 });
+
+
+test('admin order cannot be marked paid while the verified payment rail is unset', async () => {
+  const token = 'x'.repeat(40);
+  const updates = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => ({ id: 'order-test', status: 'under_review', amount_usdc: '4', network: 'eip155:8453' }),
+            run: async () => { updates.push({ sql, values }); return { success: true }; },
+            all: async () => ({ results: [] })
+          };
+        }
+      };
+    }
+  };
+  const request = new Request('https://api.example.test/v1/admin/orders/order-test', {
+    method: 'PATCH',
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      status: 'paid_manually_verified',
+      tx_hash: '0x' + 'a'.repeat(64),
+      token_contract: '0x' + '1'.repeat(40),
+      recipient: '0x' + '2'.repeat(40),
+      payer_address: '0x' + '3'.repeat(40),
+      receipt_status: 'success',
+      received_amount_usdc: '4',
+      block_number: '123456',
+      confirmations: 12,
+      evidence_url: 'https://example.com/receipt',
+      operator_note: 'Synthetic test evidence only'
+    })
+  });
+  const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
+  assert.equal(response.status, 422);
+  assert.match((await response.json()).error, /owner-verified payment network/);
+  assert.equal(updates.length, 0, 'no paid status update may reach D1 while the rail is unverified');
+});
