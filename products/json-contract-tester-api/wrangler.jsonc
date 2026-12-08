@@ -3,10 +3,36 @@
   "name": "json-contract-tester-api",
   "main": "src/index.js",
   "compatibility_date": "2026-11-03",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true
+  },
   "previews": {},
-  "durable_objects": { "bindings": [{ "name": "NONCE_STORE", "class_name": "NonceStore" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NonceStore"] }],
-  "vars": {}
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NONCE_STORE",
+        "class_name": "NonceStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "NonceStore"
+      ]
+    }
+  ],
+  "vars": {},
+  "d1_databases": [
+    {
+      "binding": "ORDERS_DB",
+      "database_name": "falcon-payment-orders",
+      "database_id": "fde395e0-d748-427f-b32d-43158432e0a2",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
