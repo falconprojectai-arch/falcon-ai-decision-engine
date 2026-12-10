@@ -45,6 +45,10 @@ test('legacy x402 discovery manifest is available only after explicit enablement
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.resources[0].path, '/v1/validate-batch');
+  assert.equal(body.resources[0].accepts[0].payTo, payTo);
+  assert.equal(body.resources[0].accepts[0].asset, '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913');
+  assert.equal(body.resources[0].accepts[0].network, 'eip155:8453');
+  assert.equal(body.resources[0].accepts[0].amount, '100000');
 });
 
 test('CDP Bazaar x402 manifest exposes the paid resource and public receiver', async () => {
