@@ -1,4 +1,4 @@
-// Payment reconciliation remains fail-closed until the owner independently verifies the exact rail.
+// Manual order reconciliation is pinned to the independently verified Base USDC rail.
 const VERIFIED_BASE_NETWORK = 'eip155:8453';
 const VERIFIED_BASE_USDC_CONTRACT = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'.toLowerCase();
 const VERIFIED_BASE_RECEIVER = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'.toLowerCase();
