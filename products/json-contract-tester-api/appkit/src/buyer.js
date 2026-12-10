@@ -6,7 +6,6 @@ import { x402Client } from '@x402/core/client'
 import { ExactEvmScheme } from '@x402/evm/exact/client'
 import { wrapFetchWithPayment } from '@x402/fetch'
 import { createPublicClient, http } from 'viem'
-import './style.css'
 
 const PROJECT_ID = '4da1ecc02024dd4b60ed583f656cdb58'
 const API = 'https://json-contract-tester-api.falcon-project-ai.workers.dev'
