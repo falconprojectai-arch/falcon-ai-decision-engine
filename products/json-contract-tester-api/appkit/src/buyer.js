@@ -43,6 +43,7 @@ const updateAccount = account => {
   $('wallet').textContent = short(address)
   $('chain').textContent = !address ? 'Connect your wallet to continue' : chainId === CHAIN_ID ? 'Base Mainnet · Chain ID 8453' : 'Wrong network — switch to Base'
   $('dot').classList.toggle('on', Boolean(address))
+  $('self-warning').classList.toggle('hidden', !address || address.toLowerCase() !== RECIPIENT.toLowerCase())
   $('connect').textContent = address ? 'Wallet connected · Manage' : 'Connect wallet'
   $('pay').disabled = busy || !address || !challengeChecked
 }
