@@ -119,7 +119,7 @@ test('paid route fails closed when the independent receiver pin is missing', asy
 });
 
 
-test('admin order cannot be marked paid while the verified payment rail is unset', async () => {
+test('admin order cannot be marked paid when receipt does not match the verified rail', async () => {
   const token = 'x'.repeat(40);
   const updates = [];
   const db = {
@@ -154,6 +154,6 @@ test('admin order cannot be marked paid while the verified payment rail is unset
   });
   const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
   assert.equal(response.status, 422);
-  assert.match((await response.json()).error, /owner-verified payment network/);
+  assert.match((await response.json()).error, /exact verified network/);
   assert.equal(updates.length, 0, 'no paid status update may reach D1 while the rail is unverified');
 });
