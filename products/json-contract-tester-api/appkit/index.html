@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Verify ownership of the JSON Contract Tester receiving wallet on Base. No payment or transaction is requested.">
+  <title>Wallet ownership verification — JSON Contract Tester</title>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="brand"><div class="brand-mark">F</div><div><span class="eyebrow">FALCON PROJECT AI</span><strong>JSON Contract Tester</strong></div><span class="network-pill"><i></i> BASE NETWORK</span></header>
+    <section class="panel">
+      <div class="panel-top"><span class="step">WALLET VERIFICATION</span><span class="secure"><span>●</span> NON-CUSTODIAL</span></div>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8.2-7 10-4-1.8-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1>Verify wallet ownership</h1>
+      <p class="intro">Connect the wallet that receives your USDC on Base, then sign a one-time message to prove you control it.</p>
+      <div class="notice"><span class="notice-icon">i</span><p><strong>No payment or transaction.</strong> The signature only proves control of the connected address. It cannot move funds or approve token spending.</p></div>
+      <div class="wallet-card">
+        <div><span class="field-label">CONNECTED WALLET</span><div id="wallet-address" class="wallet-address">Not connected</div><div id="wallet-network" class="wallet-network">Connect a wallet to continue</div></div>
+        <span id="connection-dot" class="connection-dot"></span>
+      </div>
+      <button id="connect-button" class="primary-button" type="button">Connect wallet <span>↗</span></button>
+      <button id="verify-button" class="secondary-button" type="button" disabled>Sign message & verify ownership</button>
+      <div id="status" class="status" role="status" aria-live="polite">Your wallet will only be asked to connect first.</div>
+      <div id="result" class="result" hidden><div class="result-check">✓</div><div><strong>Ownership verified</strong><p id="verified-address"></p></div></div>
+      <div class="divider"></div>
+      <div class="steps"><div class="step-item active"><span>1</span><div><strong>Connect</strong><small>Choose your wallet</small></div></div><div class="step-line"></div><div class="step-item"><span>2</span><div><strong>Sign</strong><small>Approve a message</small></div></div><div class="step-line"></div><div class="step-item"><span>3</span><div><strong>Verify</strong><small>Server checks signature</small></div></div></div>
+    </section>
+    <footer><span>Powered by Reown AppKit · WalletConnect</span><span>Private key never leaves your wallet</span></footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
