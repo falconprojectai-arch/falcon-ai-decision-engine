@@ -107,6 +107,7 @@ jobs:
           cp products/dev-agent-toolbox/agent-marketplaces.html site/products/dev-agent-toolbox/agent-marketplaces.html
           cp products/json-contract-tester-api/payment-preflight.html site/products/json-contract-tester-api/payment-preflight.html
           cp products/json-contract-tester-api/appkit/dist/index.html site/products/json-contract-tester-api/wallet-ownership.html
+          cp products/json-contract-tester-api/appkit/dist/buyer-test.html site/products/json-contract-tester-api/buyer-test.html
           cp -R products/json-contract-tester-api/appkit/dist/assets site/products/json-contract-tester-api/assets
           cp products/json-contract-tester-api/admin-console.html site/products/json-contract-tester-api/admin-console.html
           cp products/index.html site/products/index.html
