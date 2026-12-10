@@ -326,8 +326,15 @@ app.get('/health/orders-db', async c => {
 });
 app.get('/.well-known/x402', c => {
   if (c.env.PAYMENTS_ENABLED !== 'true') return c.json({ error: 'Payments are disabled pending receiver verification.' }, 503);
-  if (!getVerifiedPayTo(c.env)) return c.json({ error: 'Payment receiver is not independently pinned or does not match the expected wallet.' }, 503);
-  return c.json(discoveryManifest);
+  const payTo = getVerifiedPayTo(c.env);
+  if (!payTo) return c.json({ error: 'Payment receiver is not independently pinned or does not match the expected wallet.' }, 503);
+  return c.json({
+    ...discoveryManifest,
+    resources: discoveryManifest.resources.map(resource => ({
+      ...resource,
+      accepts: resource.accepts.map(requirement => ({ ...requirement, payTo }))
+    }))
+  });
 });
 // Coinbase CDP Bazaar-compatible x402 v2 manifest. The receiving address is
 // public payment metadata and is read from the Worker secret at request time.
