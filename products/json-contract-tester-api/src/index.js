@@ -42,8 +42,7 @@ const requestSchema = {
   }
 };
 
-// Machine-readable discovery metadata is retained for a future explicitly
-// approved relaunch; the public OpenAPI document does not advertise it while paused.
+// Machine-readable discovery metadata for the live x402 resource.
 const bazaarInputExample = {
   schema: { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' } } },
   outputs: [
@@ -209,7 +208,7 @@ const openApiDocument = {
         description: 'Payment discovery exposes an unpaid x402 challenge; no payment is made by reading this manifest.',
         security: [],
         responses: {
-          '402': { description: 'x402 payment required; no payment has been made.' },
+          '200': { description: 'x402 v2 payment manifest with the verified Base USDC rail.' },
           '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       }
@@ -221,7 +220,8 @@ const openApiDocument = {
         description: 'Read-only discovery probe. Returns an HTTP 402 x402 payment challenge when checkout is enabled.',
         tags: ['json-schema-validation', 'api-response-validation'],
         responses: {
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '402': { description: 'x402 payment required; no payment has been made.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       },
       head: {
@@ -230,7 +230,8 @@ const openApiDocument = {
         description: 'Read-only discovery probe. Returns an HTTP 402 x402 payment challenge when checkout is enabled.',
         tags: ['json-schema-validation', 'api-response-validation'],
         responses: {
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '402': { description: 'x402 payment required; no payment has been made.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       },
       post: {
@@ -251,7 +252,8 @@ const openApiDocument = {
           '200': { description: 'Batch validation report; individual samples may pass or fail.' },
           '400': { description: 'Invalid schema or batch shape, including unsupported_schema with keyword and schemaPath details; unsupported features are rejected rather than treated as valid.' },
           '413': { description: 'Request body exceeds 64 KiB.' },
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '402': { description: 'x402 payment required; no payment has been made.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       }
     }
@@ -298,7 +300,7 @@ async function readLimitedBody(request, maxBytes) {
 app.get('/', c => c.json({
   name: 'JSON Contract Tester API',
   status: 'ok',
-  description: 'Batch validation API for JSON outputs against a documented JSON Schema subset. Paid access is currently paused pending receiving-wallet verification.',
+  description: 'Batch validation API for JSON outputs against a documented JSON Schema subset. Paid access is available through x402 exact USDC on Base.',
   price: '$0.10 USDC per batch on Base via x402.',
   endpoints: {
     health: '/health',
