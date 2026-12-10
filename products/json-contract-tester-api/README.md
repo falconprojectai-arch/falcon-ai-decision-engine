@@ -1,6 +1,6 @@
 # JSON Contract Tester API (x402 prototype)
 
-A deployed stateless API for AI agents to validate a batch of JSON outputs against the documented JSON Schema subset used by the browser tester. It is available at https://json-contract-tester-api.falcon-project-ai.workers.dev and does not replace the free local browser tool. The API root returns a service summary and endpoint links (HTTP 200); the live health endpoint returns HTTP 200; both x402 discovery manifests and the paid route return HTTP 503 while payments are paused. The route returns HTTP 402 only after the operator explicitly enables payments following receiver verification. Only a POST containing a valid batch performs validation; GET/HEAD are discovery probes, and an empty-body POST is not billable. End-to-end paid settlement has not yet been verified.
+A deployed stateless API for AI agents to validate a batch of JSON outputs against the documented JSON Schema subset used by the browser tester. It is available at https://json-contract-tester-api.falcon-project-ai.workers.dev and does not replace the free local browser tool. The API root returns a service summary and endpoint links (HTTP 200); the live health endpoint returns HTTP 200; both x402 discovery manifests are available after receiver verification, and the paid route returns an unpaid HTTP 402 challenge before a buyer authorizes payment. Only a POST containing a valid batch performs validation; GET/HEAD are discovery probes, and an empty-body POST is not billable. End-to-end paid settlement has not yet been verified.
 
 ## Route
 POST /v1/validate-batch
@@ -28,17 +28,17 @@ A successful paid response contains valid, a batch summary, per-sample results, 
 
 ## Receiving-wallet ownership check
 
-Wallet verification is paused. Do not connect a wallet, sign a message, or send a transaction. No wallet signature or payment is requested. Payment remains inquiry-only until the owner independently approves a safe verification method and the exact network, token contract, and recipient are verified.
+Receiving-wallet ownership proof was completed through the official project page on 2026-12-10 for the configured Base address. The proof was a personal-sign message only; no USDC transfer, token approval, or payment transaction was made.
 
 ## No-payment preflight
 
-A browser-based diagnostic page is available at https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html. It checks health, CORS, malformed-input rejection, and the expected HTTP 503 payment-pause state without connecting a wallet, signing a payment, or spending USDC.
+A browser-based diagnostic page is available at https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html. It checks health, CORS, malformed-input rejection, and the live HTTP 402 x402 challenge without signing a payment or spending USDC.
 
 ## Payment
 
-**Fail-closed default:** both x402 discovery manifests and the paid validation route return HTTP 503 unless the Cloudflare Worker environment variable `PAYMENTS_ENABLED` is explicitly set to the exact string `true`. Set it only after verifying the destination wallet is controlled by the project operator, matches the documented network and token, and the manual order/reconciliation/refund runbook is operational. `PAY_TO` alone must never activate payments. The application now also requires `PAY_TO_EXPECTED`, a separately managed Cloudflare Worker secret containing the independently verified receiver address. The route fails closed unless both addresses are valid EVM addresses and match case-insensitively. Never populate `PAY_TO_EXPECTED` by copying the current `PAY_TO` without independently verifying wallet ownership and the intended recipient. Keep the flag unset or false while any receiver identity or owner-control check is outstanding.
+**Fail-closed gate:** both x402 discovery manifests and the paid validation route return HTTP 503 unless the Cloudflare Worker environment variable `PAYMENTS_ENABLED` is exactly `true`. The production flag is now enabled after proof-only receiver ownership verification; the code independently checks that `PAY_TO` matches the separately pinned `PAY_TO_EXPECTED` before exposing a payment challenge. `PAY_TO` alone must never activate payments. The application now also requires `PAY_TO_EXPECTED`, a separately managed Cloudflare Worker secret containing the independently verified receiver address. The route fails closed unless both addresses are valid EVM addresses and match case-insensitively. Never populate `PAY_TO_EXPECTED` by copying the current `PAY_TO` without independently verifying wallet ownership and the intended recipient. Keep the flag unset or false while any receiver identity or owner-control check is outstanding.
 
-If later enabled, the route is designed to use x402 exact USDC on Base (eip155:8453) at an planned launch price of $0.10 USDC per batch. It is not currently available for purchase. Malformed JSON and bodies over 64 KiB are rejected before payment. JSON that parses but has an invalid schema or batch shape is validated after x402 payment verification and can return HTTP 400. The @x402/hono middleware settles only after a successful response; therefore, a 4xx response is not a settled sale. Count a payment only when a successful 2xx response carries PAYMENT-RESPONSE and an on-chain receipt. Callers should validate their request against the OpenAPI contract before authorizing payment. This ordering also lets generic x402 marketplace probes receive the actual 402 challenge when they send an empty JSON object.
+If later enabled, the route is designed to use x402 exact USDC on Base (eip155:8453) at an planned launch price of $0.10 USDC per batch. The live route now exposes an unpaid HTTP 402 challenge. No end-to-end paid settlement has been claimed or tested by sending funds. Malformed JSON and bodies over 64 KiB are rejected before payment. JSON that parses but has an invalid schema or batch shape is validated after x402 payment verification and can return HTTP 400. The @x402/hono middleware settles only after a successful response; therefore, a 4xx response is not a settled sale. Count a payment only when a successful 2xx response carries PAYMENT-RESPONSE and an on-chain receipt. Callers should validate their request against the OpenAPI contract before authorizing payment. This ordering also lets generic x402 marketplace probes receive the actual 402 challenge when they send an empty JSON object.
 
 Set the public receiving address as a Cloudflare Worker secret:
 ```sh
@@ -60,7 +60,7 @@ A Cloudflare D1-backed order register is being provisioned by the Worker deploym
 
 The D1 migration is `migrations/0001_orders.sql`. It creates orders, unique idempotency and transaction-hash constraints, and an event-history table. Paid and refunded status updates require explicit reconciliation fields, but the API does not independently query BaseScan; the operator must verify chain evidence. The audit table is append-only through this API, not cryptographically immutable against Cloudflare account administrators.
 
-**Runtime secret:** set a high-entropy `ORDERS_ADMIN_TOKEN` as a Cloudflare Worker secret for this Worker (for example, `npx wrangler secret put ORDERS_ADMIN_TOKEN` from this product directory, or via the Cloudflare dashboard). The deploy workflow does not read this value from GitHub Actions secrets and does not provision it. The API rejects admin requests unless the runtime secret is present and at least 32 characters long. Never put its value in the repository, browser code, customer messages, or logs. Payments remain paused; this API does not activate x402 checkout.
+**Runtime secret:** set a high-entropy `ORDERS_ADMIN_TOKEN` as a Cloudflare Worker secret for this Worker (for example, `npx wrangler secret put ORDERS_ADMIN_TOKEN` from this product directory, or via the Cloudflare dashboard). The deploy workflow does not read this value from GitHub Actions secrets and does not provision it. The API rejects admin requests unless the runtime secret is present and at least 32 characters long. Never put its value in the repository, browser code, customer messages, or logs. This admin API is separate from x402 checkout and records operator assertions only; it does not independently query BaseScan or prove settlement.
 
 ## Hosting and privacy
 
@@ -72,7 +72,7 @@ This is a documented subset only: type, required, properties, additionalProperti
 
 ## Test
 
-Run npm test. Tests cover the mixed batch (1 PASS / 3 FAIL), nested JSON Pointer diagnostics, batch limits, depth limits, node-budget limits, and pointer escaping. The production code currently requires the explicit PAYMENTS_ENABLED=true gate before exposing a receiver or accepting paid requests. No paid settlement is claimed or verified.
+Run npm test. Tests cover the mixed batch (1 PASS / 3 FAIL), nested JSON Pointer diagnostics, batch limits, depth limits, node-budget limits, and pointer escaping. The production code requires PAYMENTS_ENABLED=true and matching independently pinned receiver secrets before exposing the x402 challenge. Live challenge exposure is verified; end-to-end paid settlement still requires a buyer transaction and independent on-chain receipt verification.
 
 ## Receiving-address safety note
 
