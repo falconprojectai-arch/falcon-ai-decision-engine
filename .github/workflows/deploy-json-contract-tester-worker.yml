@@ -134,8 +134,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       # Existing PAY_TO and PAY_TO_EXPECTED secrets are never overwritten by deployment.
-      # The following live challenge test checks that the independently pinned receiver is already configured.
-      - name: Verify wallet signing remains disabled
+      # A deliberately unrelated address must be rejected before a challenge or signature is issued.
+      - name: Verify proof-only wallet challenge is enabled and receiver is pinned
         env:
           WORKER_URL: https://json-contract-tester-api.falcon-project-ai.workers.dev
         run: |
@@ -147,9 +147,9 @@ jobs:
             body: JSON.stringify({ address: '0x1111111111111111111111111111111111111111' })
           });
           const result = await response.json();
-          assert.equal(response.status, 503, 'wallet verification must remain disabled');
-          assert.match(result.error, /Wallet verification is disabled/);
-          console.log('Wallet verification remains disabled; no signature was requested.');
+          assert.equal(response.status, 403, 'unrelated wallet must be rejected by the pinned receiver check');
+          assert.match(result.error, /Challenge address must match the configured receiving wallet/);
+          console.log('Proof-only wallet verification is enabled; unrelated address rejected; no signature or payment requested.');
           NODE
 
       - name: Verify production health and x402 challenge
