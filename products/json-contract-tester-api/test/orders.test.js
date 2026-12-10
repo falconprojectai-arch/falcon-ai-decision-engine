@@ -20,9 +20,9 @@ test('order API requires bearer admin secret and idempotency key',async()=>{
 test('paid and refunded states have strict manual evidence gates',async()=>{
  const src=await readFile(new URL('../src/orders.js',import.meta.url),'utf8');
  assert.match(src,/status==='paid_manually_verified'/);
- assert.match(src,/const VERIFIED_BASE_NETWORK = ''/);
- assert.match(src,/const VERIFIED_BASE_USDC_CONTRACT = ''/);
- assert.match(src,/const VERIFIED_BASE_RECEIVER = ''/);
+ assert.match(src,/const VERIFIED_BASE_NETWORK = 'eip155:8453'/);
+ assert.match(src,/const VERIFIED_BASE_USDC_CONTRACT = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'/);
+ assert.match(src,/const VERIFIED_BASE_RECEIVER = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'/);
  assert.match(src,/!VERIFIED_BASE_NETWORK\|\|!VERIFIED_BASE_USDC_CONTRACT\|\|!VERIFIED_BASE_RECEIVER/);
  assert.match(src,/found\.network!==VERIFIED_BASE_NETWORK/);
  assert.match(src,/token!==VERIFIED_BASE_USDC_CONTRACT/);
