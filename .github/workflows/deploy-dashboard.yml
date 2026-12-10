@@ -75,6 +75,14 @@ jobs:
               raise SystemExit(f"Expected one dashboard timestamp element; found {count}")
           path.write_text(content, encoding="utf-8")
           PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Reown AppKit wallet ownership page
+        run: |
+          npm install --prefix products/json-contract-tester-api/appkit --no-audit --no-fund
+          npm run build --prefix products/json-contract-tester-api/appkit
       - name: Assemble Pages site
         run: |
           set -eu
@@ -98,7 +106,8 @@ jobs:
           cp products/dev-agent-toolbox/agent-integration-patterns.html site/products/dev-agent-toolbox/agent-integration-patterns.html
           cp products/dev-agent-toolbox/agent-marketplaces.html site/products/dev-agent-toolbox/agent-marketplaces.html
           cp products/json-contract-tester-api/payment-preflight.html site/products/json-contract-tester-api/payment-preflight.html
-          cp products/json-contract-tester-api/wallet-ownership.html site/products/json-contract-tester-api/wallet-ownership.html
+          cp products/json-contract-tester-api/appkit/dist/index.html site/products/json-contract-tester-api/wallet-ownership.html
+          cp -R products/json-contract-tester-api/appkit/dist/assets site/products/json-contract-tester-api/assets
           cp products/json-contract-tester-api/admin-console.html site/products/json-contract-tester-api/admin-console.html
           cp products/index.html site/products/index.html
           cp products/marketplace-hub.html site/products/marketplace-hub.html
