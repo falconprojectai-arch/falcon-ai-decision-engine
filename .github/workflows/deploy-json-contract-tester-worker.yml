@@ -144,7 +144,7 @@ jobs:
 
           echo "Checking x402 manifests expose the verified Base USDC rail..."
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/.well-known/x402.json" \
-            | jq -e '.x402Version == 2 and .resources[0].accepts[0].scheme == "exact" and .resources[0].accepts[0].network == "eip155:8453" and .resources[0].accepts[0].asset == "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" and .resources[0].accepts[0].payTo == "0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab" and .resources[0].accepts[0].amount == "100000"'
+            | jq -e '.x402Version == 2 and .resources[0].accepts[0].scheme == "exact" and .resources[0].accepts[0].network == "eip155:8453" and .resources[0].accepts[0].asset == "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" and (.resources[0].accepts[0].payTo | ascii_downcase) == "0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab" and .resources[0].accepts[0].amount == "100000"'
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/.well-known/x402" \
             | jq -e '.resources[0].accepts[0].network == "eip155:8453" and .resources[0].accepts[0].asset == "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" and .resources[0].accepts[0].amount == "100000"'
 
@@ -165,6 +165,6 @@ jobs:
           fi
           echo "Production checkout is live: HTTP 402 challenge confirmed; no payment signature or transaction was sent."
 
-      # Do not refresh paid marketplace listings while the Worker is fail-closed.
+      # Marketplace listings are refreshed only after real settlement is independently verified.
       - name: Do not claim end-to-end settlement before the first real paid request
         run: echo "Checkout challenge is live. Marketplace listing refresh is deferred until the first successful on-chain settlement is independently observed."
