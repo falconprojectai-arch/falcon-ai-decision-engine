@@ -58,6 +58,7 @@ test('CDP Bazaar x402 manifest exposes the paid resource and public receiver', a
   assert.equal(body.resources[0].accepts[0].network, 'eip155:8453');
   assert.equal(body.resources[0].accepts[0].payTo, payTo);
   assert.equal(body.resources[0].accepts[0].amount, '100000');
+  assert.equal(body.resources[0].accepts[0].asset, '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913');
   assert.equal(body.resources[0].serviceName, 'JSON Contract Tester API');
   assert.ok(body.resources[0].tags.includes('json-schema-validation'));
   assert.equal(body.resources[0].extensions.bazaar.info.input.method, 'POST');
@@ -72,14 +73,17 @@ test('empty-body POST marketplace probes reach x402 payment gating', async () =>
   assert.equal((await response.json()).error, 'Payments are disabled pending receiver verification.');
 });
 
-test('OpenAPI accurately documents the paused payment state without advertising checkout', async () => {
+test('OpenAPI documents x402 checkout and the fail-closed configuration fallback', async () => {
   const response = await app.fetch(new Request('https://api.example.test/openapi.json'), {});
   assert.equal(response.status, 200);
   const body = await response.json();
   const paths = body.paths['/v1/validate-batch'];
-  assert.equal(paths.get.responses['503'].description, 'Payments are disabled pending receiver verification.');
-  assert.equal(paths.head.responses['503'].description, 'Payments are disabled pending receiver verification.');
-  assert.equal(paths.post.responses['503'].description, 'Payments are disabled pending receiver verification.');
+  assert.equal(paths.get.responses['402'].description, 'x402 payment required; no payment has been made.');
+  assert.equal(paths.get.responses['503'].description, 'Payments are disabled or receiver configuration is invalid.');
+  assert.equal(paths.head.responses['402'].description, 'x402 payment required; no payment has been made.');
+  assert.equal(paths.head.responses['503'].description, 'Payments are disabled or receiver configuration is invalid.');
+  assert.equal(paths.post.responses['402'].description, 'x402 payment required; no payment has been made.');
+  assert.equal(paths.post.responses['503'].description, 'Payments are disabled or receiver configuration is invalid.');
   assert.equal(paths.post['x-payment-info'], undefined);
   assert.equal(paths.post['x-payment-required'], undefined);
   assert.doesNotMatch(JSON.stringify(body), /0\\.005|PAYMENT-REQUIRED|x-payment-info/);
