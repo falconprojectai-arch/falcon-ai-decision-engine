@@ -12,7 +12,7 @@ import { registerOrderRoutes } from './orders.js';
 const app = new Hono();
 export { NonceStore };
 
-const serviceDescription = 'JSON Schema validation API for AI agents, LLM structured outputs, API responses, webhook payloads, and backend data contracts. Validate 1–10 JSON samples in one batch against a documented JSON Schema subset; receive per-sample PASS/FAIL results and structured JSON Pointer diagnostics for contract testing and regression checks. Unsupported schema keywords are rejected explicitly instead of silently treated as valid; this is not full JSON Schema. Paid access is currently paused pending receiving-wallet verification.';
+const serviceDescription = 'JSON Schema validation API for AI agents, LLM structured outputs, API responses, webhook payloads, and backend data contracts. Validate 1–10 JSON samples in one batch against a documented JSON Schema subset; receive per-sample PASS/FAIL results and structured JSON Pointer diagnostics for contract testing and regression checks. Unsupported schema keywords are rejected explicitly instead of silently treated as valid; this is not full JSON Schema. Paid access is available through x402 exact USDC on Base after independent receiver verification.';
 const requestExample = {
   schema: {
     type: 'object',
@@ -42,8 +42,7 @@ const requestSchema = {
   }
 };
 
-// Machine-readable discovery metadata is retained for a future explicitly
-// approved relaunch; the public OpenAPI document does not advertise it while paused.
+// Machine-readable discovery metadata for the live x402 resource.
 const bazaarInputExample = {
   schema: { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' } } },
   outputs: [
@@ -206,10 +205,11 @@ const openApiDocument = {
       get: {
         operationId: 'getCdpBazaarX402Manifest',
         summary: 'x402 v2 manifest for agent marketplaces',
-        description: 'Payment discovery is disabled until the receiving wallet is independently verified.',
+        description: 'Payment discovery exposes an unpaid x402 challenge; no payment is made by reading this manifest.',
         security: [],
         responses: {
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '200': { description: 'x402 v2 payment manifest with the verified Base USDC rail.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       }
     },
@@ -217,19 +217,21 @@ const openApiDocument = {
       get: {
         operationId: 'probeValidateBatchGet',
         summary: 'Read-only x402 discovery probe (validation requires POST)',
-        description: 'Payments are currently paused. This read-only discovery route returns HTTP 503 until receiver verification is complete.',
+        description: 'Read-only discovery probe. Returns an HTTP 402 x402 payment challenge when checkout is enabled.',
         tags: ['json-schema-validation', 'api-response-validation'],
         responses: {
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '402': { description: 'x402 payment required; no payment has been made.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       },
       head: {
         operationId: 'probeValidateBatchHead',
         summary: 'Read-only discovery probe (validation requires POST)',
-        description: 'Payments are currently paused. This route returns HTTP 503 until receiver verification is complete.',
+        description: 'Read-only discovery probe. Returns an HTTP 402 x402 payment challenge when checkout is enabled.',
         tags: ['json-schema-validation', 'api-response-validation'],
         responses: {
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '402': { description: 'x402 payment required; no payment has been made.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       },
       post: {
@@ -250,7 +252,8 @@ const openApiDocument = {
           '200': { description: 'Batch validation report; individual samples may pass or fail.' },
           '400': { description: 'Invalid schema or batch shape, including unsupported_schema with keyword and schemaPath details; unsupported features are rejected rather than treated as valid.' },
           '413': { description: 'Request body exceeds 64 KiB.' },
-          '503': { description: 'Payments are disabled pending receiver verification.' }
+          '402': { description: 'x402 payment required; no payment has been made.' },
+          '503': { description: 'Payments are disabled or receiver configuration is invalid.' }
         }
       }
     }
@@ -297,8 +300,8 @@ async function readLimitedBody(request, maxBytes) {
 app.get('/', c => c.json({
   name: 'JSON Contract Tester API',
   status: 'ok',
-  description: 'Batch validation API for JSON outputs against a documented JSON Schema subset. Paid access is currently paused pending receiving-wallet verification.',
-  price: 'Payments paused; planned launch price is $0.10 USDC per batch.',
+  description: 'Batch validation API for JSON outputs against a documented JSON Schema subset. Paid access is available through x402 exact USDC on Base.',
+  price: '$0.10 USDC per batch on Base via x402.',
   endpoints: {
     health: '/health',
     discovery: '/.well-known/x402',
@@ -323,8 +326,15 @@ app.get('/health/orders-db', async c => {
 });
 app.get('/.well-known/x402', c => {
   if (c.env.PAYMENTS_ENABLED !== 'true') return c.json({ error: 'Payments are disabled pending receiver verification.' }, 503);
-  if (!getVerifiedPayTo(c.env)) return c.json({ error: 'Payment receiver is not independently pinned or does not match the expected wallet.' }, 503);
-  return c.json(discoveryManifest);
+  const payTo = getVerifiedPayTo(c.env);
+  if (!payTo) return c.json({ error: 'Payment receiver is not independently pinned or does not match the expected wallet.' }, 503);
+  return c.json({
+    ...discoveryManifest,
+    resources: discoveryManifest.resources.map(resource => ({
+      ...resource,
+      accepts: resource.accepts.map(requirement => ({ ...requirement, payTo }))
+    }))
+  });
 });
 // Coinbase CDP Bazaar-compatible x402 v2 manifest. The receiving address is
 // public payment metadata and is read from the Worker secret at request time.

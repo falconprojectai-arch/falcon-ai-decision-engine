@@ -215,10 +215,11 @@ def test_local_payment_order_ledger_is_browser_only_and_backed_up():
     assert result.returncode == 0, result.stderr
 
 
-def test_worker_order_ledger_is_bound_to_d1_and_payment_rail_fails_closed():
+def test_worker_order_ledger_is_bound_to_d1_and_payment_rail_is_pinned_and_enabled():
     root = Path(__file__).resolve().parents[1]
     config = json.loads((root / "products/json-contract-tester-api/wrangler.jsonc").read_text(encoding="utf-8"))
     bindings = config.get("d1_databases", [])
+    assert config.get("vars", {}).get("PAYMENTS_ENABLED") == "true"
     assert any(
         item.get("binding") == "ORDERS_DB"
         and item.get("database_name") == "falcon-payment-orders"
@@ -226,8 +227,8 @@ def test_worker_order_ledger_is_bound_to_d1_and_payment_rail_fails_closed():
         for item in bindings
     )
     routes = (root / "products/json-contract-tester-api/src/orders.js").read_text(encoding="utf-8")
-    assert "const VERIFIED_BASE_NETWORK = '';" in routes
-    assert "const VERIFIED_BASE_USDC_CONTRACT = '';" in routes
-    assert "const VERIFIED_BASE_RECEIVER = '';" in routes
+    assert "const VERIFIED_BASE_NETWORK = 'eip155:8453';" in routes
+    assert "const VERIFIED_BASE_USDC_CONTRACT = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'.toLowerCase();" in routes
+    assert "const VERIFIED_BASE_RECEIVER = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'.toLowerCase();" in routes
     assert "const USDC_BASE =" not in routes
     assert "const RECEIVER_BASE =" not in routes
