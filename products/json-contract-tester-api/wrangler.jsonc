@@ -27,7 +27,8 @@
     }
   ],
   "vars": {
-    "WALLET_VERIFICATION_ENABLED": "true"
+    "WALLET_VERIFICATION_ENABLED": "true",
+    "PAYMENTS_ENABLED": "true"
   },
   "d1_databases": [
     {
