@@ -75,6 +75,10 @@ jobs:
               raise SystemExit(f"Expected one dashboard timestamp element; found {count}")
           path.write_text(content, encoding="utf-8")
           PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Build Reown AppKit wallet ownership page
         run: |
           npm install --prefix products/json-contract-tester-api/appkit --no-audit --no-fund
