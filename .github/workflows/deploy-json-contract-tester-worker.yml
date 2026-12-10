@@ -146,7 +146,7 @@ jobs:
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/.well-known/x402.json" \
             | jq -e '.x402Version == 2 and .resources[0].accepts[0].scheme == "exact" and .resources[0].accepts[0].network == "eip155:8453" and .resources[0].accepts[0].asset == "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" and (.resources[0].accepts[0].payTo | ascii_downcase) == "0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab" and .resources[0].accepts[0].amount == "100000"'
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/.well-known/x402" \
-            | jq -e '.resources[0].accepts[0].network == "eip155:8453" and .resources[0].accepts[0].asset == "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" and .resources[0].accepts[0].amount == "100000"'
+            | jq -e '.resources[0].accepts[0].network == "eip155:8453" and .resources[0].accepts[0].asset == "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" and (.resources[0].accepts[0].payTo | ascii_downcase) == "0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab" and .resources[0].accepts[0].amount == "100000"'
 
           echo "Checking OpenAPI document remains available..."
           curl --retry 5 --retry-all-errors --retry-delay 3 -fsS "$WORKER_URL/openapi.json" \
