@@ -187,6 +187,7 @@ jobs:
               server.terminate()
               server.wait(timeout=10)
           PY
+      # Use a fresh workflow run for each Pages deployment; rerunning only this job can leave duplicate github-pages artifacts.
       - name: Upload dashboard and product
         uses: actions/upload-pages-artifact@v3
         with:
