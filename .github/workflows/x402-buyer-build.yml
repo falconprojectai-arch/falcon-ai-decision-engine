@@ -1,0 +1,35 @@
+name: Browser x402 buyer build
+
+on:
+  pull_request:
+    paths:
+      - "products/json-contract-tester-api/appkit/**"
+      - ".github/workflows/x402-buyer-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser app dependencies
+        working-directory: products/json-contract-tester-api/appkit
+        run: npm install --no-audit --no-fund
+      - name: Build both wallet pages
+        working-directory: products/json-contract-tester-api/appkit
+        run: npm run build
+      - name: Verify checkout page and bundle were emitted
+        working-directory: products/json-contract-tester-api/appkit
+        run: |
+          test -s dist/index.html
+          test -s dist/buyer-test.html
+          grep -q "Pay once. Test the API." dist/buyer-test.html
+          find dist/assets -type f -name 'buyer-test-*.js' | grep -q .

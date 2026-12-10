@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Pay & test — JSON Contract Tester API</title>
+<style>
+:root{color-scheme:dark;font:15px/1.6 system-ui,sans-serif;background:#090d18;color:#e8edf8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#29214d 0,transparent 38%),radial-gradient(ellipse at 90% 85%,#10374a 0,transparent 35%),#090d18}
+main{max-width:720px;margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:0 0 22px}.mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#25c4b5);font-weight:900;font-size:22px}.brand small{display:block;color:#9da8bd;letter-spacing:.16em;font-size:10px}.brand strong{font-size:15px}
+.panel{border:1px solid #303b53;background:rgba(17,24,39,.94);border-radius:20px;padding:clamp(20px,5vw,34px);box-shadow:0 22px 80px #0007}.eyebrow{color:#a99dff;font-size:11px;font-weight:700;letter-spacing:.15em}.network{float:right;border:1px solid #315e5b;border-radius:30px;padding:4px 10px;color:#8ee2ce;font-size:11px}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:15px 0 9px}p{color:#b8c3d6;margin:8px 0 18px}.notice{padding:13px 15px;border:1px solid #4b426e;background:#24203b;border-radius:12px;color:#ddd6ff;font-size:13px}.notice strong{color:#fff}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.term{padding:12px;border:1px solid #344158;border-radius:12px;background:#111a2b}.term small{display:block;color:#8493ad;font-size:11px}.term strong{display:block;overflow-wrap:anywhere;font-size:14px;margin-top:3px}.term.wide{grid-column:1/-1}
+button{width:100%;border:0;border-radius:11px;padding:14px 16px;font:600 14px system-ui;cursor:pointer;margin-top:10px}.primary{background:linear-gradient(100deg,#8b7cff,#5c91ff);color:#fff}.secondary{background:#26344a;color:#e8edf8;border:1px solid #40516e}.tertiary{background:transparent;color:#b7c4db;border:1px solid #3a4961}button:disabled{opacity:.4;cursor:not-allowed}
+.wallet{display:flex;justify-content:space-between;align-items:center;border:1px solid #344158;border-radius:12px;padding:13px 15px;margin:18px 0}.wallet small{display:block;color:#8493ad}.wallet strong{font-size:13px;overflow-wrap:anywhere}.dot{width:9px;height:9px;border-radius:50%;background:#596579}.dot.on{background:#48d6a5;box-shadow:0 0 12px #48d6a5}
+.status{margin-top:16px;border-radius:10px;padding:12px 14px;background:#111a2b;color:#aebbd0;font-size:13px;overflow-wrap:anywhere}.status.good{color:#8fe0c3;border:1px solid #27664f}.status.bad{color:#ffb4b4;border:1px solid #74404b}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c8d5ea;font:12px/1.5 ui-monospace,monospace;background:#0a1120;padding:12px;border-radius:10px;max-height:230px;overflow:auto}
+footer{color:#738099;text-align:center;font-size:11px;margin:18px 0}.hidden{display:none!important}
+@media(max-width:480px){.terms{grid-template-columns:1fr}.term.wide{grid-column:auto}.network{float:none;display:inline-block;margin-left:auto}.brand{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="mark">F</div><div><small>FALCON PROJECT AI</small><strong>JSON Contract Tester</strong></div></header>
+<section class="panel">
+<span class="eyebrow">LIVE CHECKOUT · BASE MAINNET</span><span class="network">USDC · CHAIN 8453</span>
+<h1>Pay once. Test the API.</h1>
+<p>This page checks the live x402 challenge, then lets your connected wallet authorize one real 0.10 USDC request. The facilitator submits the transfer and pays network gas.</p>
+<div class="notice"><strong>Payment safety:</strong> Before asking your wallet to sign, this page checks the amount, Base network, native USDC contract, and receiving address. The wallet signs a one-time EIP-3009 authorization. No token approval and no gas transaction are requested from you.</div>
+<div class="terms">
+<div class="term"><small>AMOUNT</small><strong>0.10 USDC</strong></div>
+<div class="term"><small>NETWORK</small><strong>Base Mainnet · 8453</strong></div>
+<div class="term wide"><small>RECIPIENT</small><strong>0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab</strong></div>
+<div class="term wide"><small>USDC CONTRACT</small><strong>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</strong></div>
+</div>
+<div class="wallet"><div><small>CONNECTED WALLET</small><strong id="wallet">Not connected</strong><small id="chain">Connect your wallet to continue</small></div><span id="dot" class="dot"></span></div>
+<div id="self-warning" class="notice hidden">This payer address is also the configured receiver. The test is a self-transfer: it can verify the x402 settlement path, but it does not create customer revenue or reduce the wallet’s net USDC balance.</div>
+<button id="connect" class="secondary">Connect wallet</button>
+<button id="preflight" class="tertiary">1 · Check live payment challenge (no charge)</button>
+<button id="pay" class="primary" disabled>2 · Pay 0.10 USDC & validate sample</button>
+<div id="status" class="status" role="status" aria-live="polite">No wallet signature or payment has been requested.</div>
+<div id="receipt" class="hidden"><h3>Settlement evidence</h3><pre id="receipt-data"></pre><p id="chain-proof"></p></div>
+</section>
+<footer>Non-custodial · No private key or recovery phrase is requested · x402 exact EIP-3009</footer>
+</main>
+<script type="module" src="./src/buyer.js"></script>
+</body>
+</html>

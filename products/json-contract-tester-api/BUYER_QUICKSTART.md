@@ -1,6 +1,6 @@
 # JSON Contract Tester API — buyer quickstart
 
-> **Payments are currently paused.** Do not fund a wallet, run the paid client examples, or attempt a transfer. Both discovery manifests and the paid route return HTTP 503 until the receiving wallet is verified and the operator explicitly re-enables payments. The price below is historical/reference information only.
+> **Checkout is enabled, but the first paid settlement has not yet been verified.** The live route returns an unpaid HTTP 402 x402 challenge. No payment occurs until a buyer explicitly signs the wallet authorization. Use the browser checkout below to inspect the live terms before authorizing anything.
 
 
 ## Before paying
@@ -9,7 +9,8 @@
 - Network: **Base Mainnet (eip155:8453)**
 - Asset: Circle USD Coin
 - No API key or account; x402 payment is the access mechanism.
-- A syntactically valid unpaid JSON request returns HTTP 402 with `PAYMENT-REQUIRED`, even when the body is `{}`. Inspect the amount, asset, network and recipient before authorizing any payment.
+- A syntactically valid unpaid JSON request returns HTTP 402 with `PAYMENT-REQUIRED`. Inspect the amount, asset, network and recipient before authorizing any payment.
+- Verified receiving address: `0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab`.
 
 ## Agent Bazaar call-method note — 2026-11-07
 
@@ -26,11 +27,17 @@ curl -i https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/valida
   }'
 ```
 
-Current expected result: **HTTP 503** with `Payments are disabled pending receiver verification.` A 402 challenge will be restored only after the receiving wallet is verified and payments are explicitly re-enabled.
+Expected result: **HTTP 402** with a `PAYMENT-REQUIRED` header advertising exactly 100000 base units (0.10 USDC), native Base USDC, and the verified receiving address. This is only an unpaid challenge; it does not move funds.
 
 Malformed JSON and request bodies over 64 KiB are rejected before payment. A JSON body that parses but has an invalid schema or batch shape is validated after payment verification and can return HTTP 400. The @x402/hono middleware settles only after a successful response; count only a successful 2xx response with PAYMENT-RESPONSE and an on-chain receipt as a completed payment. Validate requests against the OpenAPI contract before authorizing payment.
 
-## 2. x402 JavaScript client
+## 2. Browser wallet checkout
+
+Open the official [browser checkout page](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html). It connects through Reown AppKit / WalletConnect, checks the live 402 challenge, and refuses to request a signature unless the network, token contract, amount, and recipient exactly match the configured Base USDC rail. On payment, it uses the x402 EIP-3009 client, then checks the `PAYMENT-RESPONSE` transaction hash and confirms the exact USDC Transfer event on Base.
+
+The wallet signs one typed authorization; the PayAI facilitator submits the transaction and pays gas. The page never asks for a private key, recovery phrase, token approval, or direct transaction. If you connect the same wallet that is configured as the receiver, this becomes a self-transfer test: the transfer event can be verified, but the wallet's net USDC balance does not decrease and it is not revenue from a customer. For a genuine incoming-payment test, use a different payer wallet. Review the amount and destination in your wallet before signing.
+
+## 3. x402 JavaScript client
 
 Use a dedicated, low-balance Base wallet for automated agent payments. Do not export or use the private key of a primary wallet. Never put a private key in source control, a browser page, or a chat. Keep it in a local environment variable or a secrets manager.
 
@@ -86,7 +93,7 @@ console.log(await response.json());
 
 The wrapper handles the x402 challenge and retry using the signer. Run it only after checking the live challenge and funding a dedicated wallet with an amount you are willing to spend. This example is for a local Node.js agent, not a direct MetaMask browser connection.
 
-## 3. Python agent integration (httpx)
+## 4. Python agent integration (httpx)
 
 The official x402 Python client can handle the HTTP 402 challenge and retry automatically. Install:
 
@@ -156,7 +163,7 @@ asyncio.run(main())
 
 Run it only after inspecting the live unpaid challenge and confirming its network, token, amount, and recipient. Use a dedicated low-balance wallet; never put a private key in source control, a browser page, or an agent prompt. A successful HTTP response and the settlement receipt are separate checks.
 
-## 4. Response semantics
+## 5. Response semantics
 
 HTTP 200 means the batch was processed. The JSON body separately reports:
 - `valid`: true only when every sample passes.
