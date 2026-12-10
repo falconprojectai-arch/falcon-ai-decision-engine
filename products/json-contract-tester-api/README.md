@@ -20,7 +20,8 @@ A successful paid response contains valid, a batch summary, per-sample results, 
 
 ## Buyer integration
 
-- [Buyer quickstart](./BUYER_QUICKSTART.md): unpaid challenge inspection and Node.js x402 client example.
+- [Buyer quickstart](./BUYER_QUICKSTART.md): unpaid challenge inspection, browser wallet checkout, and Node.js x402 client example.
+- [Browser checkout](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html): Reown AppKit / WalletConnect buyer flow with guarded EIP-3009 signing and on-chain receipt verification.
 - [OpenAPI 3.1 specification](./openapi.yaml): machine-readable endpoint and request/response contract.
 - Live discovery manifest: https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402
 - Bazaar-compatible x402 v2 manifest: https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402.json
@@ -74,7 +75,7 @@ Toobit has published support for USDC deposits on Base. However, an exchange dep
 
 ## Browser CORS and marketplace discovery — 2026-11-03
 
-The live Worker now applies CORS to `/health`, `/.well-known/x402`, `/openapi.json` and the API route. GET and HEAD discovery probes on `/v1/validate-batch` are protected by the same unpaid x402 challenge so read-only marketplace indexers can verify the service; the actual billable validation operation remains POST. Independent browser-compatible HTTP checks previously confirmed the live x402 challenge. Current production checks instead require the manifests and paid route to remain HTTP 503 until receiver verification is complete. The discovery manifest and OpenAPI JSON are live and have been accepted by Agent402's free directory. A generic Agent402 paywall probe initially got 400 because schema validation ran before payment; the request pipeline has since been changed so syntactically valid JSON reaches the x402 challenge before schema validation. After payment, schema-invalid requests can return a billable 400.
+The live Worker now applies CORS to `/health`, `/.well-known/x402`, `/openapi.json` and the API route. GET and HEAD discovery probes on `/v1/validate-batch` are protected by the same unpaid x402 challenge so read-only marketplace indexers can verify the service; the actual billable validation operation remains POST. Independent production checks confirm that the manifests and paid route now expose the verified Base USDC rail and an unpaid HTTP 402 challenge. The first buyer settlement remains unverified. The discovery manifest and OpenAPI JSON are live and have been accepted by Agent402's free directory. A generic Agent402 paywall probe initially got 400 because schema validation ran before payment; the request pipeline has since been changed so syntactically valid JSON reaches the x402 challenge before schema validation. After payment, schema-invalid requests can return a billable 400.
 
 ## Additional marketplace review — 2026-11-12
 
@@ -103,4 +104,4 @@ It runs only non-payment checks: authenticated order creation (a $0.10 USDC *inq
 
 ## Admin order API smoke test — 2026-11-30
 
-The mobile admin console operator-reported smoke test passed all four checks: authenticated inquiry creation (HTTP 201), duplicate idempotency rejection (HTTP 409), retrieval from D1 order listing, and retrieval of the `order_created` audit event. Test order: `5ef59174-0a58-400b-a665-0b8d697991cc`, reported status `inquiry_only`. This verifies the operator API path, not payment acceptance or settlement. No payment was made. See [smoke-test evidence](../../reports/ADMIN_ORDER_SMOKE_TEST_2026-11-30.md). Payments remain paused.
+The mobile admin console operator-reported smoke test passed all four checks: authenticated inquiry creation (HTTP 201), duplicate idempotency rejection (HTTP 409), retrieval from D1 order listing, and retrieval of the `order_created` audit event. Test order: `5ef59174-0a58-400b-a665-0b8d697991cc`, reported status `inquiry_only`. This verifies the operator API path, not payment acceptance or settlement. No payment was made. See [smoke-test evidence](../../reports/ADMIN_ORDER_SMOKE_TEST_2026-11-30.md). Use the separate browser checkout page for a buyer-authorized payment test.
