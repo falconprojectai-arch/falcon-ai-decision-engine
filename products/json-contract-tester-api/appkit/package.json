@@ -10,7 +10,7 @@
     "@reown/appkit": "2.0.0",
     "@reown/appkit-adapter-wagmi": "2.0.0",
     "@wagmi/core": "^3.0.0",
-    "viem": "^2.38.5",
+    "viem": "^2.56.8",
     "wagmi": "^3.0.0"
   },
   "devDependencies": {
