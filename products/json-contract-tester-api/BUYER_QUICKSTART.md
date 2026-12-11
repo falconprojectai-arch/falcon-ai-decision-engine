@@ -33,9 +33,9 @@ Malformed JSON and request bodies over 64 KiB are rejected before payment. A JSO
 
 ## 2. Browser wallet checkout
 
-Open the official [browser checkout page](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html). It connects through Reown AppKit / WalletConnect, checks the live 402 challenge, and refuses to request a signature unless the network, token contract, amount, and recipient exactly match the configured Base USDC rail. On payment, it uses the x402 EIP-3009 client, then checks the `PAYMENT-RESPONSE` transaction hash and confirms the exact USDC Transfer event on Base.
+Open the official [browser checkout page](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html). It is a fixed two-sample demo checkout, not a general payload editor. It connects through Reown AppKit / WalletConnect, checks the live 402 challenge, and refuses to request a signature unless the network, token contract, amount, and recipient exactly match the configured Base USDC rail. For your own schema and outputs, use the JavaScript or Python API examples below.
 
-The wallet signs one typed authorization; the PayAI facilitator submits the transaction and pays gas. The page never asks for a private key, recovery phrase, token approval, or direct transaction. If you connect the same wallet that is configured as the receiver, this becomes a self-transfer test: the transfer event can be verified, but the wallet's net USDC balance does not decrease and it is not revenue from a customer. For a genuine incoming-payment test, use a different payer wallet. Review the amount and destination in your wallet before signing.
+The wallet signs one typed authorization; the PayAI facilitator submits the transaction and pays gas. The page never asks for a private key, recovery phrase, token approval, or direct transaction. **Use a separate buyer wallet, not the configured receiving wallet.** The checkout UI and Worker both block self-payment before signing/settlement. Review the amount and destination in your wallet before signing. The page checks the transaction receipt and exact Transfer event; the server marks the order `paid_chain_verified` only after its independent reconciliation confirms at least 12 Base blocks.
 
 ## 3. x402 JavaScript client
 
