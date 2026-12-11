@@ -66,3 +66,22 @@ Last reconciled: 2026-11-17. Full run notes: [Super Scout 2026-11-17](./super-sc
 - **Payment and safety gate:** do not request a transfer, publish a wallet address, accept a transaction hash as proof, or begin paid work until recipient control, token contract, network, amount and settlement can be independently verified.
 - **Next:** monitor the existing Agensi request, the peer's already-invited synthetic examples, draft PR #26 and new buyer-intent feeds; do not duplicate listings or send unsolicited outreach.
 
+
+
+## Current API sales-funnel addendum — 2026-12-11
+
+This addendum supersedes older rows above where they still describe the hosted API as paused. It does not re-audit every unrelated directory or affiliate channel.
+
+| Area | Current verified state | Evidence / remaining gap |
+|---|---|---|
+| JSON Contract Tester API | **Live x402 checkout — 0.10 USDC per batch on Base Mainnet** | Public manifest and unpaid 402 challenge advertise native Base USDC and the pinned receiver. Paid API response returns the validation report directly. No paid customer settlement independently verified. |
+| Buyer checkout | **Deployed and browser-smoke-tested** | Checkout now instructs buyers to use a separate buyer wallet and blocks the receiver wallet in the UI; the Worker also rejects self-payment. No signature or payment was made by this workflow. |
+| Order ledger | **D1 live** | `ORDERS_DB` health endpoint returns `status: ok`. x402 settlement is recorded as `under_review`; scheduled Base RPC reconciliation checks exact native USDC transfer and at least 12 confirmations before `paid_chain_verified`. |
+| Product catalogue | **Live and consistent** | Pages deployment run [48711540688](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/48711540688) passed all Chromium smoke tests, including checkout, product page, catalogue, product screenshots, and affiliate guides. |
+| Worker deployment | **Successful** | Run [48711540875](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/48711540875) passed API tests, bundle validation, D1 schema step, proof-only receiver check, health, and x402 challenge checks. |
+| Free Preflight intake | **Published; tested with synthetic data** | Extracts external sender email and issue summary; self-sent project mail falls through without a draft. Customer acknowledgements remain unsent drafts. A real external customer submission has not yet been verified. |
+| JSON Contract Tester email triage | **Published; tested with synthetic data** | Creates an unsent acknowledgement draft for an external sender; self-sent project messages are ignored. No customer response is sent automatically. |
+| DevXTools directory | **Eligibility checked; submission copy prepared, not submitted** | Official [submission page](https://devxtools.dev/submit/) says free listings, no paid tier, public docs and active maintenance required, and editorial review applies. Draft saved at [distribution/devxtools-submission.md](../distribution/devxtools-submission.md). Actual browser submission not performed because metered browser capacity is unavailable. |
+| Demand scout | **No qualifying unanswered Stack Overflow signal found in 14-day scan** | [Issue #50](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/issues/50), generated 2026-12-11. This is not proof of zero demand; no outreach was sent. |
+
+**Commercial metrics at this checkpoint:** 0 independently verified paid customer settlements; $0 verified revenue. Directory presence, a 402 challenge, synthetic automation tests, and internal test emails are not sales.
