@@ -26,6 +26,9 @@
       ]
     }
   ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
   "vars": {
     "WALLET_VERIFICATION_ENABLED": "true",
     "PAYMENTS_ENABLED": "true"
