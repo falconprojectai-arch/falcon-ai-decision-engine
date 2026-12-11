@@ -299,9 +299,13 @@ jobs:
                   body = await page.locator("body").inner_text()
                   assert "$4 USD" in body
                   assert "Payments are paused." in body
-                  assert "receiving destination and exact token/network remain unverified for customer settlement" in body
+                  assert "This applies only to the manual $4 human-reviewed service on this page." in body
+                  assert "The separate automated JSON Contract Tester API is live at 0.10 USDC per batch on Base via x402." in body
+                  assert "buyer-test.html" in body
+                  assert "BUYER_QUICKSTART.md" in body
+                  assert "Do not transfer USDC or submit a transaction hash for this service." in body
                   assert "No wallet signature or payment is requested." in body
-                  assert "No transaction was sent and no payment was authorized." in body
+                  assert "No manual order is accepted and no payment instructions are being issued." in body
                   assert "$4 amount is a reference price, not a request for payment." in body
                   assert await page.locator("#receiving-address").count() == 0
                   assert await page.locator("#tx-form").count() == 0
