@@ -34,6 +34,7 @@ test('paid and refunded states have strict manual evidence gates',async()=>{
  assert.match(src,/Number\(refundAmount\)>Number\(found.amount_usdc\)/);
  assert.match(src,/status==='paid_manually_verified'&&found.status!=='under_review'/);
  assert.match(src,/status==='refund_pending'&&!\['paid_manually_verified','paid_chain_verified'\]\.includes\(found\.status\)/);
- assert.match(src,/status==='refunded'&&found.status!=='refund_pending'/);\n assert.doesNotMatch(src,/ALLOWED = new Set\([^)]*paid_chain_verified/);
+ assert.match(src,/status==='refunded'&&found.status!=='refund_pending'/);
+ assert.doesNotMatch(src,/ALLOWED = new Set\([^)]*paid_chain_verified/);
  assert.match(src,/warning:'The API records operator assertions/);
 });
