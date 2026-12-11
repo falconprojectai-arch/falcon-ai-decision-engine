@@ -1,0 +1,100 @@
+name: Monitor JSON Contract Tester
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/monitor-json-contract-tester.yml"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: json-contract-tester-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check live API, unpaid x402 challenge, and public pages
+        shell: bash
+        env:
+          WORKER_URL: https://json-contract-tester-api.falcon-project-ai.workers.dev
+          PAGES_URL: https://falconprojectai-arch.github.io/falcon-ai-decision-engine
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          curl --retry 3 --retry-all-errors --retry-delay 2 -fsS "$WORKER_URL/health" -o "$tmp/health.json"
+          jq -e '.status == "ok" and .service == "json-contract-tester-api"' "$tmp/health.json"
+
+          curl --retry 3 --retry-all-errors --retry-delay 2 -fsS "$WORKER_URL/openapi.json" -o "$tmp/openapi.json"
+          jq -e '.paths["/v1/validate-batch"].post != null' "$tmp/openapi.json"
+
+          for manifest in "/.well-known/x402" "/.well-known/x402.json"; do
+            code="$(curl --retry 3 --retry-all-errors --retry-delay 2 -sS -o "$tmp/manifest.json" -w '%{http_code}' "$WORKER_URL$manifest")"
+            test "$code" = "200"
+            test -s "$tmp/manifest.json"
+          done
+
+          code="$(curl --retry 3 --retry-all-errors --retry-delay 2 -sS -D "$tmp/challenge.headers" -o "$tmp/challenge.body" -w '%{http_code}' -X POST "$WORKER_URL/v1/validate-batch" -H 'content-type: application/json' --data '{}')"
+          test "$code" = "402"
+          grep -qi '^payment-required:' "$tmp/challenge.headers"
+          grep -qi 'payment required' "$tmp/challenge.body"
+
+          for page in "/products/json-contract-tester-api/buyer-test.html" "/products/json-contract-tester-api/payment-preflight.html" "/products/json-contract-tester/"; do
+            curl --retry 3 --retry-all-errors --retry-delay 2 -fsS "$PAGES_URL$page" -o /dev/null
+          done
+
+          echo "PASS: live health, OpenAPI, both x402 manifests, unpaid HTTP 402 challenge, and public product pages."
+          echo "No wallet was connected, no authorization was signed, and no payment was submitted."
+
+      - name: Open or update a monitoring incident
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "[monitor] JSON Contract Tester production check failed";
+            const { owner, repo } = context.repo;
+            const runsUrl = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = [
+              "The scheduled production monitor detected a failure.",
+              "",
+              `- Run: ${runsUrl}`,
+              `- Commit: ${context.sha}`,
+              "- Scope: health, OpenAPI, x402 manifests, unpaid HTTP 402 challenge, and public checkout/preflight pages.",
+              "- Safety: the monitor never connects a wallet, signs an authorization, or submits a payment.",
+              "",
+              "Inspect the failing step and rerun after the underlying issue is corrected."
+            ].join("\n");
+            const issues = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            const existing = issues.data.find(issue => issue.title === title);
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body });
+            }
+
+      - name: Close resolved monitoring incident
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "[monitor] JSON Contract Tester production check failed";
+            const { owner, repo } = context.repo;
+            const issues = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            for (const issue of issues.data.filter(item => item.title === title)) {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: issue.number,
+                state: "closed",
+                state_reason: "completed"
+              });
+            }
