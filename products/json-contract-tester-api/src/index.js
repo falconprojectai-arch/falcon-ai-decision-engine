@@ -300,19 +300,6 @@ async function readLimitedBody(request, maxBytes) {
   catch { return { error: 'Request body must be valid JSON.' }; }
 }
 
-// Temporary one-time TechTools ownership proof. Remove this route and its secret after verification.
-app.get('/.well-known/techtools-launchpad.txt', c => {
-  const token = c.env.TECHTOOLS_CLAIM_TOKEN;
-  if (!token) return c.notFound();
-  return new Response(`${token}\n`, {
-    status: 200,
-    headers: {
-      'content-type': 'text/plain; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-robots-tag': 'noindex'
-    }
-  });
-});
 app.get('/', c => c.json({
   name: 'JSON Contract Tester API',
   status: 'ok',
