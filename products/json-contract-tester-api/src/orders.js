@@ -4,7 +4,7 @@ const VERIFIED_BASE_USDC_CONTRACT = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'
 const VERIFIED_BASE_RECEIVER = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'.toLowerCase();
 const HASH_RE = /^0x[a-fA-F0-9]{64}$/;
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
-const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_review','rejected','refund_pending','paid_manually_verified','paid_chain_verified','refunded']);
+const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_review','rejected','refund_pending','paid_manually_verified','refunded']);
 
 function json(c, body, status=200){ return c.json(body,status); }
 function cleanText(v,max=160){ return typeof v==='string' ? v.trim().slice(0,max) : ''; }
