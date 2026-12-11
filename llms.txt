@@ -60,10 +60,12 @@ Nine distinct skills were validated and published anonymously in two batches on 
 ## Primary products
 
 - [JSON Contract Tester — free browser tool](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester/): Validate JSON examples against a documented schema subset locally in the browser. Inputs are processed in the browser and are not uploaded by this tool.
-- [JSON Contract Tester API](https://json-contract-tester-api.falcon-project-ai.workers.dev/): planned machine-to-machine endpoint for validating 1–10 JSON outputs in one batch; currently PAUSED and not available for purchase.
-  - Endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch` — currently returns HTTP 503 while payments are disabled.
-  - Pricing: no public price or active offer is currently available; prior figures are planning-only.
-  - Payment: disabled fail-closed; x402 discovery manifests return HTTP 503. No payment is accepted and no buyer should transfer funds.
+- [JSON Contract Tester API](https://json-contract-tester-api.falcon-project-ai.workers.dev/): live machine-to-machine endpoint for validating 1–10 JSON outputs in one batch; paid access uses x402 exact USDC on Base Mainnet.
+  - Endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch`.
+  - Pricing: 0.10 USDC per batch on Base Mainnet (`eip155:8453`), native USDC contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`.
+  - Checkout: unpaid requests receive HTTP 402; a buyer must explicitly authorize the EIP-3009 payment in their own wallet. The API returns the JSON validation report directly after successful payment.
+  - Settlement: payment responses are recorded as under review and independently checked against Base receipts, exact USDC transfer events and 12 confirmations. No paid customer settlement has yet been independently verified; do not report revenue from a challenge or directory listing.
+  - [Browser checkout](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html)
   - [Buyer integration guide](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/BUYER_QUICKSTART.md)
   - [OpenAPI specification](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/products/json-contract-tester-api/openapi.yaml)
   - [No-payment preflight](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html)
@@ -78,7 +80,7 @@ Nine distinct skills were validated and published anonymously in two batches on 
 
 The following products and API have public TechTools Launchpad listings. Four new records were accepted with HTTP 201 on 12 November 2026; the remaining six records were verified by exact-URL lookup.
 
-- [JSON Contract Tester API — paused x402 API; no checkout or payment accepted](https://techtools.cz/tools/launchpad/?tool=7727)
+- [JSON Contract Tester API — live x402 API listing; no paid settlement verified yet](https://techtools.cz/tools/launchpad/?tool=7727)
 - [JSON Contract Tester — free browser tool](https://techtools.cz/tools/launchpad/?tool=9746)
 - [Dev & Agent Toolbox](https://techtools.cz/tools/launchpad/?tool=9747)
 - [Lead Follow-up Strategist](https://techtools.cz/tools/launchpad/?tool=9748)
@@ -135,8 +137,8 @@ Supported subset:
 ## Safe use
 
 - Never submit secrets, personal data, credentials, or confidential production payloads.
-- The live API currently exposes no x402 payment challenge; its payment route and manifests return HTTP 503 while paused.
-- A historical HTTP 402 challenge or directory listing is not proof of a completed sale. Count a sale only after a successful paid response and independently verified settlement receipt.
+- The live API exposes an unpaid HTTP 402 x402 challenge with the public Base USDC terms. No funds move until a buyer signs a payment authorization.
+- Count a sale only after a successful paid API response and independently verified on-chain settlement evidence. A challenge or directory listing is not a sale.
 - The API is experimental; no uptime SLA or full JSON Schema conformance is claimed.
 
 ## Project and status
