@@ -41,6 +41,12 @@ jobs:
           curl --retry 3 --retry-all-errors --retry-delay 2 -fsS "$WORKER_URL/openapi.json" -o "$tmp/openapi.json"
           jq -e '.paths["/v1/validate-batch"].post != null' "$tmp/openapi.json"
 
+          curl --retry 3 --retry-all-errors --retry-delay 2 -fsS "$WORKER_URL/health/orders-db" -o "$tmp/orders-db.json"
+          jq -e '.status == "ok" and .binding == "ORDERS_DB"' "$tmp/orders-db.json"
+
+          admin_code="$(curl --retry 3 --retry-all-errors --retry-delay 2 -sS -o "$tmp/admin.json" -w '%{http_code}' "$WORKER_URL/v1/admin/orders")"
+          test "$admin_code" = "401"
+
           for manifest in "/.well-known/x402" "/.well-known/x402.json"; do
             code="$(curl --retry 3 --retry-all-errors --retry-delay 2 -sS -o "$tmp/manifest.json" -w '%{http_code}' "$WORKER_URL$manifest")"
             test "$code" = "200"
