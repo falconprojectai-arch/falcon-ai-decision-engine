@@ -12,41 +12,54 @@ A small, testable foundation for low-cost automation with a strict revenue gate.
 - [9 approved Agensi Agent Skills](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/blob/main/skills/README.md)
 - [10 free TechTools Launchpad listings](https://techtools.cz/tools/launchpad/)
 - [CHAAAM submissions — six items in editorial review](https://chaaam.com/directory)
-
 - [Product catalog and marketplace listing statuses](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/marketplace-hub.html)
 
-## Paid API/Agent Contract Review
+## Paid API/Agent Contract Review — $4 manual service
 
-A bounded manual service is available for one JSON Schema or documented contract and up to 10 redacted sample payloads, with a PASS/FAIL summary, exact mismatch paths, and practical recommendations. Reference price: **$4 USD one-time**. Payments are temporarily unavailable pending independent verification of the receiving destination and exact token/network. Use the service page for a no-obligation scope inquiry only; do not send funds to any previously published address. If a verified payment route becomes available, the delivery target is within 60 minutes after payment and complete materials are confirmed.
+A bounded manual service covers one JSON Schema or documented contract and up to 10 redacted sample payloads, with a PASS/FAIL summary, exact mismatch paths, and practical recommendations. Reference price: **$4 USD one-time**.
 
-- Payment page: https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/dev-agent-toolbox/payment.html
+**This manual service is inquiry-only at present.** It does not share the machine API's x402 checkout. Do not send funds for this service until a separate payment method and instructions are explicitly published.
+
+- Scope and no-obligation inquiry: https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/dev-agent-toolbox/contract-review-checklist.html
 - Internal delivery template: [JSON/API Contract Review Report](products/dev-agent-toolbox/REVIEW_REPORT_TEMPLATE.md)
 - Free JSON contract tester: https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester/
 - Free API/AI-agent contract checklist and limited preflight request: https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/dev-agent-toolbox/contract-review-checklist.html
-- Payment status: inquiry only; no crypto payment is currently accepted. The previously displayed destination/token/network combination has not passed independent control verification.
-- Card checkout is **not enabled**. Do not imply that every buyer can pay; buyers who cannot use crypto should not send payment.
-- Never submit production secrets or personal/confidential payloads.
+- Card checkout is not enabled for the manual service.
+- Never submit production secrets or personal/confidential payloads. Use synthetic or redacted samples.
 - A transfer is not counted as revenue until it is independently verified and recorded.
 
-## Paid machine API — x402
+## Paid machine API — x402 checkout is live
 
-The JSON Contract Tester has a machine-to-machine API intended for AI agents and automation clients. The Worker is deployed, but **paid access is currently disabled** pending independent receiving-wallet ownership verification and end-to-end settlement controls.
+The JSON Contract Tester API is deployed for machine-to-machine use by AI agents and automation clients. The paid route returns an unpaid HTTP 402 challenge until a buyer explicitly authorizes a request from a wallet.
 
 - API root: https://json-contract-tester-api.falcon-project-ai.workers.dev/
-- Intended paid route: `POST /v1/validate-batch`
-- Planned price: **$0.005 USDC per batch** on Base Mainnet (`eip155:8453`); this is not currently purchasable.
-- Health: https://json-contract-tester-api.falcon-project-ai.workers.dev/health
-- Discovery manifest: https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402
-- OpenAPI: https://json-contract-tester-api.falcon-project-ai.workers.dev/openapi.json
-- No-payment diagnostics: https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html
+- Paid route: `POST /v1/validate-batch`
+- Price: **0.10 USDC per batch**
+- Network: Base Mainnet (`eip155:8453`)
+- Asset: native Circle USDC on Base
+- Receiving address: `0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab`
+- [Browser checkout](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html)
+- [No-payment preflight diagnostics](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html)
+- [Buyer quickstart](products/json-contract-tester-api/BUYER_QUICKSTART.md)
+- [Health](https://json-contract-tester-api.falcon-project-ai.workers.dev/health) · [OpenAPI](https://json-contract-tester-api.falcon-project-ai.workers.dev/openapi.json) · [x402 manifest](https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402)
 
-While `PAYMENTS_ENABLED` is not explicitly set to `true`, both x402 discovery manifests and the paid route must return HTTP 503. Wallet verification endpoints are disabled by default; no wallet connection, message signature, transfer, or payment is requested. Any historical wallet-signature check is not accepted as sufficient proof for this workflow. Owner-control verification, facilitator settlement, end-to-end order reconciliation, and refund procedures remain unverified. Do not send USDC. No x402 sales or revenue are currently recorded. Directory listings are discovery records, not evidence of successful payment or buyers.
+A proof-only wallet ownership check was completed for the configured receiving address on 10 December 2026. The deployment workflow also verifies that the receiver matches the independently pinned address and that unrelated wallet addresses are rejected. The proof was a message signature only; it did not transfer funds.
+
+**First end-to-end paid settlement is still unverified.** Count a sale only after a successful 2xx response includes `PAYMENT-RESPONSE` and its transaction hash is independently confirmed by an on-chain receipt and the expected USDC transfer. An unpaid 402 challenge, wallet-ownership proof, directory listing, or test run is not revenue. For a genuine customer payment, the payer must be a different wallet from the receiving address.
+
+The API uses x402 exact EIP-3009 authorization on Base. The buyer's wallet signs the one-time typed authorization; the facilitator submits the transfer and pays gas. The checkout page checks the live network, token, amount, and receiver before requesting a signature. It never asks for a private key, recovery phrase, or token approval. Never place private keys or recovery phrases in this repository, a browser page, or a chat.
+
+## Automated production monitoring
+
+The [JSON Contract Tester monitor](.github/workflows/monitor-json-contract-tester.yml) runs every six hours and on demand. It checks live health, OpenAPI, both x402 discovery manifests, the unpaid HTTP 402 challenge, and the public checkout/preflight pages. On failure it opens or updates a GitHub issue; a later passing run closes the incident. It never signs or submits a payment.
+
+The deployment pipeline separately runs API tests, deploys the Worker, verifies the receiver pin, checks the production x402 challenge, and runs public smoke tests.
 
 ## Additional verified distribution
 
 - [FindAIapp public Agent Skill catalogue](https://www.ouraiw.com/en/p/6af59e5b7ead224390a7afdd/lead-follow-up-strategist): nine distinct skill pages were published and checked on 12 November 2026. This confirms public pages only; no buyer use, customer or revenue is claimed.
-- [YourAITools submission record](https://api.youraitools.co/listing/v1/submit/sub_zreyutibyh): JSON Contract Tester API remains pending manual review as of the latest recorded check on 12 November 2026. Automated preflight passed; this is not an approved/live listing.
-- [Skillstore public author profile](https://skillstore.io/pt/authors/falconprojectai-arch): currently lists nine published skills, including JSON Contract Tester, LocalBiz FollowUp, MCPGuard Lite and Dev & Agent Toolbox. Public publication is verified; customer use and revenue are not claimed. The original anonymous submission receipt (prefix `dde1d29d`) is historical, not the current status.
+- [YourAITools submission record](https://api.youraitools.co/listing/v1/submit/sub_zreyutibyh): JSON Contract Tester API remains pending manual review as of the latest recorded check on 12 November 2026. This is a historical status and must be refreshed before relying on it.
+- [Skillstore public author profile](https://skillstore.io/pt/authors/falconprojectai-arch): lists nine published skills in the last recorded check. Public publication is not evidence of customer use or revenue.
 
 ## Current V1 core
 
@@ -72,7 +85,7 @@ While `PAYMENTS_ENABLED` is not explicitly set to `true`, both x402 discovery ma
 - [Product hypothesis and validation gates](OPPORTUNITY_JSON_CONTRACT_TESTER.md)
 - [Demand validation sprint plan](VALIDATION_JSON_CONTRACT_TESTER.md)
 
-The deployed product now passes a Chromium smoke test in GitHub Actions (HTTP 200, expected sample results, structural `const` comparison, stale-report clearing, and no uncaught browser errors). This is a focused desktop smoke test, not exhaustive browser/device coverage. Demand is not yet validated; see [the validation sprint plan](VALIDATION_JSON_CONTRACT_TESTER.md).
+The deployed product passes a Chromium smoke test in GitHub Actions. This is a focused desktop smoke test, not exhaustive browser/device coverage. Demand is not yet validated; see the validation sprint plan.
 
 ## Run locally
 
@@ -92,6 +105,6 @@ The sample JSON feed is intentionally synthetic. The RSS option contacts the spe
 
 ## Important limits
 
-This is not yet a fully autonomous income system. Live opportunity discovery, live source/provider verification, real worker adapters, payment-provider verification, reinvestment, and live dashboard telemetry are not implemented. Those steps require separately configured adapters, observable logs, and tests before they can be considered operational.
+This is not yet a fully autonomous income system. Live opportunity discovery, live source/provider verification, provider-side payment reconciliation for the manual service, refunds, and live dashboard revenue telemetry are not implemented. The machine API has production health and unpaid-challenge monitoring, but the first real paid settlement and end-to-end customer order reconciliation still need verification.
 
 See [Architecture](ARCHITECTURE.md) and [V1 plan](REVENUE_MACHINE_V1.md).
