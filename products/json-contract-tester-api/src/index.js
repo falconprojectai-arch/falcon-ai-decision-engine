@@ -7,6 +7,7 @@ import { bazaarResourceServerExtension } from '@x402/extensions/bazaar';
 import { validateBatch, LIMITS } from './validator.js';
 import { registerWalletAuth, NonceStore } from './wallet-auth.js';
 import { getVerifiedPayTo } from './receiver.js';
+import { getPaymentPayer } from './payment-guard.js';
 import { registerOrderRoutes } from './orders.js';
 
 const app = new Hono();
@@ -408,7 +409,33 @@ app.use('*', async (c, next) => {
     'GET /v1/validate-batch': { accepts, description, mimeType: 'application/json' },
     'HEAD /v1/validate-batch': { accepts, description, mimeType: 'application/json' }
   }, resourceServer);
-  const response = await mw(c, next);
+  // Reject a self-payment before the facilitator is called. The payer address
+  // is only inspected as untrusted request data; signature verification remains
+  // the responsibility of the x402 middleware.
+  const payer = getPaymentPayer(c.req.header('PAYMENT-SIGNATURE'));
+  if (payer && payer.toLowerCase() === payTo.toLowerCase()) {
+    return c.json({
+      error: 'The connected payer wallet is the same as the payment receiver. Use a different wallet to test a customer payment.',
+      code: 'self_payment_not_allowed'
+    }, 400);
+  }
+
+  let response;
+  try {
+    response = await mw(c, next);
+  } catch (error) {
+    // Do not expose facilitator internals or credentials. A failure can occur
+    // after a remote submission, so clients must inspect wallet activity before retrying.
+    console.error('x402 payment middleware failed', {
+      name: error instanceof Error ? error.name : 'UnknownError',
+      path: c.req.path
+    });
+    return c.json({
+      error: 'Payment processing failed. Check wallet activity before retrying to avoid a duplicate payment.',
+      code: 'payment_processing_failed',
+      retryable: false
+    }, 502);
+  }
   if (response.status !== 402) return response;
   // Preserve the canonical x402 v2 header and expose accepts[] in the body
   // for older marketplace indexers that still parse v1-style JSON challenges.
