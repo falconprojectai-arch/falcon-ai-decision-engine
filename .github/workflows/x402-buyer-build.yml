@@ -31,5 +31,7 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/buyer-test.html
-          grep -q "Pay once. Test the API." dist/buyer-test.html
+          grep -q "Pay once. Test a sample batch." dist/buyer-test.html
+          grep -q "Use a separate buyer wallet" dist/buyer-test.html
           find dist/assets -type f -name 'buyer-test-*.js' | grep -q .
+          grep -R -q "Self-payment blocked" dist/assets/buyer-test-*.js
