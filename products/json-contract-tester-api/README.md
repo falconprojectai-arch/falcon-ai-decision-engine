@@ -112,3 +112,10 @@ The mobile admin console operator-reported smoke test passed all four checks: au
 After a successful paid API response contains a readable `PAYMENT-RESPONSE` transaction hash, the Worker automatically inserts an idempotent D1 order and audit event in `under_review` status. It records the payer when available, expected 0.10 USDC amount, Base network, native USDC contract, receiver, and transaction hash. Duplicate transaction hashes are not inserted twice. If the response has no readable transaction hash, the Worker emits a server-side reconciliation warning rather than inventing an order.
 
 **`under_review` is not a verified sale and is not counted as revenue.** The order must still be checked against a successful Base receipt, exact USDC Transfer event, matching payer/receiver/amount, and at least 12 confirmations. Only then may an operator move it to `paid_manually_verified`. The API does not independently query BaseScan or prove settlement.
+
+
+## Automatic Base settlement verification
+
+The Worker runs a scheduled reconciliation every 15 minutes. It checks D1 orders in `under_review` against Base RPC and promotes an order to `paid_chain_verified` only when all of the following match: successful transaction receipt, native Base USDC contract, pinned receiver, recorded payer (when available), exact expected USDC amount, and at least 12 block confirmations. A corresponding audit event and BaseScan evidence URL are stored. Reverted, missing, under-confirmed, mismatched, or unreadable transactions remain under review.
+
+`paid_chain_verified` means gross on-chain receipt was independently checked by the Worker; it does not calculate net revenue after facilitator or other fees. Keep the revenue KPI at zero until actual net proceeds are known. The scheduled verifier uses the public Base RPC endpoint and retries pending orders on later runs if RPC is temporarily unavailable.

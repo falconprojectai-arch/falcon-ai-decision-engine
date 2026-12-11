@@ -9,6 +9,7 @@ import { registerWalletAuth, NonceStore } from './wallet-auth.js';
 import { getVerifiedPayTo } from './receiver.js';
 import { getPaymentPayer } from './payment-guard.js';
 import { recordX402Settlement } from './x402-order-ledger.js';
+import { reconcilePendingX402Orders } from './settlement-reconciler.js';
 import { registerOrderRoutes } from './orders.js';
 
 const app = new Hono();
@@ -496,4 +497,24 @@ app.post('/v1/validate-batch', c => {
   return c.json(result.data);
 });
 app.notFound(c => c.json({ error: 'Not found.' }, 404));
-export default app;
+
+async function scheduled(controller, env, ctx) {
+  ctx.waitUntil((async () => {
+    if (env.PAYMENTS_ENABLED !== 'true' || !env.ORDERS_DB) return;
+    const payTo = getVerifiedPayTo(env);
+    if (!payTo) return;
+    try {
+      const result = await reconcilePendingX402Orders({ db: env.ORDERS_DB, payTo });
+      console.log('Scheduled Base settlement reconciliation completed', result);
+    } catch (error) {
+      console.error('Scheduled Base settlement reconciliation failed', {
+        name: error instanceof Error ? error.name : 'UnknownError'
+      });
+    }
+  })());
+}
+
+export default {
+  fetch: app.fetch.bind(app),
+  scheduled
+};

@@ -62,7 +62,7 @@ export function registerOrderRoutes(app){
     const status=cleanText(body?.status,40);
     if(!ALLOWED.has(status))return json(c,{error:'Unsupported order status.'},400);
     if(status==='paid_manually_verified'&&found.status!=='under_review')return json(c,{error:'Paid status requires the order to be under_review first.'},409);
-    if(status==='refund_pending'&&found.status!=='paid_manually_verified')return json(c,{error:'Refund pending requires a manually verified paid order.'},409);
+    if(status==='refund_pending'&&!['paid_manually_verified','paid_chain_verified'].includes(found.status))return json(c,{error:'Refund pending requires a verified paid order.'},409);
     if(status==='refunded'&&found.status!=='refund_pending')return json(c,{error:'Refunded status requires refund_pending first.'},409);
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
     const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20),refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();

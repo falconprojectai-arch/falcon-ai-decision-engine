@@ -108,3 +108,6 @@ The sample JSON feed is intentionally synthetic. The RSS option contacts the spe
 This is not yet a fully autonomous income system. Live opportunity discovery, live source/provider verification, provider-side payment reconciliation for the manual service, refunds, and live dashboard revenue telemetry are not implemented. The machine API has production health and unpaid-challenge monitoring, but the first real paid settlement and end-to-end customer order reconciliation still need verification.
 
 See [Architecture](ARCHITECTURE.md) and [V1 plan](REVENUE_MACHINE_V1.md).
+
+
+The machine API also records each successful x402 `PAYMENT-RESPONSE` in D1 as `under_review`. A Worker cron checks pending transactions against Base RPC every 15 minutes and marks `paid_chain_verified` only after a successful receipt, exact Base USDC transfer, matching parties and amount, and at least 12 confirmations. This is gross settlement verification; net revenue still requires fee reconciliation.

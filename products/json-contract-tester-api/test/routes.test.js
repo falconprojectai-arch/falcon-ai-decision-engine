@@ -179,3 +179,28 @@ test('admin order cannot be marked paid when receipt does not match the verified
   assert.match((await response.json()).error, /exact verified network/);
   assert.equal(updates.length, 0, 'no paid status update may reach D1 while the rail is unverified');
 });
+
+test('manual admin API cannot assert the automatic chain-verified status', async () => {
+  const token = 'x'.repeat(40);
+  const db = {
+    prepare() {
+      return {
+        bind() {
+          return {
+            first: async () => ({ id: 'order-chain-test', status: 'under_review', amount_usdc: '0.10', network: 'eip155:8453' }),
+            run: async () => { throw new Error('No update should occur'); },
+            all: async () => ({ results: [] })
+          };
+        }
+      };
+    }
+  };
+  const request = new Request('https://api.example.test/v1/admin/orders/order-chain-test', {
+    method: 'PATCH',
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify({ status: 'paid_chain_verified' })
+  });
+  const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'Unsupported order status.');
+});
