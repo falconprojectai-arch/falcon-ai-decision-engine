@@ -75,7 +75,7 @@ jobs:
             if (existing) {
               await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
             } else {
-              await github.rest.issues.create({ owner, repo, title, body, labels: ["bug"] });
+              await github.rest.issues.create({ owner, repo, title, body });
             }
 
       - name: Close resolved monitoring incident
