@@ -60,15 +60,17 @@ The automated reconciler does not initiate refunds. Refund execution remains an 
 
 ## 7. Current automated tests and deployment evidence
 
-- Revenue Machine test workflow passed on commit `7506049412f96a5987b8c817c2b8d65f8c4066e2`.
-- GitHub Pages deployment and Chromium smoke tests passed on the same commit, including dashboard, toolbox, payment page, mobile admin console, browser validator, product tools, catalogue, screenshots, and affiliate infrastructure guides.
-- The Activepieces Free Preflight Lead Intake flow is enabled and published. Its parser and routing were tested with synthetic sample data: external customer requests with a valid address enter the acknowledgement-draft branch; messages sent by the project inbox are ignored to prevent a self-reply loop. The acknowledgement remains an unsent Gmail draft.
-- The JSON Contract Tester Email Triage flow is enabled; it creates an unsent acknowledgement draft only.
+- Revenue Machine test workflow passed on main commit `760713378bddcd71f9a4c087deecb93982b43073`, run [48714906799](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/48714906799). It covers 54 API/order-ledger tests, 47 Python tests, and 3 JUnit export tests.
+- Worker deployment run [48713338988](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/48713338988) passed after removal of the temporary TechTools proof route. The temporary claim secret is absent and the proof URL returns 404.
+- The final GitHub Pages deployment and Chromium smoke test are running in [48714906831](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/48714906831). The current page content has deployed; a previous smoke failure was caused by stale assertions, which have now been updated to check the manual-service pause separately from the live API.
+- The Activepieces Free Preflight Lead Intake flow is enabled and published. Its parser was tested with both the mailto form and the exact FormSubmit Markdown-table format. A production trigger smoke test with an internal project-mailbox message created the correctly addressed unsent draft; test drafts were deleted afterward. This is not a real customer inquiry.
+- The JSON Contract Tester Email Triage flow is enabled and published. A production trigger smoke test created an unsent draft for an external sender; the test draft was deleted. Both flows ignore self-generated messages to prevent loops; neither sends customer responses automatically.
+- TechTools listings #7727 and #9746 are claimed and updated with the correct 0.10 USDC/batch API price, product links, and Falcon Project AI maker identity. DevXTools accepted a free listing submission and is awaiting editorial review; it is not yet published.
 - The API's x402 order ledger and settlement reconciler have unit tests for successful and invalid payment states, wrong amount/recipient/payer, reverted receipts, duplicate hashes, and confirmation thresholds.
 
 ## 8. Outstanding launch work
 
 - Obtain the first genuine external paid API request and verify its Base settlement independently. Do not use a self-payment or fabricate a sale.
-- Verify a real external Preflight inquiry arrives and produces a correctly addressed draft. Synthetic Activepieces tests are not proof of a customer submission.
+- Verify a genuine external customer Preflight inquiry arrives and produces a correctly addressed draft. The current production trigger smoke test used an internal project mailbox, not a customer.
 - Review and approve a separate manual-service payment, refund, and fulfilment policy before accepting manual diagnostic orders.
-- Monitor the daily demand scout and marketplace listings; directory visibility is not evidence of customers or revenue.
+- Await DevXTools editorial review and monitor the daily demand scout and marketplace listings; directory visibility is not evidence of customers or revenue.
