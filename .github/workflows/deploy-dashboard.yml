@@ -97,7 +97,6 @@ jobs:
           cp products/json-contract-tester/styles.css site/products/json-contract-tester/styles.css
           cp products/dev-agent-toolbox/index.html site/products/dev-agent-toolbox/index.html
           cp products/dev-agent-toolbox/payment.html site/products/dev-agent-toolbox/payment.html
-          cp products/dev-agent-toolbox/preflight.js site/products/dev-agent-toolbox/preflight.js
           cp products/dev-agent-toolbox/payment.js site/products/dev-agent-toolbox/payment.js
           cp products/dev-agent-toolbox/payment-ledger.html site/products/dev-agent-toolbox/payment-ledger.html
           cp products/dev-agent-toolbox/ledger.js site/products/dev-agent-toolbox/ledger.js
