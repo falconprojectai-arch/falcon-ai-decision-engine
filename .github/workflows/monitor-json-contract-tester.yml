@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/monitor-json-contract-tester.yml"
 
 permissions:
   contents: read
