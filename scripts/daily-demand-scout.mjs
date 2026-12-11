@@ -8,7 +8,16 @@ const scopeTerms = ['json','schema','api','openapi','webhook','payload','contrac
 function plainText(value) {
   return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/\s+/g, ' ').trim();
 }
+function safeMarkdown(value) {
+  return String(value || '').replace(/\[/g, '\\\\[').replace(/\]/g, '\\\\]').replace(/\*/g, '\\\\*').replace(/_/g, '\\\\_').replace(/\|/g, '\\\\|').replace(/\r?\n/g, ' ').trim();
+}
 function scoreQuestion(q) {
+  let link;
+  try {
+    const parsed = new URL(q.link);
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'stackoverflow.com') return null;
+    link = parsed.href;
+  } catch { return null; }
   const title = plainText(q.title);
   const body = plainText(q.body);
   const all = (title + ' ' + body).toLowerCase();
@@ -24,7 +33,7 @@ function scoreQuestion(q) {
   return {
     id: String(q.question_id),
     title,
-    link: q.link,
+    link,
     created: new Date(created).toISOString(),
     score,
     answers: Number(q.answer_count || 0),
@@ -73,13 +82,13 @@ if (!candidates.length) {
   lines.push('No qualifying unanswered technical pain signals were found in this scan window.');
 } else {
   for (const item of candidates) {
-    lines.push('## ' + item.title);
+    lines.push('## ' + safeMarkdown(item.title));
     lines.push('');
     lines.push('- Link: ' + item.link);
     lines.push('- Created: ' + item.created);
     lines.push('- Heuristic signal score: ' + item.score + '/8 (not buyer probability)');
     lines.push('- Answers: ' + item.answers);
-    lines.push('- Tags: ' + item.tags.join(', '));
+    lines.push('- Tags: ' + item.tags.map(safeMarkdown).join(', '));
     lines.push('- Why surfaced: ' + item.reason);
     if (item.snippet) lines.push('- Context: ' + item.snippet.replace(/\|/g, '\\|'));
     lines.push('- Classification: public technical pain signal; buyer intent and willingness to pay are unverified');
