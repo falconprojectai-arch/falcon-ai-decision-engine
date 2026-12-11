@@ -84,15 +84,19 @@ def test_free_tester_does_not_publish_unverified_crypto_addresses_or_donation_ct
     assert "API & AI-Agent Contract Review" in source
 
 
-def test_paid_review_page_is_inquiry_only_until_destination_verification():
+def test_manual_review_page_is_inquiry_only_and_separate_from_live_api():
     review_page = ROOT / "products" / "dev-agent-toolbox" / "payment.html"
     source = review_page.read_text(encoding="utf-8")
 
     assert "Reference price · one-time" in source
     assert "Payments are paused." in source
-    assert "receiving destination and exact token/network remain unverified for customer settlement" in source
+    assert "This applies only to the manual $4 human-reviewed service on this page." in source
+    assert "The separate automated JSON Contract Tester API is live at 0.10 USDC per batch on Base via x402." in source
+    assert "buyer-test.html" in source
+    assert "BUYER_QUICKSTART.md" in source
+    assert "Do not transfer USDC or submit a transaction hash for this service." in source
     assert "No wallet signature or payment is requested." in source
-    assert "No transaction was sent and no payment was authorized" in source
+    assert "No manual order is accepted and no payment instructions are being issued." in source
     assert "$4 amount is a reference price, not a request for payment." in source
     assert "Prepare payment confirmation" not in source
     assert 'id="order-ref"' not in source and 'id="txid"' not in source
