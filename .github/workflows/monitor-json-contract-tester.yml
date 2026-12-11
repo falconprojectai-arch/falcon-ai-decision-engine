@@ -1,6 +1,10 @@
 name: Monitor JSON Contract Tester
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/monitor-json-contract-tester.yml"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
