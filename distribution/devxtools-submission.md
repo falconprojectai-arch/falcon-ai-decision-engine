@@ -1,7 +1,7 @@
 # DevXTools submission draft — JSON Contract Tester
 
 Checked: 2026-12-11  
-Submission state: **Prepared, not submitted**  
+Submission state: **Submitted for editorial review on 2026-12-11; awaiting response**  
 Cost: **$0 listing fee**  
 Official submission page: https://devxtools.dev/submit/
 
@@ -32,13 +32,14 @@ The JSON Contract Tester fits the API-testing / contract-testing scope:
 
 **Maintenance evidence:** Public GitHub repository with automated API, validator, settlement-ledger, and browser tests; recent successful API and Pages deployment workflows.
 
-## Submission checklist
+## Submission record
 
-- [ ] Open official DevXTools submission form.
-- [ ] Confirm form fields and submitter identity requirements.
-- [ ] Submit only if the form remains free and does not require an account, payment, reciprocal badge, or unverified identity claim.
-- [ ] Use the project contact email only if the form requires a contact address.
-- [ ] Record the submission receipt or confirmation and check the public listing before marking it live.
+- [x] Opened the official DevXTools submission form.
+- [x] Confirmed the listing is free, no account is required, and no paid tier or reciprocal badge is requested.
+- [x] Submitted once using the project contact email `falcon.project.ai@gmail.com` and the authorized-representative confirmation.
+- [x] Received the on-page confirmation: **“Thank you for your submission! We will review it and get back to you via email.”**
+- [ ] Await editorial review and email response.
+- [ ] Verify the public listing after publication; submission is not the same as acceptance or a live listing.
 
 ## Guardrails
 
@@ -46,4 +47,4 @@ The JSON Contract Tester fits the API-testing / contract-testing scope:
 - Do not claim customer adoption, reviews, transaction volume, or revenue.
 - Do not describe a 402 challenge or directory listing as a paid sale.
 - Do not purchase sponsorship or priority placement.
-- Submission has not been performed; this file is only prepared copy.
+- Submission was sent on 2026-12-11 and is awaiting editorial review. It is not yet a published listing, lead, sale, payment, or revenue.
