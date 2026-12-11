@@ -105,3 +105,10 @@ It runs only non-payment checks: authenticated order creation (a $0.10 USDC *inq
 ## Admin order API smoke test — 2026-11-30
 
 The mobile admin console operator-reported smoke test passed all four checks: authenticated inquiry creation (HTTP 201), duplicate idempotency rejection (HTTP 409), retrieval from D1 order listing, and retrieval of the `order_created` audit event. Test order: `5ef59174-0a58-400b-a665-0b8d697991cc`, reported status `inquiry_only`. This verifies the operator API path, not payment acceptance or settlement. No payment was made. See [smoke-test evidence](../../reports/ADMIN_ORDER_SMOKE_TEST_2026-11-30.md). Use the separate browser checkout page for a buyer-authorized payment test.
+
+
+## Automatic x402 order intake
+
+After a successful paid API response contains a readable `PAYMENT-RESPONSE` transaction hash, the Worker automatically inserts an idempotent D1 order and audit event in `under_review` status. It records the payer when available, expected 0.10 USDC amount, Base network, native USDC contract, receiver, and transaction hash. Duplicate transaction hashes are not inserted twice. If the response has no readable transaction hash, the Worker emits a server-side reconciliation warning rather than inventing an order.
+
+**`under_review` is not a verified sale and is not counted as revenue.** The order must still be checked against a successful Base receipt, exact USDC Transfer event, matching payer/receiver/amount, and at least 12 confirmations. Only then may an operator move it to `paid_manually_verified`. The API does not independently query BaseScan or prove settlement.
