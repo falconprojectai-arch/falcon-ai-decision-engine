@@ -42,9 +42,11 @@ const updateAccount = account => {
   $('wallet').textContent = short(address)
   $('chain').textContent = !address ? 'Connect your wallet to continue' : chainId === CHAIN_ID ? 'Base Mainnet · Chain ID 8453' : 'Wrong network — switch to Base'
   $('dot').classList.toggle('on', Boolean(address))
-  $('self-warning').classList.toggle('hidden', !address || address.toLowerCase() !== RECIPIENT.toLowerCase())
+  const isReceiverWallet = Boolean(address && address.toLowerCase() === RECIPIENT.toLowerCase())
+  $('self-warning').classList.toggle('hidden', !isReceiverWallet)
   $('connect').textContent = address ? 'Wallet connected · Manage' : 'Connect wallet'
-  $('pay').disabled = busy || !address || !challengeChecked
+  if (isReceiverWallet && !busy) setStatus('This is the receiving wallet. Connect a different buyer wallet; self-payments are blocked.', 'bad')
+  $('pay').disabled = busy || !address || !challengeChecked || isReceiverWallet
 }
 watchAccount(adapter.wagmiConfig, { onChange: updateAccount })
 updateAccount(getAccount(adapter.wagmiConfig))
@@ -84,7 +86,9 @@ $('preflight').addEventListener('click', async () => {
     const accepted = assertTerms(challenge)
     challengeChecked = true
     setStatus('Challenge verified: exactly 0.10 USDC, Base Mainnet, native USDC, and the pinned recipient. No signature or payment has happened. Connect your wallet, then press Pay.', 'good')
-    $('pay').disabled = !address
+    const isReceiverWallet = Boolean(address && address.toLowerCase() === RECIPIENT.toLowerCase())
+    $('pay').disabled = !address || isReceiverWallet
+    if (isReceiverWallet) setStatus('Challenge verified, but this is the receiving wallet. Connect a different buyer wallet to continue. No signature or payment has occurred.', 'bad')
     $('receipt').classList.remove('hidden')
     $('receipt-data').textContent = JSON.stringify({ x402Version: challenge.x402Version, scheme: accepted.scheme, network: accepted.network, amount: accepted.amount, asset: accepted.asset, payTo: accepted.payTo }, null, 2)
     $('chain-proof').textContent = 'Preflight only — no funds moved.'
@@ -93,7 +97,7 @@ $('preflight').addEventListener('click', async () => {
   } finally {
     busy = false
     $('preflight').disabled = false
-    $('pay').disabled = !address || !challengeChecked
+    $('pay').disabled = !address || !challengeChecked || address.toLowerCase() === RECIPIENT.toLowerCase()
   }
 })
 
@@ -158,6 +162,7 @@ $('pay').addEventListener('click', async () => {
     }
     const payer = getAccount(adapter.wagmiConfig).address
     if (!payer) throw new Error('Wallet disconnected. Connect again.')
+    if (payer.toLowerCase() === RECIPIENT.toLowerCase()) throw new Error('Self-payment blocked. Connect a separate buyer wallet; the receiving wallet cannot purchase its own API service.')
     setStatus('Your wallet will now ask you to sign one EIP-3009 authorization for 0.10 USDC. Review the wallet prompt carefully; cancel if any detail differs.')
     const client = new x402Client()
     client.register('eip155:8453', new ExactEvmScheme(makeSigner(payer)))
@@ -186,7 +191,7 @@ $('pay').addEventListener('click', async () => {
     })
     if (receipt.status !== 'success' || !transfer) throw new Error('Transaction was found, but the expected successful 0.10 USDC transfer from your wallet to the pinned recipient was not confirmed.')
     $('chain-proof').innerHTML = 'Verified on Base: successful receipt and exact 0.10 USDC Transfer event. <a target="_blank" rel="noopener noreferrer" style="color:#9fafff" href="https://basescan.org/tx/' + hash + '">View transaction on BaseScan ↗</a>'
-    setStatus('Payment verified. The API returned the validation report and Base confirms the exact 0.10 USDC transfer to the configured recipient.', 'good')
+    setStatus('Transaction receipt and exact 0.10 USDC transfer verified. The API returned the validation report; final order settlement status is confirmed by the server after at least 12 Base confirmations.', 'good')
   } catch (error) {
     setStatus(error?.shortMessage || error?.message || 'Payment was cancelled or could not be verified.', 'bad')
   } finally {
