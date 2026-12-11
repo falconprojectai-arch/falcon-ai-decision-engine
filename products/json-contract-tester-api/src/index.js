@@ -8,6 +8,7 @@ import { validateBatch, LIMITS } from './validator.js';
 import { registerWalletAuth, NonceStore } from './wallet-auth.js';
 import { getVerifiedPayTo } from './receiver.js';
 import { getPaymentPayer } from './payment-guard.js';
+import { recordX402Settlement } from './x402-order-ledger.js';
 import { registerOrderRoutes } from './orders.js';
 
 const app = new Hono();
@@ -423,6 +424,32 @@ app.use('*', async (c, next) => {
   let response;
   try {
     response = await mw(c, next);
+    // A successful x402 response with PAYMENT-RESPONSE is recorded for manual
+    // on-chain review. It is never marked paid until the operator verifies the
+    // exact Base USDC receipt and required confirmations.
+    if (response.status >= 200 && response.status < 300) {
+      const paymentResponse = response.headers.get('PAYMENT-RESPONSE');
+      if (paymentResponse) {
+        try {
+          const ledger = await recordX402Settlement({
+            db: c.env.ORDERS_DB,
+            paymentResponseHeader: paymentResponse,
+            paymentSignatureHeader: c.req.header('PAYMENT-SIGNATURE'),
+            payTo,
+            amountUsdc: '0.10'
+          });
+          if (!ledger.recorded && !ledger.duplicate) {
+            console.error('x402 settlement was not added to the order register', { reason: ledger.reason });
+          }
+        } catch (ledgerError) {
+          // The paid API result must still reach the buyer if the audit register
+          // has a transient failure; emit a server-side alert for reconciliation.
+          console.error('x402 settlement order-register write failed', {
+            name: ledgerError instanceof Error ? ledgerError.name : 'UnknownError'
+          });
+        }
+      }
+    }
   } catch (error) {
     // Do not expose facilitator internals or credentials. A failure can occur
     // after a remote submission, so clients must inspect wallet activity before retrying.
