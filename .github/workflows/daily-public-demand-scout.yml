@@ -1,6 +1,15 @@
 name: Daily Public Demand Scout
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/daily-demand-scout.mjs"
+      - ".github/workflows/daily-public-demand-scout.yml"
+  pull_request:
+    paths:
+      - "scripts/daily-demand-scout.mjs"
+      - ".github/workflows/daily-public-demand-scout.yml"
   schedule:
     - cron: "23 8 * * *"
   workflow_dispatch:
@@ -14,7 +23,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check scripts/daily-demand-scout.mjs
+
   scout:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
