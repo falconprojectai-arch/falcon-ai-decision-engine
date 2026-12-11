@@ -9,7 +9,7 @@ function plainText(value) {
   return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/\s+/g, ' ').trim();
 }
 function safeMarkdown(value) {
-  return String(value || '').replace(/\[/g, '\\\\[').replace(/\]/g, '\\\\]').replace(/\*/g, '\\\\*').replace(/_/g, '\\\\_').replace(/\|/g, '\\\\|').replace(/\r?\n/g, ' ').trim();
+  return String(value || '').split('[').join('&#91;').split(']').join('&#93;').split('*').join('&#42;').split('_').join('&#95;').split('|').join('&#124;').replace(/\r?\n/g, ' ').trim();
 }
 function scoreQuestion(q) {
   let link;
