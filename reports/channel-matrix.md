@@ -81,7 +81,15 @@ This addendum supersedes older rows above where they still describe the hosted A
 | Worker deployment | **Successful** | Run [48711540875](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/48711540875) passed API tests, bundle validation, D1 schema step, proof-only receiver check, health, and x402 challenge checks. |
 | Free Preflight intake | **Published; tested with synthetic data** | Extracts external sender email and issue summary; self-sent project mail falls through without a draft. Customer acknowledgements remain unsent drafts. A real external customer submission has not yet been verified. |
 | JSON Contract Tester email triage | **Published; tested with synthetic data** | Creates an unsent acknowledgement draft for an external sender; self-sent project messages are ignored. No customer response is sent automatically. |
-| DevXTools directory | **Eligibility checked; submission copy prepared, not submitted** | Official [submission page](https://devxtools.dev/submit/) says free listings, no paid tier, public docs and active maintenance required, and editorial review applies. Draft saved at [distribution/devxtools-submission.md](../distribution/devxtools-submission.md). Actual browser submission not performed because metered browser capacity is unavailable. |
+| DevXTools directory | **Submitted; awaiting editorial review** | Official [submission page](https://devxtools.dev/submit/) accepted the free listing on 2026-12-11 and displayed “Thank you for your submission! We will review it and get back to you via email.” Submission copy and confirmation are recorded at [distribution/devxtools-submission.md](../distribution/devxtools-submission.md). Not yet published or accepted. |
 | Demand scout | **No qualifying unanswered Stack Overflow signal found in 14-day scan** | [Issue #50](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/issues/50), generated 2026-12-11. This is not proof of zero demand; no outreach was sent. |
 
 **Commercial metrics at this checkpoint:** 0 independently verified paid customer settlements; $0 verified revenue. Directory presence, a 402 challenge, synthetic automation tests, and internal test emails are not sales.
+
+
+### Directory listing corrections — 2026-12-11
+
+- [TechTools JSON Contract Tester API listing #7727](https://techtools.cz/tools/launchpad/?tool=7727): ownership verified; stale 0.005 USDC price corrected to **0.10 USDC per batch**. Updated API endpoint, x402/Base details, 12-confirmation settlement caveat, OpenAPI, integration guide, fixed sample checkout, and free browser tool links.
+- [TechTools JSON Contract Tester listing #9746](https://techtools.cz/tools/launchpad/?tool=9746): ownership verified; maker updated to Falcon Project AI; free local-browser description retained and cross-linked to the paid 0.10 USDC/batch API and buyer guide.
+- Both listing records were read back from the public TechTools API after updates. Upvotes remain 0; no ranking manipulation or paid placement was used.
+- One-time verification routes/secrets were removed after each claim. The Worker proof route now returns 404, and the temporary Cloudflare claim secret is absent.
