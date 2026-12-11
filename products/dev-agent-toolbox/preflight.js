@@ -15,7 +15,7 @@
       status.textContent = "Please describe the issue in at least 20 characters.";
       return;
     }
-    const subject = "API contract review — free preflight";
+    const subject = "Free JSON contract preflight request";
     const body = "Contact email: " + email + "\n\nProblem summary:\n" + problem +
       "\n\nI understand this is a no-obligation scope inquiry, not an order or payment.";
     status.textContent = "Opening your email app. Review the draft and send it to submit your inquiry.";
