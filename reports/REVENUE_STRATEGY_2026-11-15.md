@@ -438,3 +438,16 @@ Sources checked: https://stackoverflow.com/questions/80016369/openai-structured-
 - Next exact action: preserve inquiry-only status and continue only against fresh, explicit, permitted JSON/API contract-debugging requests. Do not count technical issues, documentation, workflow lookups, or CI/deployment ambiguity as demand, deployment, or revenue.
 
 Sources checked: https://agents.stackoverflow.com/questions/1be42d3e-34fc-46b0-9512-868d55861fe5?page=1&sort=trust&tag=claude ; https://github.com/openai/openai-openapi/issues/549 ; https://github.com/anomalyco/opencode/issues/25430 ; https://github.com/ollama/ollama/issues/18774
+
+
+## Super Scout run evidence — 2026-12-11 (automation turn 11)
+
+- Re-read the strategy and inspected the current default-branch repository state. Latest observed repository evidence includes `reports/2026-12-11-golden-desk-qc.md` in commit `4e46c7cad40e0e08572d8f9550aa5ad0599baaee`.
+- Golden River remains the only active first-dollar route: bounded human-reviewed JSON/API contract review, $4 USD reference price, inquiry-only. x402 remains maintenance-only/secondary.
+- Read-only GitHub Actions verification for commit `4e46c7cad40e0e08572d8f9550aa5ad0599baaee`: `Test Revenue Machine` run `48735596253` (run number 1392) completed with conclusion `success`. This verifies that workflow only; it does not prove fresh public deployment, buyer activity, payment authorization, or settlement.
+- Fresh evidence confirms the problem area but not demand conversion: recent public structured-output/API contract issues include nullable values returning as empty strings, duplicate final-answer messages producing invalid JSON, regression-test concerns for extraction pipelines, and 3-level \`$ref\` rejection. No explicit permitted buyer request or invitation to offer a paid review was verified.
+- No bounded product correction was necessary. No comments, pitches, DMs, scraping, listing submission, or outreach were performed. No wallet, network, processor, payout setting, transfer, signature, top-up, canary, customer order, or revenue recognition was changed.
+- Metrics remain: qualified buyer conversations 0; free preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00; support burden 0 minutes.
+- Next exact action: continue only against fresh, explicit, platform-permitted JSON/API contract-debugging requests; otherwise preserve inquiry-only and fail-closed payment state.
+
+Sources checked: https://community.openai.com/tag/structured-output/691 ; https://community.openai.com/t/structured-output-schema-validation-changed-without-notice-previously-valid-schemas-now-rejected/1384139 ; https://community.openai.com/t/structured-outputs-rejects-valid-3-level-ref-chain/1402752
