@@ -123,6 +123,24 @@ test('paid route fails closed when the independent receiver pin is missing', asy
 });
 
 
+
+test('rejects a payer that is identical to the pinned receiver before facilitator settlement', async () => {
+  const wallet = '0x1111111111111111111111111111111111111111';
+  const payment = btoa(JSON.stringify({
+    x402Version: 2,
+    scheme: 'exact',
+    network: 'eip155:8453',
+    payload: { authorization: { from: wallet } }
+  }));
+  const response = await app.fetch(new Request('https://api.example.test/v1/validate-batch', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'PAYMENT-SIGNATURE': payment },
+    body: JSON.stringify({ schema: { type: 'object' }, outputs: [{ json: {} }] })
+  }), { PAYMENTS_ENABLED: 'true', PAY_TO: wallet, PAY_TO_EXPECTED: wallet });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, 'self_payment_not_allowed');
+});
+
 test('admin order cannot be marked paid when receipt does not match the verified rail', async () => {
   const token = 'x'.repeat(40);
   const updates = [];
