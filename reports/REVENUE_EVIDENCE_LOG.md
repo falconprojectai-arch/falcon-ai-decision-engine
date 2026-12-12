@@ -83,3 +83,11 @@ These items are research context only. They do not count as qualified conversati
 - Both synthetic emails were moved to Trash after inspection. No test register rows or acknowledgement drafts remain.
 - The trigger is therefore **enabled but not proven to process live inbound messages**. Sample-data flow tests pass, but this is not a successful production trigger test.
 - Safe fallback: manually monitor/search the primary Gmail inbox for the exact preflight subject until a real production trigger event is confirmed. Do not rely on the automation alone or claim it is fully live.
+
+
+## Inbound trigger retest — 13 December 2026
+
+- Inspected the latest Production run `nf987pcoHP8zpousLT8HN`. It was triggered by a message from the primary project mailbox to the secondary mailbox and carried the Gmail `SENT` label. It correctly followed the internal-sender suppression branch, but it does **not** prove inbound customer email processing.
+- Sent one controlled internal test email from the secondary project mailbox to the primary service inbox. Gmail confirmed delivery to the primary inbox with the `INBOX` label. The message explicitly identifies itself as an internal test and requests no payment.
+- At the immediate follow-up check, no new Production run had appeared. No inquiry row or acknowledgement draft was created. Continue to treat inbound automation as unverified and manually monitor the primary inbox.
+- No external customer email, customer inquiry, order, or revenue was created.
