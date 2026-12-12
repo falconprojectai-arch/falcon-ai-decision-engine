@@ -114,7 +114,9 @@ Only an independently verified settlement may contribute to revenue. Net revenue
 - Acknowledgement remains a Gmail draft; no automatic outbound email is sent.
 - Settlement audit fields have been added to the private register.
 - Public deployment of the latest GitHub page edits has not been independently confirmed.
-- Payment destination ownership and the manual payment/refund workflow are not verified; payment remains disabled.
+- Manual $4 service-page payments are disabled and inquiry-only. A separate deployed x402 API Worker has `PAYMENTS_ENABLED=true` and configured `PAY_TO` / `PAY_TO_EXPECTED` secret bindings; equality and owner control were not verified, so the API is potentially live and must not be promoted or relied on.
+- The deployed API source currently advertises $0.10 per batch, conflicting with older $0.005 strategy notes. Resolve before any promotion.
+- The x402 path records facilitator receipts as `under_review` and has a Base RPC reconciler requiring an exact USDC Transfer event and at least 12 confirmations. The manual admin path only records operator assertions and explicitly does not independently prove settlement; do not use it to mark paid.
 - Synthetic tests are not customers and do not count as revenue.
 
 ## 10. Stop conditions
