@@ -91,3 +91,11 @@ These items are research context only. They do not count as qualified conversati
 - Sent one controlled internal test email from the secondary project mailbox to the primary service inbox. Gmail confirmed delivery to the primary inbox with the `INBOX` label. The message explicitly identifies itself as an internal test and requests no payment.
 - At the immediate follow-up check, no new Production run had appeared. No inquiry row or acknowledgement draft was created. Continue to treat inbound automation as unverified and manually monitor the primary inbox.
 - No external customer email, customer inquiry, order, or revenue was created.
+
+
+## User-submitted inbound test — 13 December 2026
+
+- Gmail search and full-thread retrieval confirmed a message in the primary service inbox from `meysamoaref2@gmail.com`, received 23:09:44 UTC, with the exact requested subject and body: “External inbound trigger test. Synthetic data only.” The message is explicitly a synthetic test, not a buyer inquiry.
+- Activepieces Production history was checked after receipt (17 most recent runs). The latest run remained `ekwodsqjAkK5abxhRqbDN` at 23:07:46 UTC, whose trigger payload was a different message from the internal secondary mailbox. No Production run corresponding to the user-submitted message ID `1a26c853550e97aa` was found.
+- The Golden River register remains empty; no acknowledgement draft was generated for this message. The only extant draft returned by Gmail is an unrelated older draft.
+- Conclusion: the message reached Gmail, but the live trigger did not process this inbound test. Keep manual inbox monitoring as the fallback; do not mark automation verified. The test is not counted as an inquiry, lead, order, or revenue.
