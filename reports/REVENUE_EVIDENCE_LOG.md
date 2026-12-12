@@ -99,3 +99,15 @@ These items are research context only. They do not count as qualified conversati
 - Activepieces Production history was checked after receipt (17 most recent runs). The latest run remained `ekwodsqjAkK5abxhRqbDN` at 23:07:46 UTC, whose trigger payload was a different message from the internal secondary mailbox. No Production run corresponding to the user-submitted message ID `1a26c853550e97aa` was found.
 - The Golden River register remains empty; no acknowledgement draft was generated for this message. The only extant draft returned by Gmail is an unrelated older draft.
 - Conclusion: the message reached Gmail, but the live trigger did not process this inbound test. Keep manual inbox monitoring as the fallback; do not mark automation verified. The test is not counted as an inquiry, lead, order, or revenue.
+
+
+## Production trigger recovery — 13 December 2026
+
+- Diagnosed the prior missed inbound test by reviewing the Gmail trigger configuration. Removed the restrictive subject condition while retaining the exact service-inbox recipient filter.
+- Revalidated and republished the Activepieces flow `Falcon Project AI — Free Preflight Lead Intake` (`JgUnLhVljtsan4Rpnyz2P`).
+- A subsequent message from `meysamoaref2@gmail.com` to `falcon.project.ai@gmail.com` triggered Production run `e3uPDNeTAG6APzIafGmup`, which completed with status `SUCCEEDED`.
+- The run created register record `siFWuOXQTH4JZLkPk4cGI` and acknowledgement draft. The acknowledgement remains a draft; no automatic customer email was sent.
+- Source Gmail message ID: `1a26c9051b8755f7`. The sender is the user's own previously used test mailbox, so this is a controlled/synthetic operational test, **not an independently verified customer**.
+- Conclusion: the live Gmail-to-Activepieces production trigger and downstream register/draft path are now verified for this controlled test. This does not establish genuine buyer demand, a qualified conversation, an order, payment, or revenue.
+- Funnel metrics remain unchanged: genuine external inquiries 0; qualified conversations 0; orders 0; independently verified net revenue $0.00.
+- No payment settings or wallet details were changed. Continue manual review of all incoming messages; never auto-send acknowledgement drafts or issue payment requests.
