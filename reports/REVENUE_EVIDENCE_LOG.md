@@ -123,3 +123,15 @@ These items are research context only. They do not count as qualified conversati
 - These are technical support discussions, not explicit requests to hire a contract reviewer or invitations for a commercial offer. No response, pitch, DM, scraping, or outreach was made.
 - Classification: market-problem signals only; zero qualified buyer conversations and zero new genuine customer inquiries.
 - Public GitHub Pages URLs could not be fetched in this check. Latest public deployment remains unverified; repository source commits must not be described as a live deployment.
+
+
+## Payment-route security hardening — 13 December 2026
+
+- Kept the public manual-service page in inquiry-only mode. Re-fetched source confirms it contains no checkout, wallet address, token/network instructions, QR code, or payment request; it explicitly says payments are paused. No public payment content was enabled.
+- Updated the Activepieces intake parser to suppress the owner's explicitly designated test mailbox `meysamoaref2@gmail.com` in addition to the two project mailboxes. Revalidated and republished flow `JgUnLhVljtsan4Rpnyz2P`; validation passed (6/6 steps valid; empty fallback is intentional).
+- Corrected the controlled test row `siFWuOXQTH4JZLkPk4cGI`: Record Type is now `INTERNAL_TEST`, Inquiry Status `DECLINED`, Order Status `NOT_AN_ORDER`, Payment Status `NOT_REQUESTED`. It is explicitly excluded from buyer, order, and revenue metrics.
+- Added private register audit fields for chain ID, explorer URL, block number, observed confirmations, finality result, duplicate-TxID check, shortened recipient fingerprint, owner-control evidence reference, verifier, UTC verification time, reconciliation evidence, and refund TxID/time.
+- Added `products/dev-agent-toolbox/PAYMENT_SECURITY_GATE.md` and updated the operations SOP with a fail-closed, four-gate procedure for destination verification, order acceptance, independent settlement reconciliation, delivery and refunds.
+- No wallet address, token, network, payout or processor settings were changed. No payment request, transfer, signature, top-up, or test payment occurred.
+- **Unresolved blockers:** safe independent owner-control proof for a receiving destination; exact token contract/network verification; end-to-end refund workflow test; public deployment verification. If non-transfer owner-control proof cannot be established, payment remains disabled.
+- Funnel metrics remain unchanged: genuine external inquiries 0; qualified conversations 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net settlement $0.00.
