@@ -478,3 +478,30 @@ Sources checked: https://community.openai.com/tag/structured-output/691 ; https:
 - Read the three recent messages matching the manual preflight subject in the connected primary inbox. All three were sent from the project's own secondary mailbox and explicitly identify themselves as synthetic smoke/trigger tests, not customer inquiries or orders.
 - Classified all three as internal test evidence only. They do not increase qualified conversations, preflight buyer requests, paid inquiries, orders, or revenue. The count of genuine customer inquiries remains 0.
 - This confirms that an email draft can be sent and received between the project's mailboxes; it does not prove that an external prospect has submitted the form, nor that the public deployment is current.
+
+
+## Operations build and current gate status — 13 December 2026
+
+### Completed
+- Corrected the primary tester funnel so the Golden River human-reviewed service is the principal offer; the separate x402 API is no longer promoted as the competing first-dollar checkout.
+- Removed the inconsistent 0.10 USDC API checkout promotion from the manual service page. The API remains maintenance-only for this first-dollar experiment.
+- Created the Activepieces folder `Golden River Operations` and the private `Golden River Inquiry and Order Register`.
+- Updated and published the existing Gmail preflight intake flow. It now excludes both internal project mailboxes, extracts source message ID/time/contact/problem, records valid external inquiries, and creates (but does not send) a customer acknowledgement draft.
+- Validated the full Activepieces folder: one flow, table checked, no issues.
+- Tested the internal-mailbox exclusion and external inquiry path with supplied synthetic trigger data. The external test created a complete record and a Gmail draft; both test artifacts were deleted after inspection. These are sample-data tests, not live external customer events.
+- Added `products/dev-agent-toolbox/GOLDEN_RIVER_OPERATIONS_SOP.md`, `reports/REVENUE_DASHBOARD.md`, and `reports/REVENUE_EVIDENCE_LOG.md`.
+
+### Still blocked — payment must remain disabled
+- The public GitHub Pages deployment of the latest repository edits could not be independently confirmed in this run.
+- Receiving-destination owner control and exact token contract/network are not independently verified by safe non-transfer means.
+- The manual order acceptance, reconciliation, delivery acknowledgement, and refund workflow has not been exercised with a real verified settlement.
+- No payment instruction, address, transfer, signature, top-up, wallet/network/payout/processor change, or live payment test was performed.
+
+### Metrics
+Genuine external preflight inquiries 0; qualified conversations 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross settlement $0.00; independently verified net revenue $0.00. Internal synthetic tests are excluded.
+
+### Next gates
+1. Confirm the latest GitHub Pages deployment serves the revised landing and manual-service pages.
+2. Establish independent, safe, non-transfer verification of owner-controlled receiving destination and exact token/network.
+3. Only after gates 1–2, complete a documented manual order/reconciliation/refund dry run that does not move funds, then decide whether a real low-risk live payment workflow can be safely enabled. Until then remain inquiry-only.
+4. Continue only high-intent, opt-in buyer discovery and record source URL/date/permission/response/outcome. No unsolicited outreach.
