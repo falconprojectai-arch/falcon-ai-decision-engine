@@ -74,3 +74,12 @@ Reviewed but excluded:
 - GitHub issue modelscope/modelscope#1801, opened 18 September 2026: an API-Inference structured-output bug report; older than the current scan window and a vendor bug report rather than a buyer request. No response or offer was posted. URL: https://github.com/modelscope/modelscope/issues/1801
 
 These items are research context only. They do not count as qualified conversations, leads, inquiries, or revenue.
+
+
+## Production trigger verification attempt — 13 December 2026
+
+- Confirmed the Activepieces Gmail connection profile is the primary service inbox and the connection is ACTIVE. Confirmed both internal test messages reached the intended Gmail inboxes and were visible to the connected Gmail search action.
+- Sent one internal synthetic message in each direction between the project's two mailboxes, using the exact preflight subject. No new PRODUCTION run appeared in the Activepieces run history after the messages arrived, despite the flow being ENABLED and the folder validating cleanly.
+- Both synthetic emails were moved to Trash after inspection. No test register rows or acknowledgement drafts remain.
+- The trigger is therefore **enabled but not proven to process live inbound messages**. Sample-data flow tests pass, but this is not a successful production trigger test.
+- Safe fallback: manually monitor/search the primary Gmail inbox for the exact preflight subject until a real production trigger event is confirmed. Do not rely on the automation alone or claim it is fully live.
