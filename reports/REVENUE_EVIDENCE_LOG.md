@@ -1,0 +1,44 @@
+# Revenue evidence log — Golden River
+
+## 13 December 2026 — Intake and operations build
+
+### Repository changes
+- Commit `4a6cbe9175eb210bb032863615caf8a51c2a71a8`: aligned JSON Contract Tester landing page with the primary Golden River human-reviewed offer; removed prominent API checkout promotion.
+- Commit `874872944eeb53f1a413d29adb7f89680b4c159c`: removed conflicting 0.10 USDC API checkout promotion from the manual service page; clarified that the separate API is maintenance-only and not part of this offer.
+- Commit `ae72cf05d2eebc746991ccc6f13768484a3207c9`: added `products/dev-agent-toolbox/GOLDEN_RIVER_OPERATIONS_SOP.md` covering inquiry, order acceptance gates, reconciliation, delivery, refunds, and stop conditions.
+- Prior strategy/evidence commit `7b6bb3db73da459db4101d47939675531c2f52ee` classified three earlier preflight emails from internal project mailboxes as synthetic tests, not customers.
+
+### Activepieces implementation
+- Created project folder: `Golden River Operations`.
+- Created private table: `Golden River Inquiry and Order Register`.
+- Updated existing flow: `Falcon Project AI — Free Preflight Lead Intake` (`JgUnLhVljtsan4Rpnyz2P`).
+- Flow now excludes both internal project sender mailboxes, extracts source message ID/time/contact/problem, records valid external inquiries in the register, then creates a customer acknowledgement draft. It does not send an email automatically.
+- Moved flow into the Golden River Operations folder.
+- Folder validation passed: 1 flow; table checked; no issues.
+- Published and enabled the updated flow.
+
+### Synthetic tests (not buyers)
+- Internal mailbox exclusion passed with mock trigger data; flow routed to fallback and created no inquiry row or acknowledgement.
+- External inquiry path passed with mock trigger data; a complete register row was created and an acknowledgement Gmail draft was created.
+- Synthetic register row and Gmail draft were deleted after inspection.
+- The register is empty after test cleanup.
+- These are tests with supplied sample data, not live external customer runs.
+
+### Deployment and payment
+- GitHub Pages public URLs could not be fetched by the available page reader. Latest deployment is therefore **not independently verified**.
+- Manual service payment remains disabled and inquiry-only.
+- No wallet address, token/network, payout or processor settings were changed.
+- No transfer, signature, top-up, or payment request occurred.
+- Owner-control and exact token/network remain unverified; reconciliation/refund workflow has not been tested with a real payment.
+
+### Metrics after this work
+- Genuine external preflight inquiries: 0.
+- Qualified conversations: 0.
+- Paid inquiries: 0.
+- Accepted orders: 0.
+- Completed reviews: 0.
+- Independently verified gross settlement: $0.00.
+- Independently verified net revenue: $0.00.
+
+## Earlier classification — 13 December 2026
+Three messages matching the preflight subject in the primary inbox were read. All originated from the project's own secondary mailbox and explicitly identified themselves as synthetic smoke/trigger tests. They were classified as internal test evidence only and excluded from buyer, order, and revenue metrics.
