@@ -111,3 +111,15 @@ These items are research context only. They do not count as qualified conversati
 - Conclusion: the live Gmail-to-Activepieces production trigger and downstream register/draft path are now verified for this controlled test. This does not establish genuine buyer demand, a qualified conversation, an order, payment, or revenue.
 - Funnel metrics remain unchanged: genuine external inquiries 0; qualified conversations 0; orders 0; independently verified net revenue $0.00.
 - No payment settings or wallet details were changed. Continue manual review of all incoming messages; never auto-send acknowledgement drafts or issue payment requests.
+
+
+## Fresh demand scan — 13 December 2026
+
+- Checked current OpenAI Developer Community API and structured-output topics for recent JSON contract/debugging pain.
+- Relevant technical problem signals found:
+  - “Strict json schema: nullable fields come back as \"\" instead of null” (9–11 December 2026): reports empty strings where nullable fields should be null in structured invoice extraction. URL: https://community.openai.com/t/strict-json-schema-nullable-fields-come-back-as-instead-of-null/1427823
+  - “Responses API returns duplicate final_answer messages with strict JSON output” (8 December 2026): reports concatenated final-answer messages breaking JSON parsing. The thread's later support update states Agents JS 0.23.0 includes a fix, so this is not treated as an active buyer lead. URL: https://community.openai.com/t/structured-output-fails-when-commentary-and-final-answer-json-messages-are-concatenated/1412726
+  - “Structured outputs rejects valid 3-level $ref chain” (updated 2 December 2026): reports schema validator rejection; thread asks for a minimal reproduction, not paid assistance. URL: https://community.openai.com/t/structured-outputs-rejects-valid-3-level-ref-chain/1402752
+- These are technical support discussions, not explicit requests to hire a contract reviewer or invitations for a commercial offer. No response, pitch, DM, scraping, or outreach was made.
+- Classification: market-problem signals only; zero qualified buyer conversations and zero new genuine customer inquiries.
+- Public GitHub Pages URLs could not be fetched in this check. Latest public deployment remains unverified; repository source commits must not be described as a live deployment.
