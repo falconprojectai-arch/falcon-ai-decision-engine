@@ -35,10 +35,12 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Manual service page | Updated in repository | $4 reference price; inquiry-only; API checkout promotion removed |
 | Preflight email | Existing path retained | Prospect must review and send mail draft |
 | Gmail intake trigger | Production trigger and downstream path verified with a controlled synthetic test | Activepieces run `e3uPDNeTAG6APzIafGmup` succeeded; created one register row and one acknowledgement draft. Sender was the user's own test mailbox, not a customer. Continue manual review. |
-| Internal sender suppression | Tested with sample data | Both project mailboxes excluded |
+| Internal sender suppression | Published and validated | Both project mailboxes plus the owner's designated test mailbox excluded |
 | External inquiry register | Implemented and tested with sample data | Golden River Inquiry and Order Register |
 | Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
-| Order/delivery/reconciliation SOP | Added to repository | GOLDEN_RIVER_OPERATIONS_SOP.md |
+| Order/delivery/reconciliation SOP | Updated | GOLDEN_RIVER_OPERATIONS_SOP.md; explicit fail-closed payment gates |
+| Payment security gate | Added to repository | PAYMENT_SECURITY_GATE.md; no payment rail enabled |
+| Settlement audit register | Expanded | Chain ID, explorer/block/finality, duplicate TxID, recipient fingerprint, verifier/time and refund evidence fields |
 | Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
 | Public deployment of latest HTML edits | **Not verified** | GitHub Pages URL could not be fetched in this check |
@@ -60,3 +62,4 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - No GitHub Traffic/Insights inspection.
 - No ECU tasks, broad product expansion, directory submissions, unsolicited pitches, scraping, mass DMs, or fake engagement.
 - Affiliates remain passive monitor-only; other products maintenance-only.
+\n\n## Payment security update — 13 December 2026\n\n- Manual-service payment remains disabled and inquiry-only.\n- Intake flow now excludes the owner's designated test mailbox; the previous controlled test row is classified as INTERNAL_TEST, not a customer.\n- Private settlement register has additional audit fields and the payment security gate is documented.\n- Owner-control proof, exact token/network, and refund workflow remain unverified; no payment request or wallet operation is permitted.\n- Genuine external inquiries: 0; orders: 0; verified net revenue: $0.00.\n
