@@ -44,16 +44,20 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
 | Public deployment of latest HTML edits | **Not verified** | GitHub Pages URL could not be fetched in this check |
-| Payment owner-control verification | **Pending** | No safe independent evidence established |\n| x402 API payment route | **Potentially live; not cleared** | Worker config has PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secrets; secret equality and owner control unverified |\n| Deployed x402 API price | **Discrepancy** | Worker source advertises $0.10/batch; historical strategy says $0.005 |\n| Manual admin settlement route | **Not acceptable as proof** | Code accepts operator assertions and warns it does not independently query BaseScan |
+| Payment owner-control verification | **Pending** | No safe independent evidence established |
+| x402 API payment route | **Potentially live; not cleared** | Worker config has PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secrets; secret equality and owner control unverified |
+| Deployed x402 API price | **Discrepancy** | Worker source advertises $0.10/batch; historical strategy says $0.005 |
+| Manual admin settlement route | **Not acceptable as proof** | Code accepts operator assertions and warns it does not independently query BaseScan |
 | Exact token/network verification | **Pending** | Manual service page is closed; x402 API may issue a payment challenge if receiver secrets match |
 | Live manual payment/refund workflow | **Not ready** | Refund flow not tested; admin settlement endpoint is assertion-only |
 
 ## Current blockers
 
-1. Confirm the latest GitHub Pages deployment actually serves the updated landing and service pages.
-2. Establish owner-controlled destination and exact token/network through an independent, safe, non-transfer verification route. No address may be reused from old notes.
-3. Build and safely test the manual payment reconciliation, customer acknowledgement, and refund process before considering any payment enablement.
-4. Acquire genuine opt-in buyer demand through relevant public requests; no unsolicited outreach or spam.
+1. Resolve the potentially live x402 API route: verify owner-controlled destination and PAY_TO/PAY_TO_EXPECTED equality without exposing secrets or using a transfer/signature. If that cannot be done safely, keep the API out of promotion and treat it as potentially payable.
+2. Resolve the deployed $0.10/batch price versus historical $0.005 documentation.
+3. Replace or disable the manual admin assertion-only settlement path; test independent reconciliation and refunds before any manual payment acceptance.
+4. Confirm the latest GitHub Pages deployment actually serves the updated landing and service pages.
+5. Acquire genuine opt-in buyer demand through relevant public requests; no unsolicited outreach or spam.
 
 ## Operating guardrails
 
