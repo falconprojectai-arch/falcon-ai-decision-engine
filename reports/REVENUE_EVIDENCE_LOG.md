@@ -42,3 +42,12 @@
 
 ## Earlier classification — 13 December 2026
 Three messages matching the preflight subject in the primary inbox were read. All originated from the project's own secondary mailbox and explicitly identified themselves as synthetic smoke/trigger tests. They were classified as internal test evidence only and excluded from buyer, order, and revenue metrics.
+
+
+## Follow-up verification — 13 December 2026
+
+- Re-fetched the landing page and manual service page from the repository. Confirmed source content still has the $4 inquiry-only manual offer, no competing API checkout link, and no wallet address. This verifies committed source only, not public deployment.
+- Redacted legacy wallet addresses, token-contract references, abbreviated destination references, and transaction hashes from the historical strategy narrative so they cannot be reused or mistaken for current payment authorization. Latest strategy content has zero remaining 40-byte hex addresses and zero remaining 32-byte transaction hashes.
+- Browser-based public-page verification could not run because the connected Browser Use service reported insufficient credits. No paid alternative was used, preserving the zero-upfront-spend rule. GitHub Pages deployment remains unverified.
+- Final Activepieces checks: intake flow ENABLED and published; Golden River Operations folder validation passed; register empty after synthetic test cleanup; no leftover test acknowledgement draft.
+- GitHub Actions `Test Revenue Machine` run was queued/in progress for the latest evidence commits when checked. No success/failure conclusion is claimed until it reaches a terminal state.
