@@ -520,3 +520,8 @@ Historical wallet addresses, token contract references, abbreviated destinations
 - Public buyer-intent scan found no recent explicit paid-diagnostic request with permission for a commercial response. Technical support discussions and maintainer bug reports were logged as non-buyer research only; no replies or pitches were posted.
 - Public GitHub Pages deployment remains unverified because the read-only browser verification path was unavailable without credits. No paid alternative was used.
 - Revenue remains $0.00 net; no genuine external inquiry, qualified conversation, paid inquiry, accepted order, or completed review has been verified.
+
+
+### Production intake trigger caveat — 13 December 2026
+
+Although the Activepieces intake flow is ENABLED, its live Gmail trigger was not confirmed. The connected Gmail profile and search action could see the internal test messages, but no new PRODUCTION run appeared after sending them to the inbox. The messages were moved to Trash after inspection. Sample-data tests prove the parsing, register, dedupe, and draft steps only; they do not prove live trigger delivery. Until a real production event is observed, manually monitor/search the primary inbox for the exact preflight subject. Do not rely on the automation alone or claim the intake is fully live.
