@@ -535,3 +535,15 @@ Although the Activepieces intake flow is ENABLED, its live Gmail trigger was not
 - Fresh 13 December demand scan found current technical pain around nullable JSON fields becoming empty strings, but no explicit invitation to buy or hire for a contract review. No outreach was performed.
 - Public GitHub Pages deployment remains unverified because the public URLs could not be fetched in this check. Do not equate committed source or successful automation with public availability.
 - Next work: continue manual review of the primary inbox, search only for explicit and permitted buyer requests, and verify public deployment through a read-only route when available. Keep payment disabled and inquiry-only; do not change wallet/network/payout settings or request transfers.
+
+
+## Deployed x402 payment-route audit — 13 December 2026
+
+- A read-only audit of the deployed `json-contract-tester-api` Worker found `PAYMENTS_ENABLED=true`, `WALLET_VERIFICATION_ENABLED=true`, and configured `PAY_TO` / `PAY_TO_EXPECTED` secret bindings. Secret values were not accessed. The code only exposes x402 payment requirements when the configured receiver matches the independently pinned expected receiver, but this equality and owner control were not independently verified. Treat the API as **potentially live**, not confirmed disabled.
+- The deployed Worker source currently advertises **$0.10 per batch** for exact USDC on Base. This conflicts with older strategy documentation that says $0.005. Do not promote or rely on the API until the intended price is reconciled and documented.
+- x402 facilitator responses are stored as `under_review`; the scheduled reconciler checks Base transaction success, the exact USDC Transfer event, payer/recipient/amount match, and at least 12 confirmations before marking `paid_chain_verified`. Fees are not netted automatically.
+- The separate manual admin route can set `paid_manually_verified` based on operator-supplied assertions and explicitly warns it does not independently query BaseScan or prove settlement. Do not use that route as proof of payment until it is replaced or guarded by independent chain verification.
+- The D1 order ledger currently contains one `inquiry_only` record and no transaction hash or recipient. Unique constraints exist for idempotency keys, transaction hashes, and refund transaction hashes.
+- Wallet-auth challenge/verify is enabled in configuration but requires an EVM message signature. No challenge or signature was requested or submitted. This workflow is not used as proof, and a signature would not itself authorize payment.
+- The manual $4 service page remains inquiry-only with no wallet/payment instructions. No wallet, network, payout, processor, or Worker setting was changed; no transfer, signature, top-up, or payment request occurred.
+- Until owner control and receiver-secret equality are safely established, the x402 route must be treated as potentially capable of accepting payment and must not be promoted or sent to customers/agents. If a safe non-transfer verification path is unavailable, keep the payment gate closed.
