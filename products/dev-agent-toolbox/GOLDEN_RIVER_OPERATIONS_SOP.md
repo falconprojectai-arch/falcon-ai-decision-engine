@@ -16,6 +16,7 @@ It is not a full JSON Schema certification, security audit, factual-truth guaran
 
 1. Prospect uses the free preflight form on the public product page.
 2. Form opens an email draft to the service inbox; the prospect must review and send it.
+   Until a real production trigger event is confirmed, the operator must also monitor/search the primary Gmail inbox manually; do not assume the automation has processed a new email.
 3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact preflight subject.
 4. The flow excludes messages from both internal project mailboxes, extracts the contact address and short issue summary, and only continues for a valid external contact address.
 5. The flow inserts a row into the internal Activepieces table **Golden River Inquiry and Order Register**, then creates an acknowledgement draft. It does not send an email automatically.
