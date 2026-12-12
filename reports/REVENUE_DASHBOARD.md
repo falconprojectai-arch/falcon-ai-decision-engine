@@ -34,7 +34,7 @@ Views, page availability, CI runs, synthetic test runs, internal emails, and dra
 | Primary landing-page CTA | Updated in repository | Human-reviewed offer is primary |
 | Manual service page | Updated in repository | $4 reference price; inquiry-only; API checkout promotion removed |
 | Preflight email | Existing path retained | Prospect must review and send mail draft |
-| Gmail intake trigger | Enabled and published | Activepieces flow: Falcon Project AI — Free Preflight Lead Intake |
+| Gmail intake trigger | Enabled and published; live event not confirmed | Activepieces flow: Falcon Project AI — Free Preflight Lead Intake; manual inbox monitoring remains required |
 | Internal sender suppression | Tested with sample data | Both project mailboxes excluded |
 | External inquiry register | Implemented and tested with sample data | Golden River Inquiry and Order Register |
 | Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
