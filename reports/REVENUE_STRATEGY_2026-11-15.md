@@ -471,3 +471,10 @@ Sources checked: https://community.openai.com/tag/structured-output/691 ; https:
 - The latest earlier Test Revenue Machine run for commit `a8a3e031f011878b14a9e49bda6b28f69455f1b9` (run 1395) succeeded. No workflow run was returned for the funnel-correction commit, and public GitHub Pages deployment could not be independently verified in this check. Do not claim the correction is live until the public page is fetched and confirmed.
 - Remaining blockers: (1) a reliable inquiry intake and private order register; (2) documented manual acceptance, scope confirmation, reconciliation, delivery acknowledgement, and refund workflow with a safe acceptance test; (3) independent owner-control and exact token/network verification before any manual-service payment is enabled. No wallet, network, processor, payout setting, transfer, signature, top-up, or payment instruction was changed.
 - Current metrics remain unchanged: qualified conversations 0; preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00. The page edit is a funnel correction, not a buyer, deployment, or revenue event.
+
+
+### Inquiry inbox classification — 13 December 2026
+
+- Read the three recent messages matching the manual preflight subject in the connected primary inbox. All three were sent from the project's own secondary mailbox and explicitly identify themselves as synthetic smoke/trigger tests, not customer inquiries or orders.
+- Classified all three as internal test evidence only. They do not increase qualified conversations, preflight buyer requests, paid inquiries, orders, or revenue. The count of genuine customer inquiries remains 0.
+- This confirms that an email draft can be sent and received between the project's mailboxes; it does not prove that an external prospect has submitted the form, nor that the public deployment is current.
