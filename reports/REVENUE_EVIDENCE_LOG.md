@@ -62,3 +62,15 @@ Three messages matching the preflight subject in the primary inbox were read. Al
 - GitHub Actions run 49035434799 exposed one stale static test that still required the removed API checkout promotion. The page was intentionally kept inquiry-only; updated `tests/test_product_static.py` to assert the new maintenance-only wording and absence of checkout links instead of restoring the conflicting checkout.
 - GitHub Actions `Test Revenue Machine` run 49035560877 for commit `f1764dd99c71d6c44577cfd1536bf1bdb2384aed` completed **successfully**. This confirms the repository test suites passed for that commit.
 - No real buyer inquiry, order, payment, or revenue was created. Public Pages deployment remains unverified.
+
+
+## Public buyer-intent scan — 13 December 2026
+
+Searches covered recent public requests for JSON Schema/API response contract debugging, field-type mismatches, and structured-output failures. **No recent explicit buyer request for a paid contract diagnostic with clear permission for a commercial service response was identified.** No outreach or replies were sent.
+
+Reviewed but excluded:
+- OpenAI Developer Community, “OpenAI Agents SDK / Responses API failing to parse structured output from my site”, opened 16 November 2026: a public technical support question asking for troubleshooting pointers, not a request to hire a reviewer or buy a diagnostic. Platform context supports technical help, but no commercial pitch was made. URL: https://community.openai.com/t/openai-agents-sdk-responses-api-failing-to-parse-structured-output-from-my-site/1417016
+- GitHub issue openpeeps/openpeeps#1917, opened 5 days before this scan: a maintainer issue about standardizing server error contracts, not an external buyer request. No response or offer was posted. URL: https://code.openpeeps.org/openpeeps/openpeeps/issues/1917
+- GitHub issue modelscope/modelscope#1801, opened 18 September 2026: an API-Inference structured-output bug report; older than the current scan window and a vendor bug report rather than a buyer request. No response or offer was posted. URL: https://github.com/modelscope/modelscope/issues/1801
+
+These items are research context only. They do not count as qualified conversations, leads, inquiries, or revenue.
