@@ -24,7 +24,7 @@ Primary offer: Golden River human-reviewed JSON/API contract diagnostic.
 | Independently verified gross settlement | $0.00 | No settlement evidence |
 | Independently verified net revenue | **$0.00** | Goal not yet reached |
 
-Views, page availability, CI runs, synthetic test runs, internal emails, and draft acknowledgements are not sales or revenue.
+Views, page availability, CI runs, controlled/synthetic trigger tests, internal emails, and draft acknowledgements are not sales or revenue.
 
 ## Operational readiness
 
@@ -34,7 +34,7 @@ Views, page availability, CI runs, synthetic test runs, internal emails, and dra
 | Primary landing-page CTA | Updated in repository | Human-reviewed offer is primary |
 | Manual service page | Updated in repository | $4 reference price; inquiry-only; API checkout promotion removed |
 | Preflight email | Existing path retained | Prospect must review and send mail draft |
-| Gmail intake trigger | Enabled and published; live event not confirmed | Activepieces flow: Falcon Project AI — Free Preflight Lead Intake; manual inbox monitoring remains required |
+| Gmail intake trigger | Production trigger and downstream path verified with a controlled synthetic test | Activepieces run `e3uPDNeTAG6APzIafGmup` succeeded; created one register row and one acknowledgement draft. Sender was the user's own test mailbox, not a customer. Continue manual review. |
 | Internal sender suppression | Tested with sample data | Both project mailboxes excluded |
 | External inquiry register | Implemented and tested with sample data | Golden River Inquiry and Order Register |
 | Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
