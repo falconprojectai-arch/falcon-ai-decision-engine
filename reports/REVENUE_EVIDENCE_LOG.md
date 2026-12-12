@@ -51,3 +51,14 @@ Three messages matching the preflight subject in the primary inbox were read. Al
 - Browser-based public-page verification could not run because the connected Browser Use service reported insufficient credits. No paid alternative was used, preserving the zero-upfront-spend rule. GitHub Pages deployment remains unverified.
 - Final Activepieces checks: intake flow ENABLED and published; Golden River Operations folder validation passed; register empty after synthetic test cleanup; no leftover test acknowledgement draft.
 - GitHub Actions `Test Revenue Machine` run was queued/in progress for the latest evidence commits when checked. No success/failure conclusion is claimed until it reaches a terminal state.
+
+
+## Duplicate-intake guard and CI repair — 13 December 2026
+
+- Added an idempotency guard to the Gmail intake flow: before registration it searches the register by source Gmail message ID; an already-recorded message follows the fallback path and creates neither a second row nor another acknowledgement draft.
+- Sample-data test 1: a fresh synthetic external inquiry created one register row and one acknowledgement draft.
+- Sample-data test 2: replaying the same Gmail source message ID found the existing row and skipped the registration/draft branch. The test record and draft were deleted after verification.
+- Revalidated Golden River Operations: one flow, tables checked, no issues; republished and confirmed the flow is ENABLED.
+- GitHub Actions run 49035434799 exposed one stale static test that still required the removed API checkout promotion. The page was intentionally kept inquiry-only; updated `tests/test_product_static.py` to assert the new maintenance-only wording and absence of checkout links instead of restoring the conflicting checkout.
+- GitHub Actions `Test Revenue Machine` run 49035560877 for commit `f1764dd99c71d6c44577cfd1536bf1bdb2384aed` completed **successfully**. This confirms the repository test suites passed for that commit.
+- No real buyer inquiry, order, payment, or revenue was created. Public Pages deployment remains unverified.
