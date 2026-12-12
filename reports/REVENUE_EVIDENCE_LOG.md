@@ -135,3 +135,16 @@ These items are research context only. They do not count as qualified conversati
 - No wallet address, token, network, payout or processor settings were changed. No payment request, transfer, signature, top-up, or test payment occurred.
 - **Unresolved blockers:** safe independent owner-control proof for a receiving destination; exact token contract/network verification; end-to-end refund workflow test; public deployment verification. If non-transfer owner-control proof cannot be established, payment remains disabled.
 - Funnel metrics remain unchanged: genuine external inquiries 0; qualified conversations 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net settlement $0.00.
+
+
+## Deployed x402 API payment-path audit — 13 December 2026
+
+- Read-only Cloudflare Worker inspection confirmed `json-contract-tester-api` is deployed, with a public workers.dev endpoint, D1 order ledger, Durable Object nonce store, and a 15-minute reconciliation schedule.
+- Worker settings expose `PAYMENTS_ENABLED=true`, `WALLET_VERIFICATION_ENABLED=true`, and configured secret bindings `PAY_TO` / `PAY_TO_EXPECTED`. Secret values were not read. The code only returns a payment challenge when the configured receiver equals the separately pinned expected receiver; that equality was not independently tested. Classify the route as potentially live.
+- Deployed source configures x402 exact USDC on Base for `POST /v1/validate-batch` at **$0.10 per batch**. This conflicts with historical strategy documentation stating $0.005. No price or payment setting was changed.
+- The x402 ledger records a facilitator response as `under_review`, then scheduled Base RPC reconciliation checks transaction success, exact USDC Transfer event, payer/recipient/amount match, and at least 12 confirmations before marking `paid_chain_verified`. Fee netting is not automatic.
+- D1 read-only audit found one order, status `inquiry_only`; no transaction hash, recipient, or non-inquiry order exists. The database enforces uniqueness for idempotency keys, transaction hashes, and refund transaction hashes.
+- The separate admin/manual settlement endpoint accepts operator-supplied settlement fields and explicitly warns that it does not independently query BaseScan or prove settlement. It must not be treated as proof of payment until replaced or guarded by independent chain verification.
+- Wallet-auth endpoints are enabled but require a signed message. No challenge or signature was requested or submitted; no wallet signature was performed.
+- Manual service page remains inquiry-only with no payment instructions. The x402 API is potentially live and not cleared for promotion or reliance until receiver ownership/equality, pricing, manual-route controls, and refund handling are resolved.
+- No wallet/network/payout/processor/Worker setting was changed. No transfer, signature, top-up, or payment request occurred. Gross and net revenue remain $0.00.
