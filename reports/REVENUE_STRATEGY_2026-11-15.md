@@ -525,3 +525,13 @@ Historical wallet addresses, token contract references, abbreviated destinations
 ### Production intake trigger caveat — 13 December 2026
 
 Although the Activepieces intake flow is ENABLED, its live Gmail trigger was not confirmed. The connected Gmail profile and search action could see the internal test messages, but no new PRODUCTION run appeared after sending them to the inbox. The messages were moved to Trash after inspection. Sample-data tests prove the parsing, register, dedupe, and draft steps only; they do not prove live trigger delivery. Until a real production event is observed, manually monitor/search the primary inbox for the exact preflight subject. Do not rely on the automation alone or claim the intake is fully live.
+
+
+## Latest operational addendum — 13 December 2026
+
+- The earlier “Production intake trigger caveat” below is historical and has been superseded by the controlled production retest documented in `reports/REVENUE_EVIDENCE_LOG.md`: after removing the restrictive subject condition and republishing, a subsequent message from the user's own test mailbox triggered a successful Production run, created one register row, and created an acknowledgement draft. This verifies the live Gmail-to-Activepieces path for a controlled test only.
+- The sender was the user's own test mailbox and the message was synthetic. It is not a genuine customer inquiry, qualified conversation, order, or revenue. Keep all buyer and revenue metrics unchanged.
+- The dashboard now records the controlled production-trigger success while preserving the distinction between synthetic tests and customers.
+- Fresh 13 December demand scan found current technical pain around nullable JSON fields becoming empty strings, but no explicit invitation to buy or hire for a contract review. No outreach was performed.
+- Public GitHub Pages deployment remains unverified because the public URLs could not be fetched in this check. Do not equate committed source or successful automation with public availability.
+- Next work: continue manual review of the primary inbox, search only for explicit and permitted buyer requests, and verify public deployment through a read-only route when available. Keep payment disabled and inquiry-only; do not change wallet/network/payout settings or request transfers.
