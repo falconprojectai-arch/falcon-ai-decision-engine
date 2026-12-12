@@ -40,6 +40,7 @@ Views, page availability, CI runs, synthetic test runs, internal emails, and dra
 | Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
 | Order/delivery/reconciliation SOP | Added to repository | GOLDEN_RIVER_OPERATIONS_SOP.md |
 | Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
+| Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
 | Public deployment of latest HTML edits | **Not verified** | GitHub Pages URL could not be fetched in this check |
 | Payment owner-control verification | **Pending** | No safe independent evidence established |
 | Exact token/network verification | **Pending** | No payment rails enabled |
