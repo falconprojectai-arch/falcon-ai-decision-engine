@@ -16,11 +16,10 @@ It is not a full JSON Schema certification, security audit, factual-truth guaran
 
 1. Prospect uses the free preflight form on the public product page.
 2. Form opens an email draft to the service inbox; the prospect must review and send it.
-   Until a real production trigger event is confirmed, the operator must also monitor/search the primary Gmail inbox manually; do not assume the automation has processed a new email.
-3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact preflight subject.
-4. The flow excludes messages from both internal project mailboxes, extracts the contact address and short issue summary, and only continues for a valid external contact address.
+3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact service inbox recipient with no subject restriction; the operator must still monitor/search the primary Gmail inbox manually as a fallback.
+4. The flow excludes known internal/test mailboxes, extracts the contact address and short issue summary, and only continues for a valid external contact address.
 5. The flow inserts a row into the internal Activepieces table **Golden River Inquiry and Order Register**, then creates an acknowledgement draft. It does not send an email automatically.
-6. Operator reviews the inbox and register. A preflight request is an inquiry, not an accepted order.
+6. Operator reviews the original message and register. A preflight request is an inquiry, not an accepted order.
 
 Do not ask for or accept credentials, secrets, private keys, personal data, customer data, or unredacted production payloads. Request only synthetic or properly redacted examples when the scope review justifies it.
 
@@ -33,7 +32,7 @@ For every genuine external inquiry:
 - Clarify that the free preflight is only a scope check and not the full paid review.
 - Do not provide a payment address, payment link, token/network instructions, or ask for a transfer while the payment gate is closed.
 
-Internal test mailboxes are not buyer demand. Synthetic tests must never count as qualified conversations, orders, or revenue.
+Known internal/test mailboxes, including the project inboxes and the owner's explicitly designated test mailbox, are not buyer demand. Synthetic tests must never count as qualified conversations, orders, or revenue. The designated test sender is excluded by the intake code.
 
 ## 4. Manual order acceptance — currently unavailable
 
@@ -44,14 +43,14 @@ A paid order may only be accepted after all of the following are true:
 4. Owner-control of the receiving destination and exact token contract/network are independently verified through a safe, non-transfer method. No wallet address may be inferred from old notes or prior messages.
 5. The manual reconciliation, delivery acknowledgement, and refund process has passed a documented test.
 
-Until all five gates are satisfied, keep the offer inquiry-only. Do not accept an order or start paid work.
+Until all five gates are satisfied, keep the offer inquiry-only. Do not accept an order or start paid work. A customer must never be asked to pay while any gate remains open.
 
 ## 5. Payment reconciliation — manual and independent
 
 A TxID, form submission, email, screenshot, or explorer link supplied by a customer is only an unverified claim. It is not proof of settlement.
 
 Before marking Payment Status as VERIFIED_SETTLED, independently verify and record:
-- Chain/network identity.
+- Chain/network identity and chain ID.
 - Exact token contract address on that chain (not a token ticker alone).
 - Transaction success and required confirmations/finality.
 - Exact recipient address and its independently verified owner control.
@@ -59,10 +58,13 @@ Before marking Payment Status as VERIFIED_SETTLED, independently verify and reco
 - Network/gas fees and any processor fees.
 - Net settled amount after fees.
 - No prior use of the same transaction for another order.
+- Independent explorer evidence, block number, observed confirmation count, verifier, and UTC verification time.
 
-If any field is missing, mismatched, ambiguous, or cannot be independently checked, leave the status UNVERIFIED_CLAIM or NOT_REQUESTED and do not begin paid delivery. Never transfer, sign, top up, or request a test payment as part of verification.
+Use the settlement fields in the private register. Store only a shortened recipient fingerprint, not a full wallet address, in the operational register. Do not put private keys, seed phrases, recovery codes, wallet connection QR codes, or signed secrets in email, Activepieces, GitHub, or this register.
 
-The service operator must not change wallet, payout, network, token, or processor settings as a shortcut.
+If any field is missing, mismatched, ambiguous, or cannot be independently checked, leave the status UNVERIFIED_CLAIM or NOT_REQUESTED and do not begin paid delivery. Never transfer, sign, top up, or request a test payment as part of verification. Never accept a screenshot as owner-control proof.
+
+The service operator must not change wallet, payout, network, token, or processor settings as a shortcut. If a safe non-transfer method cannot independently establish owner control, payment remains disabled.
 
 ## 6. Delivery
 
@@ -80,10 +82,10 @@ Only after a future order is explicitly accepted and payment is independently ve
 Refunds are not automated. If a future verified order requires a refund:
 1. Set Order Status to REFUND_PENDING and Refund Status to PENDING.
 2. Confirm the original settlement and exact amount received independently.
-3. Confirm the refund destination and chain match the original sender/settlement context; do not rely solely on a customer-provided replacement address.
+3. Confirm the refund destination and chain against the original settlement context; do not rely solely on a customer-provided replacement address.
 4. Calculate and disclose any unavoidable network fee before execution.
 5. Refund only the independently verified refundable amount using the approved, verified process.
-6. Independently verify the outgoing transaction and recipient; record TxID, amount, fee, and date in private Operator Notes.
+6. Independently verify the outgoing transaction and recipient; record refund TxID, amount, fee, evidence, and UTC verification time in the private register.
 7. Set Refund Status to COMPLETED and Order Status to REFUNDED only after verification.
 
 No refund can be promised or initiated until the underlying payment route and refund procedure are live and tested.
@@ -97,6 +99,7 @@ No refund can be promised or initiated until the underlying payment route and re
 - Recipient Verified refers to payment-recipient owner-control verification, not email verification.
 - Delivery Status tracks the report, not payment.
 - Reference Price USD is a quote reference only. It is not evidence of payment.
+- New audit fields capture chain ID, explorer URL, block number, confirmation count, finality result, duplicate-TxID check, recipient fingerprint, owner-control evidence, verifier, verification time, reconciliation evidence, and refund TxID/time.
 
 Only an independently verified settlement may contribute to revenue. Net revenue = verified amount received minus independently verified network/processor fees and refunds. Report revenue only after settlement finality.
 
@@ -104,14 +107,14 @@ Only an independently verified settlement may contribute to revenue. Net revenue
 
 - Activepieces project folder: Golden River Operations.
 - Register table: Golden River Inquiry and Order Register.
-- Intake flow is published and enabled.
-- Folder validation passed with 1 flow, all connections checked, no issues.
-- Internal mailbox exclusion passed a synthetic test.
-- External inquiry registration and acknowledgement-draft creation passed a synthetic test; test record and test draft were deleted.
-- Duplicate source message ID replay was tested with sample data and routed to fallback without creating a second register row or acknowledgement draft; test artifacts were deleted.
+- Intake flow is published and enabled; the exact service inbox is filtered, but no subject restriction is applied.
+- Intake code excludes the project mailboxes and the explicitly designated owner test mailbox.
+- Controlled production trigger test succeeded; it created a record and acknowledgement draft. The sender was the owner's test mailbox, not a customer.
+- That test record has been corrected to Record Type INTERNAL_TEST, Inquiry Status DECLINED, Order Status NOT_AN_ORDER, and Payment Status NOT_REQUESTED.
 - Acknowledgement remains a Gmail draft; no automatic outbound email is sent.
+- Settlement audit fields have been added to the private register.
 - Public deployment of the latest GitHub page edits has not been independently confirmed.
-- Payment destination ownership and manual payment/refund workflow are not verified; payment remains disabled.
+- Payment destination ownership and the manual payment/refund workflow are not verified; payment remains disabled.
 - Synthetic tests are not customers and do not count as revenue.
 
 ## 10. Stop conditions
