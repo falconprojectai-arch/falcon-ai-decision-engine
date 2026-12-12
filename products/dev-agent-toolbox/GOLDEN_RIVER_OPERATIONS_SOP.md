@@ -18,7 +18,7 @@ It is not a full JSON Schema certification, security audit, factual-truth guaran
 2. Form opens an email draft to the service inbox; the prospect must review and send it.
 3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact preflight subject.
 4. The flow excludes messages from both internal project mailboxes, extracts the contact address and short issue summary, and only continues for a valid external contact address.
-5. The flow inserts a row into the private Activepieces table **Golden River Inquiry and Order Register**, then creates an acknowledgement draft. It does not send an email automatically.
+5. The flow inserts a row into the internal Activepieces table **Golden River Inquiry and Order Register**, then creates an acknowledgement draft. It does not send an email automatically.
 6. Operator reviews the inbox and register. A preflight request is an inquiry, not an accepted order.
 
 Do not ask for or accept credentials, secrets, private keys, personal data, customer data, or unredacted production payloads. Request only synthetic or properly redacted examples when the scope review justifies it.
