@@ -91,9 +91,11 @@ def test_manual_review_page_is_inquiry_only_and_separate_from_live_api():
     assert "Reference price · one-time" in source
     assert "Payments are paused." in source
     assert "This applies only to the manual $4 human-reviewed service on this page." in source
-    assert "The separate automated JSON Contract Tester API is live at 0.10 USDC per batch on Base via x402." in source
-    assert "buyer-test.html" in source
-    assert "BUYER_QUICKSTART.md" in source
+    assert "The separate automated API is not part of this manual review offer and remains maintenance-only." in source
+    assert "No checkout, wallet address, token/network instructions, or payment request is available here." in source
+    assert "fixed sample checkout" not in source
+    assert "buyer-test.html" not in source
+    assert "BUYER_QUICKSTART.md" not in source
     assert "Do not transfer USDC or submit a transaction hash for this service." in source
     assert "No wallet signature or payment is requested." in source
     assert "No manual order is accepted and no payment instructions are being issued." in source
