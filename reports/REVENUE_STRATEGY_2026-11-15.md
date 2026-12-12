@@ -142,10 +142,10 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 
 ## Receiving route verification — 17 November 2026
 
-- User-designated receiving address recorded for the planned manual-payment route: `0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab`.
+- User-designated receiving address recorded for the planned manual-payment route: `[REDACTED LEGACY ADDRESS OR TOKEN CONTRACT — DO NOT REUSE]`.
 - Network: Base Mainnet, chain ID `8453`.
-- Asset: native USDC on Base; contract: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`.
-- Receipt test supplied by the user: transaction `0xdc60484c986b87abb68c35dc73d401219d50a0fe4fee1607f9e54ae7892043f1`; BaseScan screenshot showed Success, block 58682031, and transfer of 1.005778 USDC to the abbreviated destination `0x6AcbAf0E...d27BF90AB`. The token contract was separately supplied and matched against the known native Base USDC contract. The abbreviated recipient matched the user-designated address.
+- Asset: native USDC on Base; contract: `[REDACTED LEGACY ADDRESS OR TOKEN CONTRACT — DO NOT REUSE]`.
+- Receipt test supplied by the user: transaction `[REDACTED LEGACY TXID — NOT PAYMENT PROOF]`; BaseScan screenshot showed Success, block 58682031, and transfer of 1.005778 USDC to the abbreviated destination `[REDACTED ABBREVIATED LEGACY DESTINATION — DO NOT REUSE]`. The token contract was separately supplied and matched against the known native Base USDC contract. The abbreviated recipient matched the user-designated address.
 - This confirms inbound receipt compatibility for the displayed transaction. It is not a cryptographic proof of private-key control, nor a full reconciliation test for a customer order.
 - Updated the public payment page to state that the receiving route passed a live receipt check while explicitly keeping payments paused. The address is not published on the public page. The page explains that order capture and payment reconciliation are not yet available and instructs prospects not to transfer funds until they receive written, order-specific instructions.
 - **Payment remains paused.** Before activation, implement and test a safe manual order workflow (unique order reference, exact amount, customer-supplied transaction hash, manual chain/token/recipient/amount/confirmation/fee verification, and clear acceptance/refund policy). Do not represent the service as accepting payments until that workflow is live and tested. No customer payment, paid order, or project revenue is recorded by the receipt test; it was an operational test only.
@@ -236,7 +236,7 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Replacement PR #30 is now **merged** as commit `c02dbaa6c890cf81a94d26adae02a9c820e6446e`; its Cloudflare Preview build and deployment were reported successful for head `020251745bc7173b0dc0227e6ff6a7636680d26b`.
 - The merged changes fail closed on payment activation: the x402 receiver manifest and paid validation route return HTTP 503 unless `PAYMENTS_ENABLED=true` is explicitly configured. The public manual-payment page was changed to state **Payments are paused** and no longer exposes the transaction-confirmation form or payment instructions.
 - This is a safety improvement, not a revenue event. No production payment activation, secret update, transfer, signature, customer order, or paid delivery was performed.
-- Transaction hash `0xdc60484c986b87abb68c35dc73d401219d50a0fe4fee1607f9e54ae7892043f1` remains an operational receipt test only; it is not customer revenue and does not independently prove owner control.
+- Transaction hash `[REDACTED LEGACY TXID — NOT PAYMENT PROOF]` remains an operational receipt test only; it is not customer revenue and does not independently prove owner control.
 - Fresh public buyer-intent search in this run found no explicit, permitted request for a paid JSON/API contract review. Qualified buyer conversations added: 0. No comments, pitches, DMs, or outreach were sent.
 - Independently verified net settled revenue remains **$0.00**.
 - Next actions: keep payment paused; verify production deployment state after the merge through an accessible read-only runtime; continue only permission-based buyer-intent acquisition; do not reopen payment until owner-control verification and a tested order/reconciliation/refund workflow exist.
@@ -505,3 +505,8 @@ Genuine external preflight inquiries 0; qualified conversations 0; paid inquirie
 2. Establish independent, safe, non-transfer verification of owner-controlled receiving destination and exact token/network.
 3. Only after gates 1–2, complete a documented manual order/reconciliation/refund dry run that does not move funds, then decide whether a real low-risk live payment workflow can be safely enabled. Until then remain inquiry-only.
 4. Continue only high-intent, opt-in buyer discovery and record source URL/date/permission/response/outcome. No unsolicited outreach.
+
+
+### Legacy payment-reference hygiene — 13 December 2026
+
+Historical wallet addresses, token contract references, abbreviated destinations, and transaction hashes in this strategy document have been redacted so they cannot be copied into a new payment instruction or treated as current evidence. They are not approved rails and must not be reused. Any future route must be independently re-established from first principles using a safe, non-transfer verification method; no wallet signature or transfer is permitted as part of this work.
