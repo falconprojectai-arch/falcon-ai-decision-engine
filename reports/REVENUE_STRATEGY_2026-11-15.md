@@ -510,3 +510,13 @@ Genuine external preflight inquiries 0; qualified conversations 0; paid inquirie
 ### Legacy payment-reference hygiene — 13 December 2026
 
 Historical wallet addresses, token contract references, abbreviated destinations, and transaction hashes in this strategy document have been redacted so they cannot be copied into a new payment instruction or treated as current evidence. They are not approved rails and must not be reused. Any future route must be independently re-established from first principles using a safe, non-transfer verification method; no wallet signature or transfer is permitted as part of this work.
+
+
+### Final intake hardening and demand scan — 13 December 2026
+
+- Added a duplicate-intake guard to the Gmail preflight flow: it checks the source Gmail message ID in the register before creating a row or acknowledgement draft. A repeated synthetic message was correctly routed to the fallback branch without creating a duplicate row or second draft.
+- Revalidated and republished the Activepieces folder; the flow is ENABLED, the table is checked, and validation reports no issues.
+- GitHub Actions initially failed because one static test still expected the old competing 0.10 USDC API checkout promotion. The product page was intentionally not reverted. The static test was updated to assert the current maintenance-only API wording and absence of checkout links. Test Revenue Machine run 49035560877 completed successfully for commit `f1764dd99c71d6c44577cfd1536bf1bdb2384aed`.
+- Public buyer-intent scan found no recent explicit paid-diagnostic request with permission for a commercial response. Technical support discussions and maintainer bug reports were logged as non-buyer research only; no replies or pitches were posted.
+- Public GitHub Pages deployment remains unverified because the read-only browser verification path was unavailable without credits. No paid alternative was used.
+- Revenue remains $0.00 net; no genuine external inquiry, qualified conversation, paid inquiry, accepted order, or completed review has been verified.
