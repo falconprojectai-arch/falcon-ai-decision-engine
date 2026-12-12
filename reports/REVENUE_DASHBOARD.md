@@ -39,7 +39,7 @@ Views, page availability, CI runs, synthetic test runs, internal emails, and dra
 | External inquiry register | Implemented and tested with sample data | Golden River Inquiry and Order Register |
 | Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
 | Order/delivery/reconciliation SOP | Added to repository | GOLDEN_RIVER_OPERATIONS_SOP.md |
-| Activepieces folder validation | Passed | 1 flow; tables checked; no issues |
+| Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
 | Public deployment of latest HTML edits | **Not verified** | GitHub Pages URL could not be fetched in this check |
 | Payment owner-control verification | **Pending** | No safe independent evidence established |
 | Exact token/network verification | **Pending** | No payment rails enabled |
