@@ -107,6 +107,7 @@ Only an independently verified settlement may contribute to revenue. Net revenue
 - Folder validation passed with 1 flow, all connections checked, no issues.
 - Internal mailbox exclusion passed a synthetic test.
 - External inquiry registration and acknowledgement-draft creation passed a synthetic test; test record and test draft were deleted.
+- Duplicate source message ID replay was tested with sample data and routed to fallback without creating a second register row or acknowledgement draft; test artifacts were deleted.
 - Acknowledgement remains a Gmail draft; no automatic outbound email is sent.
 - Public deployment of the latest GitHub page edits has not been independently confirmed.
 - Payment destination ownership and manual payment/refund workflow are not verified; payment remains disabled.
