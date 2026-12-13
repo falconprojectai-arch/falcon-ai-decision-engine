@@ -547,3 +547,14 @@ Although the Activepieces intake flow is ENABLED, its live Gmail trigger was not
 - Wallet-auth challenge/verify is enabled in configuration but requires an EVM message signature. No challenge or signature was requested or submitted. This workflow is not used as proof, and a signature would not itself authorize payment.
 - The manual $4 service page remains inquiry-only with no wallet/payment instructions. No wallet, network, payout, processor, or Worker setting was changed; no transfer, signature, top-up, or payment request occurred.
 - Until owner control and receiver-secret equality are safely established, the x402 route must be treated as potentially capable of accepting payment and must not be promoted or sent to customers/agents. If a safe non-transfer verification path is unavailable, keep the payment gate closed.
+
+
+## Super Scout run — 13 December 2026 (automation turn 11, 13:36 Asia/Tehran)
+
+- Re-read the strategy and inspected the current default-branch repository state. Latest observed head is `f026c45718a79a3f85801e1c9e780d1775997252` (QC report commit).
+- GitHub Actions verification: `Test Revenue Machine` run `49081351739` (run number `1436`) completed with conclusion `success` for the checked head. This verifies that workflow only; no fresh public deployment claim is made.
+- Current payment-risk evidence remains unchanged and is material: the deployed x402 Worker is potentially capable of returning a payment challenge, advertises `$0.10` per batch, and has not passed independent receiver-control / exact-token-network verification. This conflicts with historical `$0.005` documentation. Do not promote, rely on, or count x402 as revenue until the discrepancy and safety gates are resolved.
+- Golden River remains the only active first-dollar route: bounded human-reviewed JSON/API contract review at a `$4` USD reference price, inquiry-only. No wallet, token, network, processor, payout, transfer, signature, top-up, payment request, or customer-data change was made.
+- Fresh public search on 13 December found technical problem signals but no explicit, platform-permitted request to buy a paid contract review. Examples included JSON Schema implementation issues and structured-output/API contract discussions; these remain market-problem evidence only. No outreach, comments, pitches, DMs, scraping, or listing submissions were performed.
+- Metrics remain: genuine external inquiries `0`; qualified conversations `0`; free preflight requests `0`; paid inquiries `0`; accepted orders `0`; completed reviews `0`; independently verified net settled revenue `$0.00`; support burden `0` minutes.
+- Next action: continue only against fresh, explicit, permitted buyer requests; otherwise preserve inquiry-only and fail-closed payment status. Do not count CI success, issue activity, directory presence, or technical pain signals as demand, deployment, or revenue.
