@@ -148,3 +148,15 @@ These items are research context only. They do not count as qualified conversati
 - Wallet-auth endpoints are enabled but require a signed message. No challenge or signature was requested or submitted; no wallet signature was performed.
 - Manual service page remains inquiry-only with no payment instructions. The x402 API is potentially live and not cleared for promotion or reliance until receiver ownership/equality, pricing, manual-route controls, and refund handling are resolved.
 - No wallet/network/payout/processor/Worker setting was changed. No transfer, signature, top-up, or payment request occurred. Gross and net revenue remain $0.00.
+
+
+## Scout run — 16 December 2026
+
+- Re-inspected the current first-dollar strategy, public tester source, manual service/payment page, preflight JavaScript, delivery template, operations SOP, dashboard, and latest evidence log.
+- Found stale tester CTA copy claiming the separate API was a 0.10 USDC/batch product with x402 checkout. This competed with Golden River and contradicted the strategy's maintenance-only API disposition. Corrected the copy in commit `0369efad103315260fd9b387f32d0257bf26368d`; the correction now says the separate machine API is maintenance-only and outside the manual review offer.
+- This verifies repository source only. Direct public fetch attempts for the GitHub Pages tester page, manual payment page, and API health endpoint were inaccessible; deployment and live runtime state remain unverified.
+- Manual page source still shows the $4 USD reference price and inquiry-only status. Preflight remains email plus short issue description, with user-reviewed mailto submission and no payload upload. Delivery template explicitly marks unsupported schema features NOT EVALUATED and disclaims full JSON Schema conformance, security audit, semantic truth, and production correctness.
+- Public demand scan: OpenAI Developer Community thread dated 16 November 2026, https://community.openai.com/t/openai-agents-sdk-responses-api-failing-to-parse-structured-output-from-my-site/1417016, describes an Agents SDK / Responses API site-integration failure and asks for troubleshooting ideas. It is not an explicit paid-service request or permission for a commercial offer; support and community troubleshooting replies already exist. Research-only; no response or outreach. A 3-level `$ref` schema rejection thread at https://community.openai.com/t/structured-outputs-rejects-valid-3-level-ref-chain/1402752 is also a support/bug discussion, not buyer intent. Qualified buyer conversations added: 0.
+- No tutorial published because no new reproducible proof or qualified buyer objection justified another asset.
+- No payment setting, wallet, network, payout, processor, transfer, signature, top-up, or payment request was touched. Manual payment remains inquiry-only; separate API payment route remains unpromoted and uncleared.
+- Metrics: research signals recorded; views not counted as demand; qualified conversations 0; inquiries 0; orders 0; completed reviews 0; independently verified gross and net settlement $0.00.
