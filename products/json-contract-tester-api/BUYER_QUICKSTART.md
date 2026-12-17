@@ -1,20 +1,7 @@
 # JSON Contract Tester API — buyer quickstart
 
-> **Checkout is enabled, but the first paid settlement has not yet been verified.** The live route returns an unpaid HTTP 402 x402 challenge. No payment occurs until a buyer explicitly signs the wallet authorization. Use the browser checkout below to inspect the live terms before authorizing anything.
+> **Maintenance-only notice — do not use this guide to initiate a payment.** The machine API is not part of Golden River and is not being promoted or accepted for paid use. Do not connect a wallet, sign an authorization, transfer funds, or rely on historical payment details. This document is retained only as technical reference material; the payment route has not been cleared for commercial use.
 
-
-## Before paying
-- Endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch`
-- Price: **0.10 USDC per batch**
-- Network: **Base Mainnet (eip155:8453)**
-- Asset: Circle USD Coin
-- No API key or account; x402 payment is the access mechanism.
-- A syntactically valid unpaid JSON request returns HTTP 402 with `PAYMENT-REQUIRED`. Inspect the amount, asset, network and recipient before authorizing any payment.
-- Verified receiving address: `0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab`.
-
-## Agent Bazaar call-method note — 2026-11-07
-
-The public Agent Bazaar listing currently shows a generic GET challenge example. For this API, **GET and HEAD are read-only discovery probes only**; they do not validate a batch. To run a billable validation, use **POST** with the JSON body shown below. Do not authorize a payment for a GET or HEAD probe.
 
 ## 1. Inspect the challenge without paying
 
