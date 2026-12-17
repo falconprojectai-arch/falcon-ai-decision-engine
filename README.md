@@ -28,26 +28,14 @@ A bounded manual service covers one JSON Schema or documented contract and up to
 - Never submit production secrets or personal/confidential payloads. Use synthetic or redacted samples.
 - A transfer is not counted as revenue until it is independently verified and recorded.
 
-## Paid machine API — x402 checkout is live
+## Machine API — maintenance-only, not promoted
 
-The JSON Contract Tester API is deployed for machine-to-machine use by AI agents and automation clients. The paid route returns an unpaid HTTP 402 challenge until a buyer explicitly authorizes a request from a wallet.
+The JSON Contract Tester machine API is retained for maintenance and compatibility work only. It is not part of the Golden River first-dollar offer and must not be promoted as an active paid product. Do not initiate or request a payment, connect a wallet, sign an authorization, or rely on historical checkout instructions. Its deployment/payment state and first settlement are not cleared for commercial use.
 
-- API root: https://json-contract-tester-api.falcon-project-ai.workers.dev/
-- Paid route: `POST /v1/validate-batch`
-- Price: **0.10 USDC per batch**
-- Network: Base Mainnet (`eip155:8453`)
-- Asset: native Circle USDC on Base
-- Receiving address: `0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab`
-- [Browser checkout](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html)
-- [No-payment preflight diagnostics](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html)
-- [Buyer quickstart](products/json-contract-tester-api/BUYER_QUICKSTART.md)
-- [Health](https://json-contract-tester-api.falcon-project-ai.workers.dev/health) · [OpenAPI](https://json-contract-tester-api.falcon-project-ai.workers.dev/openapi.json) · [x402 manifest](https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402)
-
-A proof-only wallet ownership check was completed for the configured receiving address on 10 December 2026. The deployment workflow also verifies that the receiver matches the independently pinned address and that unrelated wallet addresses are rejected. The proof was a message signature only; it did not transfer funds.
-
-**First end-to-end paid settlement is still unverified.** Count a sale only after a successful 2xx response includes `PAYMENT-RESPONSE` and its transaction hash is independently confirmed by an on-chain receipt and the expected USDC transfer. An unpaid 402 challenge, wallet-ownership proof, directory listing, or test run is not revenue. For a genuine customer payment, the payer must be a different wallet from the receiving address.
-
-The API uses x402 exact EIP-3009 authorization on Base. The buyer's wallet signs the one-time typed authorization; the facilitator submits the transfer and pays gas. The checkout page checks the live network, token, amount, and receiver before requesting a signature. It never asks for a private key, recovery phrase, or token approval. Never place private keys or recovery phrases in this repository, a browser page, or a chat.
+- API root (technical reference only): https://json-contract-tester-api.falcon-project-ai.workers.dev/
+- Public health and OpenAPI endpoints may be used for read-only maintenance checks.
+- No receiving address, token/network payment instructions, checkout link, or price is published here.
+- The first independently verified paid settlement remains unconfirmed.
 
 ## Automated production monitoring
 
