@@ -160,3 +160,14 @@ These items are research context only. They do not count as qualified conversati
 - No tutorial published because no new reproducible proof or qualified buyer objection justified another asset.
 - No payment setting, wallet, network, payout, processor, transfer, signature, top-up, or payment request was touched. Manual payment remains inquiry-only; separate API payment route remains unpromoted and uncleared.
 - Metrics: research signals recorded; views not counted as demand; qualified conversations 0; inquiries 0; orders 0; completed reviews 0; independently verified gross and net settlement $0.00.
+
+
+## Scout run — 17 December 2026
+
+- Read the current first-dollar strategy, main head, and evidence log before acting. Starting head: `877312a011f692777fa0c8ca64622e95cfc5d9ac`.
+- Fresh public scan found the OpenAI Developer Community thread “Strict json schema: nullable fields come back as \"\" instead of null” (17 December): https://community.openai.com/t/strict-json-schema-nullable-fields-come-back-as-instead-of-null/1427823. The author asks a technical follow-up about type/key guarantees after discussing normalization. It is an implementation question, not a request to hire a reviewer or permission for a commercial offer. Research only; no response or outreach. Other surfaced items were a tabular-output feature request (16 December) and an already-supported duplicate-message bug report; neither is buyer intent. Qualified buyer conversations added: 0.
+- Related 3-level `$ref` rejection remains a support/bug discussion, not a buyer lead: https://community.openai.com/t/structured-outputs-rejects-valid-3-level-ref-chain/1402752. Views, replies, feature requests, and bug reports are not counted as leads.
+- Latest CI for starting head: Test Revenue Machine run 49876329472 (run 1445), completed 16 December 2026, success. Its single tests job passed API, Python, and JUnit suites. CI success does not verify Pages/Worker deployment or public runtime.
+- No evidence justified a bounded code correction or another tutorial. No customer data was accessed. No wallet, network, processor, payout, transfer, signature, top-up, or payment request was touched. Manual Golden River remains inquiry-only; x402 remains maintenance-only and unpromoted because receiver ownership/equality, exact deployed price, manual settlement controls, and refund handling remain unresolved.
+- Scorecard unchanged: qualified buyer conversations 0; free preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified gross/net settled revenue $0.00; refunds/disputes 0; support minutes 0. No revenue threshold met.
+- Next: continue only high-intent, permission-qualified monitoring; await the already-invited synthetic interoperability examples without repeating the request; keep payment fail-closed until documented non-transfer verification and operational controls are satisfied.
