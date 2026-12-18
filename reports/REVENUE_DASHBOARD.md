@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 16 December 2026 (UTC)
+Last verified: 18 December 2026 (UTC)
 
 ## First-dollar strategy
 
@@ -89,3 +89,14 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Another relevant issue, https://community.openai.com/t/structured-outputs-rejects-valid-3-level-ref-chain/1402752, remains a technical bug report/support discussion, not a paid-service request. No contact was made.
 - Counts remain: qualified conversations 0; genuine inquiries 0; paid inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00. Research signals and public views are not conversions.
 - Payment safety unchanged: no destination/token/network/payout/processor changes, payment requests, transfers, signatures, top-ups, or settlement assertions. Manual payment remains inquiry-only. The separate API remains unpromoted and its deployed payment state is not cleared for reliance.
+
+
+## Scout verification — 18 December 2026 (evening)
+
+- Re-fetched the current strategy, browser tester, manual service/payment page, preflight script, delivery template, and payment security gate. The manual offer remains $4 USD reference price, one contract, up to 10 redacted/synthetic payloads, inquiry-only; no checkout, wallet address, token/network instructions, or payment request is present on the manual page.
+- Preflight requests only an email and short issue summary and opens a user-reviewed `mailto:` draft; no schema or payload upload. The delivery template requires redaction and marks unsupported schema features NOT EVALUATED.
+- Verified GitHub Actions push run `50130646691` (run 1452) for recorded main head `185e0b71662a2a32f61aa9312baa0a91986df147`: completed successfully. CI is not public deployment or payment evidence.
+- Public Pages/Worker deployment was not independently verified. Do not claim latest source is live.
+- Demand scan found technical discussions and adjacent contract-testing material, but no explicit, permission-qualified request to hire JSON/API contract debugging. A Reddit post linking to the project's own tester is not a buyer inquiry. No response, pitch, DM, or outreach was made.
+- Metrics unchanged: qualified conversations 0; genuine external inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
+- Payment remains closed. No destination, token/network, payout, processor, Worker, or wallet setting changed; no transfer, signature, top-up, or payment request occurred.
