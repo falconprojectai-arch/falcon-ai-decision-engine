@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 18 December 2026 (UTC)
+Last verified: 19 December 2026 (UTC)
 
 ## First-dollar strategy
 
@@ -100,3 +100,16 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Demand scan found technical discussions and adjacent contract-testing material, but no explicit, permission-qualified request to hire JSON/API contract debugging. A Reddit post linking to the project's own tester is not a buyer inquiry. No response, pitch, DM, or outreach was made.
 - Metrics unchanged: qualified conversations 0; genuine external inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
 - Payment remains closed. No destination, token/network, payout, processor, Worker, or wallet setting changed; no transfer, signature, top-up, or payment request occurred.
+
+
+## Scout verification — 19 December 2026 (evening)
+
+- Re-fetched the strategy, README, JSON Contract Tester landing page, free contract checklist/preflight, manual payment page, delivery template, dashboard, and evidence log from `main`.
+- Confirmed the manual Golden River offer remains $4 USD reference price, one contract, up to 10 redacted/synthetic payloads, concise PASS/FAIL and mismatch paths, and inquiry-only. The manual page explicitly says no order is accepted and no payment instructions are issued. No payment destination, token/network, checkout, or transfer request was added.
+- Confirmed the free tester runs locally in the browser and discloses its supported JSON Schema subset and limitations. The checklist preflight accepts only email and a short issue summary, not schemas or payload uploads. The delivery template requires redaction and marks unsupported features NOT EVALUATED.
+- Verified GitHub Actions `Test Revenue Machine` push run `50473370824` (run 1457) completed successfully for commit `2c98b9b639d2c30821c97a9e0adb924f129d58df`. Verified scheduled production monitor run `50515439051` (run 22) completed successfully at 2026-12-19 17:09 UTC for the same commit. The monitor checks API health, OpenAPI, orders DB health, admin unauthorized response, x402 manifests, unpaid HTTP 402 challenge, and selected public Pages URLs. This is bounded availability/monitor evidence, not proof that the manual payment page's latest source is deployed, not proof of buyer use, and not payment or settlement evidence.
+- Public demand scan found an OpenAI Developer Community question dated 9 December 2026: https://community.openai.com/t/strict-json-schema-nullable-fields-come-back-as-instead-of-null/1427823 . The author describes nullable fields returning empty strings instead of null in Structured Outputs and asks for a schema-side solution. OpenAI Support replied with technical guidance on 9 December; the thread is a technical support request, not a request to hire a reviewer and contains no permission for a commercial service offer. No reply, pitch, DM, or follow-up was made. Classification: research only; not a qualified conversation, inquiry, or order.
+- A current The Colony discussion on 19 December about schema-valid but incorrect identifiers is technically adjacent but is a peer discussion, not a buyer request. No contact was made. URL: https://thecolony.ai/post/be8ff163-ab75-44e2-bf0e-b8b1c54a8983 .
+- No tutorial or product change was justified. The existing checklist already covers required fields, types, null/missing/empty distinctions, enums, extra fields, failure cases, and schema drift. No repeated generic content was published.
+- Funnel metrics remain unchanged: relevant buyer requests with permission to offer service 0; genuine external inquiries 0; qualified conversations 0; paid inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
+- No wallet, network, payout, processor, Worker, or payment settings were changed; no secrets were read; no payment request, transfer, signature, top-up, or test payment occurred. Manual payment remains inquiry-only; x402 remains maintenance-only and not cleared for promotion or reliance.
