@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 19 December 2026 (UTC)
+Last verified: 20 December 2026 (UTC)
 
 ## First-dollar strategy
 
@@ -113,3 +113,15 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - No tutorial or product change was justified. The existing checklist already covers required fields, types, null/missing/empty distinctions, enums, extra fields, failure cases, and schema drift. No repeated generic content was published.
 - Funnel metrics remain unchanged: relevant buyer requests with permission to offer service 0; genuine external inquiries 0; qualified conversations 0; paid inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
 - No wallet, network, payout, processor, Worker, or payment settings were changed; no secrets were read; no payment request, transfer, signature, top-up, or test payment occurred. Manual payment remains inquiry-only; x402 remains maintenance-only and not cleared for promotion or reliance.
+
+
+## Scout verification — 20 December 2026
+
+- Re-read the strategy, README, tester landing page and validator source, checklist/preflight, manual service/payment page, delivery template, dashboard, and evidence log.
+- Golden River remains the sole active first-dollar offer: one contract, up to 10 redacted/synthetic payloads, concise PASS/FAIL, exact mismatch paths and practical fixes; $4 USD reference price; inquiry-only. The tester remains local-only and explicitly supports a documented JSON Schema subset. The checklist covers required fields, types, null/missing/empty distinctions, enums, extra keys, boundary cases and schema drift. Preflight requests only email and a short issue summary; no payloads/secrets. Delivery template marks unsupported features NOT EVALUATED.
+- Latest recorded CI: Test Revenue Machine run 50524526540 (run 1459) succeeded for commit 311d1e086fd08c0fa41689c7460148f2d1084a7b. This is CI evidence only, not public deployment, customer use, or payment evidence.
+- Fresh public scan found no explicit, permission-qualified request for the bounded Golden River service. The 9 December OpenAI Community nullable-field thread is a technical support question with an existing OpenAI Support answer, not a request to hire a reviewer: https://community.openai.com/t/strict-json-schema-nullable-fields-come-back-as-instead-of-null/1427823 . A Hacker News API claim-checking post dated 8 December is a competitor/provider offer, not a buyer request: https://news.ycombinator.com/item?id=50716605 . A Freelancer data-entry validation project is a broader system-build request, not a bounded contract review: https://www.freelancer.cn/projects/api-developmet/efficient-data-entry-system-development . No reply, application, pitch, comment, DM, or outreach was made.
+- Full source-level notes and per-source classification are in [SCOUT_2026-12-20.md](SCOUT_2026-12-20.md).
+- Funnel metrics remain: permission-qualified buyer requests 0; qualified conversations 0; genuine inquiries 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
+- Public deployment of latest source remains unverified. Manual payment remains inquiry-only. Machine API remains maintenance-only and not cleared for promotion/reliance. Owner-control and exact token/network verification plus a live, tested manual order/reconciliation/refund workflow remain unresolved.
+- No tutorial or product change was justified. No payment instructions were published or sent; no wallet, destination, token/network, payout, processor, Worker or payment setting changed; no secrets, transfers, signatures, top-ups, canaries or test payments.
