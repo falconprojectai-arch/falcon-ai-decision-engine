@@ -588,3 +588,10 @@ Although the Activepieces intake flow is ENABLED, its live Gmail trigger was not
 The current main head is `185e0b71662a2a32f61aa9312baa0a91986df147`. `Test Revenue Machine` run 1452 (`50130646691`) and scheduled fallback cadence run 133 (`50260518676`) both completed successfully on this head. These are workflow results only, not proof of Pages/Worker deployment or revenue. The latest source commits removed legacy machine-API payment instructions and leave the API maintenance-only. The public manual offer remains $4 USD reference-price and inquiry-only; no receiving destination/token/network has passed the required independent verification.
 
 A fresh 18 December public scan found only technical discussions and educational material about nullable structured-output fields, schema-validation changes, tabular-output feature requests, and API contract testing. None was an explicit request to hire a reviewer or a permitted commercial collaboration invitation. No outreach was made. Funnel metrics remain zero for genuine inquiries, qualified conversations, preflights, paid inquiries, accepted scopes, and completed reviews; independently verified net settled proceeds remain $0.00. Public Pages/Worker deployment and payment settlement remain unverified. Continue the single Golden River route; x402 remains maintenance-only. Do not count technical discussions, views, CI, or repository commits as demand, deployment, or revenue.
+
+
+## Focused scout evidence — 21 December 2026
+
+- Two fresh public V MCP issue reports (#35451 and #35448) document concrete invalid-schema and input-response validation failures. They are technical problem signals, not requests to hire or buy contract review; no outreach was authorized or performed.
+- No defect in Golden River's own tester/funnel was evidenced by these upstream reports, so no product change or tutorial publication was justified. Buyer and revenue metrics remain unchanged at zero; payment remains inquiry-only and x402 maintenance-only.
+- Public deployment and a workflow result for a newly inspected head were not established in this run. Continue to distinguish repository evidence from deployed state.
