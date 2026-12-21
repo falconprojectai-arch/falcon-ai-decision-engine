@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 20 December 2026 (UTC)
+Last verified: 21 December 2026 (UTC)
 
 ## First-dollar strategy
 
@@ -125,3 +125,12 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Funnel metrics remain: permission-qualified buyer requests 0; qualified conversations 0; genuine inquiries 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
 - Public deployment of latest source remains unverified. Manual payment remains inquiry-only. Machine API remains maintenance-only and not cleared for promotion/reliance. Owner-control and exact token/network verification plus a live, tested manual order/reconciliation/refund workflow remain unresolved.
 - No tutorial or product change was justified. No payment instructions were published or sent; no wallet, destination, token/network, payout, processor, Worker or payment setting changed; no secrets, transfers, signatures, top-ups, canaries or test payments.
+
+
+## Evening scout verification — 21 December 2026
+
+- Re-inspected the strategy, README, browser tester, checklist/preflight, manual payment page source, delivery template, operations SOP, payment security gate and monitor workflow.
+- Test Revenue Machine run 1464 (`50772169090`) passed on head `5fdf6b32545af81c0eedcb4439df8559fe89b1bf`. Production monitor run 28 (`50834144365`) passed on that head and checked API health, OpenAPI, orders DB health, admin 401, x402 manifests, unpaid HTTP 402 and selected public pages. It did not check the manual payment page, and its 402 result does not clear the separate x402 route for commercial use. Daily Public Demand Scout run 13 (`50863854655`) and scheduled fallback run 150 (`50866853045`) also passed. These are workflow results only.
+- Fresh search found API/contract-testing job listings, but they are employment opportunities rather than explicit requests to buy the bounded Golden River review. No permission-qualified buyer request, qualified conversation or inquiry was identified. No outreach, application, pitch or comment was made.
+- Manual payment page public deployment remains unverified. Payment owner-control, exact token/network and end-to-end manual reconciliation/refund workflow remain unresolved. Manual offer remains inquiry-only; x402 remains maintenance-only and unpromoted.
+- Metrics unchanged: qualified conversations 0; genuine inquiries 0; paid inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
