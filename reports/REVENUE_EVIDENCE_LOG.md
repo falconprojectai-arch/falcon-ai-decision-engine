@@ -302,3 +302,13 @@ These items are research context only. They do not count as qualified conversati
 - Updated the payment security gate, Golden River SOP, revenue dashboard, and strategy summary so they no longer describe owner control as pending. Historical audit entries remain dated records of what was known or reported at those earlier review times and are superseded for current status by this correction.
 - Remaining independent gates are unchanged: verify the approved live receiver mapping and exact chain/token/recipient configuration without disclosing secrets; resolve the deployed-price discrepancy; replace or disable the manual assertion-only settlement path; test reconciliation/refunds; and keep the manual offer inquiry-only until all applicable gates pass.
 - No wallet, Worker, secret, payout, payment, or runtime configuration was changed. No transaction or payment was initiated.
+
+
+## x402 price and configured-state correction — 23 December 2026
+
+- Source inspection confirms the authoritative machine API price is **$0.10 USDC per batch** on Base Mainnet (`eip155:8453`). The Worker source, x402 manifest amount (`100000` base units for 6-decimal USDC), API README, and current runtime configuration align. Earlier $0.005 references in strategy notes and third-party directory metadata are stale; they are not the current price. Historical entries above are retained as dated audit history, not current product guidance.
+- The current Worker configuration sets `PAYMENTS_ENABLED=true`. The machine API is therefore technically enabled and may expose an unpaid HTTP 402 challenge if `PAY_TO` matches the separately pinned `PAY_TO_EXPECTED`. This is distinct from the $4 Golden River manual service, which remains inquiry-only and payment-disabled.
+- Updated the root README, JSON Contract Tester landing-page copy, machine API buyer reference, OpenAPI specification, revenue strategy, dashboard, Golden River SOP, and payment security gate to distinguish technical x402 enablement from commercial clearance.
+- No Cloudflare Worker setting, secret, binding, wallet, payout, network, or payment processor was changed. No deployment, signature, transfer, payment request, or test payment was initiated.
+- The machine API is **not cleared for customer payment or promotion** until provider/jurisdiction eligibility, exact production receiver/rail verification, independent settlement/reconciliation, and refund/incident controls are confirmed. An unpaid 402 challenge, wallet-control proof, or synthetic test is not a sale or settlement.
+- The $0.10 price discrepancy is closed in current repository guidance. Issue #79 remains open for the independent commercial and operational gates.

@@ -28,14 +28,16 @@ A bounded manual service covers one JSON Schema or documented contract and up to
 - Never submit production secrets or personal/confidential payloads. Use synthetic or redacted samples.
 - A transfer is not counted as revenue until it is independently verified and recorded.
 
-## Machine API — maintenance-only, not promoted
+## Machine API — x402 configured and separately gated
 
-The JSON Contract Tester machine API is retained for maintenance and compatibility work only. It is not part of the Golden River first-dollar offer and must not be promoted as an active paid product. Do not initiate or request a payment, connect a wallet, sign an authorization, or rely on historical checkout instructions. Its deployment/payment state and first settlement are not cleared for commercial use.
+The JSON Contract Tester machine API is separate from the $4 Golden River human-review offer. The current Worker configuration sets `PAYMENTS_ENABLED=true`; its source advertises **$0.10 USDC per batch** on Base Mainnet and can expose an unpaid HTTP 402 challenge when the configured receiver matches the separately pinned baseline. This is the configured technical state, not evidence of a customer payment or settlement.
 
-- API root (technical reference only): https://json-contract-tester-api.falcon-project-ai.workers.dev/
-- Public health and OpenAPI endpoints may be used for read-only maintenance checks.
-- No receiving address, token/network payment instructions, checkout link, or price is published here.
-- The first independently verified paid settlement remains unconfirmed.
+The API is not included in the manual-service inquiry flow. Do not treat an HTTP 402 challenge, wallet-control proof, or a test/synthetic record as a sale. Commercial promotion and customer payment use remain gated on independent verification of the exact production receiver/rail, provider and jurisdiction eligibility, end-to-end settlement/reconciliation, and refund/incident procedures. No first paid settlement is verified.
+
+- API root: https://json-contract-tester-api.falcon-project-ai.workers.dev/
+- Health and OpenAPI: available for read-only diagnostics.
+- Published machine API reference price: **$0.10 USDC per batch** on Base Mainnet (`eip155:8453`).
+- No payment instructions for the separate $4 manual service are provided here.
 
 ## Automated production monitoring
 
