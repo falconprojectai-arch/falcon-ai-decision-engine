@@ -86,3 +86,18 @@ Security decision:
 - The x402 API is technically enabled under current Worker settings at **$0.10 USDC per batch**, but is **not cleared for commercial promotion or customer payment** until provider/jurisdiction eligibility and the configured `PAY_TO` / `PAY_TO_EXPECTED` mapping plus exact production rail are independently verified without exposing secrets, the manual assertion-only route is disabled or replaced with independent verification, and settlement/reconciliation and refunds are tested.
 - No wallet, network, payout, processor, or Worker setting was changed. No transfer, signature, top-up, or payment request occurred.
 - Treat the API as potentially capable of accepting payment until the remaining configuration and operational gates are verified. Owner-control proof is complete, but it does not establish a successful customer settlement. Do not send customers or agents to it.
+
+
+## Provider and jurisdiction eligibility re-check — 2026-12-23
+
+Read-only checks performed against the current Cloudflare Worker configuration and public provider/legal documentation:
+
+- Cloudflare confirms the Worker has secret bindings named `PAY_TO` and `PAY_TO_EXPECTED`; the API returned names only. Secret values were not requested, read, compared, logged, or exposed. This confirms presence, not equality or correctness of the receiver.
+- Cloudflare confirms the deployed Worker has plain-text bindings for `PAYMENTS_ENABLED` and `WALLET_VERIFICATION_ENABLED`, plus its D1 and Durable Object bindings. The settings response was filtered to binding names and types; no secret values were accessed.
+- PayAI's published Terms (last updated 4 November 2026) state that the payer and recipient addresses are screened against the OFAC SDN List and that customers remain responsible for their own sanctions and legal compliance. The terms do not provide a blanket eligibility confirmation for a merchant based in Iran. PayAI describes the facilitator as non-custodial; this does not remove the merchant's own compliance obligations.
+- Circle's current USDC Terms list Iran among Restricted Territories and state that persons located, organized, or resident there are Restricted Persons for USDC Services. The user's stated Iran business context therefore prevents treating Circle USDC service eligibility as established. The applicable status of any individual, entity, ownership, location, and specific activity must be determined by qualified counsel and the relevant provider; do not infer eligibility from an IP location or attempt to route around restrictions.
+- The live PayAI public page documents Base support and address screening, but technical network support is not approval of this merchant or its business.
+
+**Decision: eligibility gate remains BLOCKED / NOT CONFIRMED.** Do not promote the x402 endpoint, solicit payment, top up facilitator credits, perform a paid test, alter the recipient, or attempt to bypass geographic/provider restrictions. Keep the public API technically configured as-is only because no production mutation was authorized; if there is a risk of unsolicited payments, obtain explicit authorization before changing the production payment flag. No production setting, secret, wallet, or funds were changed in this audit.
+
+**Next permitted step:** obtain written confirmation from PayAI legal/support that the actual merchant entity, beneficial ownership, operating location, and intended API-payment activity are eligible, and obtain jurisdiction-specific legal advice on the USDC arrangement. Only after that should receiver equality/correctness and settlement/refund controls be considered for activation.
