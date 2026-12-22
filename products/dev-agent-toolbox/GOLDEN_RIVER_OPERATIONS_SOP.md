@@ -116,7 +116,7 @@ Only an independently verified settlement may contribute to revenue. Net revenue
 - Settlement audit fields have been added to the private register.
 - Public deployment of the latest GitHub page edits has not been independently confirmed.
 - Owner-control proof for the configured Base receiving address was completed on 2026-12-10 through the official project page using a personal-sign message only; no transfer, token approval, or payment occurred. Manual $4 service-page payments remain disabled and inquiry-only. A separate deployed x402 API Worker has `PAYMENTS_ENABLED=true` and configured `PAY_TO` / `PAY_TO_EXPECTED` secret bindings; do not expose secret values. Recheck the live receiver mapping and remaining payment controls before any promotion or reliance.
-- The deployed API source currently advertises $0.10 per batch, conflicting with older $0.005 strategy notes. Resolve before any promotion.
+- The deployed API source advertises **$0.10 USDC per batch** on Base Mainnet; older $0.005 strategy references are stale and superseded. The Worker setting `PAYMENTS_ENABLED=true` is configured, so the route may expose an unpaid x402 challenge when receiver pinning passes. This technical state does not clear provider/jurisdiction eligibility, customer payment, or commercial promotion.
 - The x402 path records facilitator receipts as `under_review` and has a Base RPC reconciler requiring an exact USDC Transfer event and at least 12 confirmations. The manual admin path only records operator assertions and explicitly does not independently prove settlement; do not use it to mark paid.
 - Synthetic tests are not customers and do not count as revenue.
 
