@@ -39,22 +39,22 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | External inquiry register | Implemented and tested with sample data | Golden River Inquiry and Order Register |
 | Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
 | Order/delivery/reconciliation SOP | Updated | GOLDEN_RIVER_OPERATIONS_SOP.md; explicit fail-closed payment gates |
-| Payment security gate | Added to repository | PAYMENT_SECURITY_GATE.md; no payment rail enabled |
+| Payment security gate | Added to repository | PAYMENT_SECURITY_GATE.md; manual service remains disabled; separate x402 Worker has technical payment discovery enabled but is not commercially cleared |
 | Settlement audit register | Expanded | Chain ID, explorer/block/finality, duplicate TxID, recipient fingerprint, verifier/time and refund evidence fields |
 | Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
 | Public deployment of latest HTML edits | **Not verified** | Direct public-page fetch failed on 16 December; latest source correction is committed but not confirmed live |
 | Payment owner-control verification | **Completed** | Official project-page personal-sign proof for the configured Base receiving address completed 2026-12-10; no transfer, token approval, or payment was made |
-| x402 API payment route | **Potentially live; not cleared** | Worker config has PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secrets; keep values private and recheck live receiver mapping and remaining controls. Owner-control proof is complete, but settlement is not |
-| Deployed x402 API price | **Discrepancy** | Worker source advertises $0.10/batch; historical strategy says $0.005 |
+| x402 API payment route | **Technically enabled; commercially gated** | Worker config has `PAYMENTS_ENABLED=true`; source advertises $0.10 USDC/batch on Base and may issue an unpaid 402 challenge when receiver pinning passes. Owner-control proof is complete; exact live receiver/rail, provider/jurisdiction eligibility, settlement and refund controls remain separate gates. |
+| Deployed x402 API price | **Resolved: $0.10 USDC/batch** | Matches Worker source, x402 manifest and API README; older $0.005 strategy references are stale and superseded. |
 | Manual admin settlement route | **Not acceptable as proof** | Code accepts operator assertions and warns it does not independently query BaseScan |
 | Exact token/network verification | **Pending** | Manual service page is closed; x402 API may issue a payment challenge if receiver secrets match |
 | Live manual payment/refund workflow | **Not ready** | Refund flow not tested; admin settlement endpoint is assertion-only |
 
 ## Current blockers
 
-1. Resolve the potentially live x402 API route: recheck PAY_TO/PAY_TO_EXPECTED mapping and exact production rail without exposing secrets or sending funds. Owner-control proof is already complete; do not repeat it or describe it as payment/settlement evidence. Keep the API out of promotion until the remaining gates pass.
-2. Resolve the deployed $0.10/batch price versus historical $0.005 documentation.
+1. Resolve the potentially live x402 API route: recheck PAY_TO/PAY_TO_EXPECTED mapping and exact production rail without exposing secrets or sending funds. Owner-control proof is already complete; do not repeat it or describe it as payment/settlement evidence. Keep the API out of promotion and do not direct customers to it until the remaining gates pass.
+2. Verify provider/jurisdiction eligibility and exact production receiver/rail without exposing secrets or sending funds; price is now reconciled at $0.10 USDC/batch.
 3. Replace or disable the manual admin assertion-only settlement path; test independent reconciliation and refunds before any manual payment acceptance.
 4. Confirm the latest GitHub Pages deployment actually serves the updated landing and service pages.
 5. Acquire genuine opt-in buyer demand through relevant public requests; no unsolicited outreach or spam.
@@ -72,7 +72,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 
 - Manual $4 service page remains inquiry-only and exposes no payment instructions.
 - Separate x402 API Worker is deployed with PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secret bindings configured. Owner-control proof for the configured Base address was completed 2026-12-10; secret equality/live receiver mapping remains a separate check. Classify the API as potentially live and do not direct buyers or agents to it.
-- Deployed API source advertises $0.10 per batch, conflicting with older $0.005 strategy notes.
+- Deployed API source advertises $0.10 per batch; older $0.005 strategy references are stale and superseded.
 - x402 settlement candidates are recorded as under_review and a scheduled Base RPC reconciler checks exact USDC transfer details and at least 12 confirmations. The manual admin route only records operator assertions and explicitly does not independently prove settlement.
 - Register audit fields were expanded; the previous owner test record is INTERNAL_TEST, not a customer.
 - Genuine external inquiries: 0; orders: 0; verified net revenue: $0.00.
@@ -112,7 +112,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - A current The Colony discussion on 19 December about schema-valid but incorrect identifiers is technically adjacent but is a peer discussion, not a buyer request. No contact was made. URL: https://thecolony.ai/post/be8ff163-ab75-44e2-bf0e-b8b1c54a8983 .
 - No tutorial or product change was justified. The existing checklist already covers required fields, types, null/missing/empty distinctions, enums, extra fields, failure cases, and schema drift. No repeated generic content was published.
 - Funnel metrics remain unchanged: relevant buyer requests with permission to offer service 0; genuine external inquiries 0; qualified conversations 0; paid inquiries 0; orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
-- No wallet, network, payout, processor, Worker, or payment settings were changed; no secrets were read; no payment request, transfer, signature, top-up, or test payment occurred. Manual payment remains inquiry-only; x402 remains maintenance-only and not cleared for promotion or reliance.
+- No wallet, network, payout, processor, Worker, or payment settings were changed; no secrets were read; no payment request, transfer, signature, top-up, or test payment occurred. Manual payment remains inquiry-only; x402 is technically enabled under current Worker settings but not cleared for promotion or customer reliance.
 
 
 ## Scout verification — 20 December 2026
