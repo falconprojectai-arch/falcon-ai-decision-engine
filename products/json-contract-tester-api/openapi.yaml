@@ -7,7 +7,7 @@ info:
     responses, webhook payloads, and backend data contracts. Batch-validate
     1–10 JSON samples against a documented JSON Schema subset and receive
     per-sample PASS/FAIL results with structured JSON Pointer diagnostics.
-    Paid access is currently paused pending receiving-wallet verification.
+    The Worker is configured with PAYMENTS_ENABLED=true. The x402 route advertises $0.10 USDC per batch on Base Mainnet and may return an unpaid HTTP 402 challenge when receiver pinning passes. Technical enablement does not establish commercial eligibility or successful settlement.
     Useful for API response validation, AI-agent output checks, webhook
     contract testing, and regression checks. This is not full JSON Schema;
     the pattern keyword is unsupported. A syntactically valid unpaid request
@@ -47,7 +47,7 @@ paths:
     get:
       operationId: getCdpBazaarX402Manifest
       summary: x402 v2 manifest for agent marketplaces
-      description: Payment discovery is disabled until the receiving wallet is independently verified.
+      description: Payment discovery is technically enabled by current Worker settings; the route returns 503 if receiver pinning fails. This does not establish commercial eligibility or settlement.
       security: []
       responses:
         '503':
@@ -65,8 +65,7 @@ paths:
       operationId: probeValidateBatchGet
       summary: Read-only x402 discovery probe (validation requires POST)
       description: >-
-        Payments are currently paused. This read-only discovery route returns
-        HTTP 503 until receiver verification is complete.
+        This read-only discovery route may return an HTTP 402 x402 payment challenge when the configured receiver matches the pinned baseline.
       responses:
         '503':
           description: Payments are disabled pending receiver verification
@@ -82,14 +81,11 @@ paths:
     post:
       operationId: validateJsonBatch
       summary: Validate JSON Schema for AI outputs, API responses, and webhooks
+      x-price-usdc-per-batch: "0.10"
+      x-payment-network: eip155:8453
+      x-payment-asset: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
       description: >-
-        Paid access is currently paused pending receiving-wallet verification.
-        When access is reopened, this endpoint will validate AI-agent outputs,
-        API responses, webhook payloads, and backend JSON data contracts against
-        the documented schema subset. Send one schema and 1–10 JSON samples.
-        The current production response is HTTP 503; no payment challenge or
-        checkout is available. The hosted API does not support the JSON Schema
-        pattern keyword.
+        The endpoint validates AI-agent outputs, API responses, webhook payloads, and backend JSON data contracts against the documented schema subset. Send one schema and 1–10 JSON samples. The current Worker configuration sets PAYMENTS_ENABLED=true; x402 exact USDC on Base Mainnet is priced at $0.10 per batch. A 402 challenge may be returned when receiver pinning passes. This technical configuration does not establish provider/jurisdiction eligibility or successful settlement. The hosted API does not support the JSON Schema pattern keyword.
       requestBody:
         required: true
         content:
@@ -127,7 +123,7 @@ paths:
         '413':
           description: Request body exceeds 64 KiB; rejected before payment
         '503':
-          description: Payments are disabled pending receiver verification or payment receiver is not configured
+          description: Receiver pinning failed or payment receiver is not configured
       tags:
         - json-schema-validation
         - json-validation
