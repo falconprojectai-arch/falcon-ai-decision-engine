@@ -67,16 +67,20 @@ paths:
       description: >-
         This read-only discovery route may return an HTTP 402 x402 payment challenge when the configured receiver matches the pinned baseline.
       responses:
+        '402':
+          description: Unpaid x402 challenge for read-only discovery; no payment is made by this probe
         '503':
-          description: Payments are disabled pending receiver verification
+          description: Payments are disabled or receiver pinning failed
     head:
       operationId: probeValidateBatchHead
       summary: Read-only discovery probe (validation requires POST)
       description: >-
         This read-only discovery route may return an HTTP 402 x402 payment challenge when the configured receiver matches the pinned baseline.
       responses:
+        '402':
+          description: Unpaid x402 challenge for read-only discovery; no payment is made by this probe
         '503':
-          description: Payments are disabled pending receiver verification
+          description: Payments are disabled or receiver pinning failed
     post:
       operationId: validateJsonBatch
       summary: Validate JSON Schema for AI outputs, API responses, and webhooks
