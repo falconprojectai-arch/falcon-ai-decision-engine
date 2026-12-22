@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 22 December 2026 (22:46 +0330)
+Last verified: 23 December 2026 (repository source/config review)
 
 ## First-dollar strategy
 
