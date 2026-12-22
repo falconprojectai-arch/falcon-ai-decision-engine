@@ -73,8 +73,7 @@ paths:
       operationId: probeValidateBatchHead
       summary: Read-only discovery probe (validation requires POST)
       description: >-
-        Payments are currently paused. This route returns HTTP 503 until
-        receiver verification is complete.
+        This read-only discovery route may return an HTTP 402 x402 payment challenge when the configured receiver matches the pinned baseline.
       responses:
         '503':
           description: Payments are disabled pending receiver verification
