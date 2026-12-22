@@ -595,3 +595,12 @@ A fresh 18 December public scan found only technical discussions and educational
 - Two fresh public V MCP issue reports (#35451 and #35448) document concrete invalid-schema and input-response validation failures. They are technical problem signals, not requests to hire or buy contract review; no outreach was authorized or performed.
 - No defect in Golden River's own tester/funnel was evidenced by these upstream reports, so no product change or tutorial publication was justified. Buyer and revenue metrics remain unchanged at zero; payment remains inquiry-only and x402 maintenance-only.
 - Public deployment and a workflow result for a newly inspected head were not established in this run. Continue to distinguish repository evidence from deployed state.
+
+
+## Super Scout evidence update — 22 December 2026
+
+- Latest repository head observed: `c36a4e3c626622ad5e81e905bc26befa016c68be`. Test Revenue Machine push run `50874649794` (run 1466) completed successfully on that head. This is CI evidence only, not a public deployment, buyer, or revenue signal.
+- The tester and checklist source retain the documented JSON Schema subset, local-only input handling in the tester, redacted/synthetic-only preflight boundary, $4 USD reference-price human review, and inquiry-only payment status. The checklist form sends only email and a short issue summary through FormSubmit; its auto-receipt is not acceptance or review. Unsupported schema features remain NOT EVALUATED in the delivery template.
+- Targeted public issue search on 22 December found technical issues involving schema/API behavior (including OpenAPI spec fields lost on URL import, transformed defaults conflicting with generated JSON Schema, and schema-array mutation behavior). These are engineering bug reports, not explicit buyer requests or permission for commercial offers. No outreach was made and no qualified buyer conversation was added.
+- Read-only public checks of the GitHub Pages tester and manual payment page were inaccessible through the available web reader. Current public deployment therefore remains unverified. No source correction or tutorial was justified by the evidence.
+- Metrics unchanged: qualified conversations 0; genuine preflight requests 0; paid inquiries 0; accepted scopes 0; completed reviews 0; independently verified net settled revenue $0.00. Manual service remains inquiry-only; x402 remains maintenance-only. No wallet, token/network, payout, processor, payment request, transfer, signature, top-up, or customer data was touched.
