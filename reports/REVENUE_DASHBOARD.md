@@ -44,8 +44,8 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
 | Public deployment of latest HTML edits | **Not verified** | Direct public-page fetch failed on 16 December; latest source correction is committed but not confirmed live |
-| Payment owner-control verification | **Pending** | No safe independent evidence established |
-| x402 API payment route | **Potentially live; not cleared** | Worker config has PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secrets; secret equality and owner control unverified |
+| Payment owner-control verification | **Completed** | Official project-page personal-sign proof for the configured Base receiving address completed 2026-12-10; no transfer, token approval, or payment was made |
+| x402 API payment route | **Potentially live; not cleared** | Worker config has PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secrets; keep values private and recheck live receiver mapping and remaining controls. Owner-control proof is complete, but settlement is not |
 | Deployed x402 API price | **Discrepancy** | Worker source advertises $0.10/batch; historical strategy says $0.005 |
 | Manual admin settlement route | **Not acceptable as proof** | Code accepts operator assertions and warns it does not independently query BaseScan |
 | Exact token/network verification | **Pending** | Manual service page is closed; x402 API may issue a payment challenge if receiver secrets match |
@@ -53,7 +53,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 
 ## Current blockers
 
-1. Resolve the potentially live x402 API route: verify owner-controlled destination and PAY_TO/PAY_TO_EXPECTED equality without exposing secrets or using a transfer/signature. If that cannot be done safely, keep the API out of promotion and treat it as potentially payable.
+1. Resolve the potentially live x402 API route: recheck PAY_TO/PAY_TO_EXPECTED mapping and exact production rail without exposing secrets or sending funds. Owner-control proof is already complete; do not repeat it or describe it as payment/settlement evidence. Keep the API out of promotion until the remaining gates pass.
 2. Resolve the deployed $0.10/batch price versus historical $0.005 documentation.
 3. Replace or disable the manual admin assertion-only settlement path; test independent reconciliation and refunds before any manual payment acceptance.
 4. Confirm the latest GitHub Pages deployment actually serves the updated landing and service pages.
@@ -71,7 +71,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 ## Payment security update — 13 December 2026
 
 - Manual $4 service page remains inquiry-only and exposes no payment instructions.
-- Separate x402 API Worker is deployed with PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secret bindings configured. Their equality and owner control were not independently verified; classify the API as potentially live and do not direct buyers or agents to it.
+- Separate x402 API Worker is deployed with PAYMENTS_ENABLED=true and PAY_TO/PAY_TO_EXPECTED secret bindings configured. Owner-control proof for the configured Base address was completed 2026-12-10; secret equality/live receiver mapping remains a separate check. Classify the API as potentially live and do not direct buyers or agents to it.
 - Deployed API source advertises $0.10 per batch, conflicting with older $0.005 strategy notes.
 - x402 settlement candidates are recorded as under_review and a scheduled Base RPC reconciler checks exact USDC transfer details and at least 12 confirmations. The manual admin route only records operator assertions and explicitly does not independently prove settlement.
 - Register audit fields were expanded; the previous owner test record is INTERNAL_TEST, not a customer.
@@ -123,7 +123,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Fresh public scan found no explicit, permission-qualified request for the bounded Golden River service. The 9 December OpenAI Community nullable-field thread is a technical support question with an existing OpenAI Support answer, not a request to hire a reviewer: https://community.openai.com/t/strict-json-schema-nullable-fields-come-back-as-instead-of-null/1427823 . A Hacker News API claim-checking post dated 8 December is a competitor/provider offer, not a buyer request: https://news.ycombinator.com/item?id=50716605 . A Freelancer data-entry validation project is a broader system-build request, not a bounded contract review: https://www.freelancer.cn/projects/api-developmet/efficient-data-entry-system-development . No reply, application, pitch, comment, DM, or outreach was made.
 - Full source-level notes and per-source classification are in [SCOUT_2026-12-20.md](SCOUT_2026-12-20.md).
 - Funnel metrics remain: permission-qualified buyer requests 0; qualified conversations 0; genuine inquiries 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net revenue $0.00.
-- Public deployment of latest source remains unverified. Manual payment remains inquiry-only. Machine API remains maintenance-only and not cleared for promotion/reliance. Owner-control and exact token/network verification plus a live, tested manual order/reconciliation/refund workflow remain unresolved.
+- Public deployment of latest source remains unverified. Manual payment remains inquiry-only. Machine API remains maintenance-only and not cleared for promotion/reliance. Owner-control proof is complete. Exact approved token/network/receiver mapping and a live, tested manual order/reconciliation/refund workflow remain unresolved.
 - No tutorial or product change was justified. No payment instructions were published or sent; no wallet, destination, token/network, payout, processor, Worker or payment setting changed; no secrets, transfers, signatures, top-ups, canaries or test payments.
 
 
@@ -141,5 +141,5 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Re-read current strategy, funnel, tester, preflight/checklist, payment page, delivery template, SOP and payment gate. Golden River remains $4 USD reference-price, one contract / up to 10 redacted samples, human-reviewed and inquiry-only.
 - Fresh public listings were reviewed and classified. A broader manual API/data-accuracy project is closed and approximately one month old; a five-day-old REST API build request concerns creating a new API, not diagnosing a contract; an Upwork architecture role is broader and senior; a JSON-schema project is nine months old and closed; a large OCR/extraction platform request is outside scope. No recent exact, permission-qualified Golden River buyer request was verified.
 - Latest inspected GitHub workflow for the current strategy/evidence update completed successfully. CI does not establish public deployment, buyer use, or revenue. Latest Pages deployment remains unverified.
-- Manual payment remains inquiry-only; recipient owner-control, exact token/network and tested reconciliation/refund workflow remain unresolved. Separate x402 API remains maintenance-only and uncleared. No financial settings or secrets were accessed or changed.
+- Manual payment remains inquiry-only; owner-control proof is complete, while exact token/network/receiver mapping and tested reconciliation/refund workflow remain unresolved. Separate x402 API remains maintenance-only and uncleared. No financial settings or secrets were accessed or changed.
 - Funnel metrics unchanged: qualified conversations 0; genuine inquiries 0; paid inquiries 0; orders 0; completed reviews 0; independently verified net revenue $0.00.
