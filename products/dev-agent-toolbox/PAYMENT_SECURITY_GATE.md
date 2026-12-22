@@ -74,8 +74,8 @@ Verified configuration and code facts:
 - The Worker is deployed and has a public `workers.dev` endpoint.
 - Worker settings show `PAYMENTS_ENABLED=true` and `WALLET_VERIFICATION_ENABLED=true`.
 - Secret bindings named `PAY_TO` and `PAY_TO_EXPECTED` are configured. Their values were not read or disclosed, so their equality and actual runtime receiver were not verified.
-- The deployed code uses x402 exact USDC on Base for `POST /v1/validate-batch`. Its current source advertises **$0.10 per batch**, not the older $0.005 figure in historical strategy notes. Treat this price mismatch as unresolved.
-- The route returns 503 if payments are not enabled or if `PAY_TO` does not match the separately pinned `PAY_TO_EXPECTED`; if both checks pass, it can issue a 402 payment challenge. Because secret equality was not tested, classify the endpoint as **potentially live**, not confirmed disabled.
+- The deployed code uses x402 exact USDC on Base for `POST /v1/validate-batch`. Its current source advertises **$0.10 USDC per batch** on Base Mainnet. This is the authoritative current price; older $0.005 strategy references are stale and superseded.
+- The Worker setting `PAYMENTS_ENABLED=true` is configured. The route returns 503 if `PAY_TO` does not match the separately pinned `PAY_TO_EXPECTED`; if both checks pass, it can issue a 402 payment challenge. Secret equality has not been independently rechecked in this audit, so classify it as **technically enabled / potentially challenge-capable**, not as a verified customer payment route.
 - A facilitator payment response is first recorded as `under_review`. A scheduled Base RPC reconciler checks the successful receipt, exact USDC Transfer event, matching payer/recipient/amount, and at least 12 confirmations before setting `paid_chain_verified`. Fees are not netted automatically in that status.
 - The D1 order database currently has one order, in `inquiry_only` status, with no transaction hash or recipient recorded. Its schema has unique constraints on idempotency key, transaction hash, and refund transaction hash.
 - The separate manual admin route contains a hardcoded receiver constant and can record `paid_manually_verified` from operator-supplied assertions. Its own response explicitly warns that it does **not** independently query BaseScan or prove settlement. Do not use this route as settlement proof.
@@ -83,6 +83,6 @@ Verified configuration and code facts:
 
 Security decision:
 - The manual $4 service page remains inquiry-only with no payment instructions.
-- The x402 API is **not cleared for promotion or reliance** until the configured `PAY_TO` / `PAY_TO_EXPECTED` mapping and exact production rail are rechecked without exposing secrets, the $0.10/$0.005 discrepancy is resolved, the manual assertion-only route is disabled or replaced with independent verification, and refunds are tested.
+- The x402 API is technically enabled under current Worker settings at **$0.10 USDC per batch**, but is **not cleared for commercial promotion or customer payment** until provider/jurisdiction eligibility and the configured `PAY_TO` / `PAY_TO_EXPECTED` mapping plus exact production rail are independently verified without exposing secrets, the manual assertion-only route is disabled or replaced with independent verification, and settlement/reconciliation and refunds are tested.
 - No wallet, network, payout, processor, or Worker setting was changed. No transfer, signature, top-up, or payment request occurred.
 - Treat the API as potentially capable of accepting payment until the remaining configuration and operational gates are verified. Owner-control proof is complete, but it does not establish a successful customer settlement. Do not send customers or agents to it.
