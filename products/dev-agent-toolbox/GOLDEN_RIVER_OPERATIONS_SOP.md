@@ -40,8 +40,9 @@ A paid order may only be accepted after all of the following are true:
 1. A human confirms the requested work fits the exact one-contract / up-to-10-redacted-payload scope.
 2. Customer receives written scope, exclusions, reference/final price, delivery target, and refund terms.
 3. Customer explicitly accepts that written scope.
-4. Owner-control of the receiving destination and exact token contract/network are independently verified through a safe, non-transfer method. No wallet address may be inferred from old notes or prior messages.
-5. The manual reconciliation, delivery acknowledgement, and refund process has passed a documented test.
+4. **Owner-control proof for the configured Base receiving address was completed on 2026-12-10** through the official project page using a personal-sign message only. No USDC transfer, token approval, or payment transaction was made. This proves control of that address only; it is not payment authorization or settlement proof.
+5. Independently confirm the exact chain ID, token contract, recipient mapping, and that the approved destination remains current in the restricted owner-controlled record.
+6. The manual reconciliation, delivery acknowledgement, and refund process has passed a documented test.
 
 Until all five gates are satisfied, keep the offer inquiry-only. Do not accept an order or start paid work. A customer must never be asked to pay while any gate remains open.
 
@@ -53,7 +54,7 @@ Before marking Payment Status as VERIFIED_SETTLED, independently verify and reco
 - Chain/network identity and chain ID.
 - Exact token contract address on that chain (not a token ticker alone).
 - Transaction success and required confirmations/finality.
-- Exact recipient address and its independently verified owner control.
+- Exact recipient address matches the restricted approved destination; owner-control proof for the configured Base address is recorded as completed on 2026-12-10.
 - Exact amount received in the expected token.
 - Network/gas fees and any processor fees.
 - Net settled amount after fees.
@@ -64,7 +65,7 @@ Use the settlement fields in the private register. Store only a shortened recipi
 
 If any field is missing, mismatched, ambiguous, or cannot be independently checked, leave the status UNVERIFIED_CLAIM or NOT_REQUESTED and do not begin paid delivery. Never transfer, sign, top up, or request a test payment as part of verification. Never accept a screenshot as owner-control proof.
 
-The service operator must not change wallet, payout, network, token, or processor settings as a shortcut. If a safe non-transfer method cannot independently establish owner control, payment remains disabled.
+The service operator must not change wallet, payout, network, token, or processor settings as a shortcut. The completed owner-control proof must not be repeated or treated as a substitute for checking the approved chain/token/recipient mapping and the remaining order, settlement, and refund controls.
 
 ## 6. Delivery
 
@@ -114,7 +115,7 @@ Only an independently verified settlement may contribute to revenue. Net revenue
 - Acknowledgement remains a Gmail draft; no automatic outbound email is sent.
 - Settlement audit fields have been added to the private register.
 - Public deployment of the latest GitHub page edits has not been independently confirmed.
-- Manual $4 service-page payments are disabled and inquiry-only. A separate deployed x402 API Worker has `PAYMENTS_ENABLED=true` and configured `PAY_TO` / `PAY_TO_EXPECTED` secret bindings; equality and owner control were not verified, so the API is potentially live and must not be promoted or relied on.
+- Owner-control proof for the configured Base receiving address was completed on 2026-12-10 through the official project page using a personal-sign message only; no transfer, token approval, or payment occurred. Manual $4 service-page payments remain disabled and inquiry-only. A separate deployed x402 API Worker has `PAYMENTS_ENABLED=true` and configured `PAY_TO` / `PAY_TO_EXPECTED` secret bindings; do not expose secret values. Recheck the live receiver mapping and remaining payment controls before any promotion or reliance.
 - The deployed API source currently advertises $0.10 per batch, conflicting with older $0.005 strategy notes. Resolve before any promotion.
 - The x402 path records facilitator receipts as `under_review` and has a Base RPC reconciler requiring an exact USDC Transfer event and at least 12 confirmations. The manual admin path only records operator assertions and explicitly does not independently prove settlement; do not use it to mark paid.
 - Synthetic tests are not customers and do not count as revenue.
@@ -126,5 +127,5 @@ Stop and leave the item in inquiry-only / unverified state if:
 - Sensitive or unredacted data is received.
 - Scope exceeds one contract or 10 payloads.
 - Unsupported schema features are required.
-- Destination owner control, chain, token contract, recipient, amount, finality, or fees cannot be independently verified.
+- The recorded owner-control proof is complete. Stop if the approved chain, token contract, recipient mapping, amount, finality, or fees cannot be independently verified.
 - A refund path has not been tested.

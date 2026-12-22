@@ -7,13 +7,13 @@ This document is an internal control checklist, not payment instructions for cus
 ## Gate A — destination ownership and rail verification
 
 All must pass before any payment route can be enabled:
-- Owner independently establishes control of the exact receiving destination using a safe, non-transfer method.
+- **PASS — owner-control proof completed on 2026-12-10** for the configured Base receiving address through the official project page. The proof used a personal-sign message only; it did not authorize a payment or transfer. See `products/json-contract-tester-api/README.md`.
 - Exact chain/network and chain ID are independently confirmed.
 - Exact token contract on that chain is confirmed from an authoritative source; ticker/symbol alone is insufficient.
 - Receiving destination, chain, and token are documented in a restricted owner-controlled record, not public repository text or email.
 - The owner confirms the destination and rail are still current immediately before activation.
 - No historical address, screenshot, QR code, transaction hash, or old conversation is accepted as proof.
-- No wallet signature, transfer, top-up, or self-payment is used as a test. If non-transfer owner-control proof cannot be established, the gate stays closed.
+- The completed personal-sign proof is ownership evidence only, not payment authorization or settlement evidence. No USDC transfer, token approval, top-up, or self-payment was made.
 
 ## Gate B — order acceptance
 
@@ -63,7 +63,7 @@ Only when every required item passes may a human set Recipient Verified = YES, F
 
 ## Current decision
 
-The current recipient owner-control proof and exact payment rail have not been independently verified in this workflow. The refund workflow has not been exercised end-to-end. Therefore **do not enable payment, do not publish or send payment instructions, and do not accept paid orders**. Continue to accept no-obligation inquiries only.
+**Owner-control proof is complete** for the configured Base receiving address (2026-12-10). This does not by itself clear the manual service for payment acceptance. Exact approved rail/recipient mapping, manual reconciliation, delivery acknowledgement, and refund workflow still require their separate documented checks. Therefore **keep manual-service payment disabled, do not publish or send payment instructions, and do not accept paid orders**. Continue to accept no-obligation inquiries only.
 
 
 ## Additional live API payment surface audit — 13 December 2026
@@ -79,10 +79,10 @@ Verified configuration and code facts:
 - A facilitator payment response is first recorded as `under_review`. A scheduled Base RPC reconciler checks the successful receipt, exact USDC Transfer event, matching payer/recipient/amount, and at least 12 confirmations before setting `paid_chain_verified`. Fees are not netted automatically in that status.
 - The D1 order database currently has one order, in `inquiry_only` status, with no transaction hash or recipient recorded. Its schema has unique constraints on idempotency key, transaction hash, and refund transaction hash.
 - The separate manual admin route contains a hardcoded receiver constant and can record `paid_manually_verified` from operator-supplied assertions. Its own response explicitly warns that it does **not** independently query BaseScan or prove settlement. Do not use this route as settlement proof.
-- The wallet-auth endpoints require an EVM message signature. They are enabled in configuration, but no challenge or signature was requested or submitted. A successful signature would prove wallet control only; the code explicitly does not authorize payment or create a session.
+- The wallet-auth endpoints require an EVM message signature. Proof-only ownership verification was completed through the official project page on 2026-12-10 for the configured Base address. The signature proves control only; it does not authorize payment, transfer funds, or create a customer session.
 
 Security decision:
 - The manual $4 service page remains inquiry-only with no payment instructions.
-- The x402 API is **not cleared for promotion or reliance** until the exact receiving secrets are independently checked against the owner-controlled destination, the $0.10/$0.005 discrepancy is resolved, the manual assertion-only route is disabled or replaced with independent verification, and refunds are tested.
+- The x402 API is **not cleared for promotion or reliance** until the configured `PAY_TO` / `PAY_TO_EXPECTED` mapping and exact production rail are rechecked without exposing secrets, the $0.10/$0.005 discrepancy is resolved, the manual assertion-only route is disabled or replaced with independent verification, and refunds are tested.
 - No wallet, network, payout, processor, or Worker setting was changed. No transfer, signature, top-up, or payment request occurred.
-- Treat the API as potentially capable of accepting payment until its owner-controlled receiver gate is independently verified. Do not send customers or agents to it.
+- Treat the API as potentially capable of accepting payment until the remaining configuration and operational gates are verified. Owner-control proof is complete, but it does not establish a successful customer settlement. Do not send customers or agents to it.

@@ -1,5 +1,7 @@
 # Revenue strategy reset — 15 November 2026
 
+> **Status correction — 23 December 2026:** Receiving-wallet owner-control proof for the configured Base address was completed through the official project page on 10 December 2026 using a personal-sign message only. No USDC transfer, token approval, or payment transaction was made. Earlier statements in this document that owner control remained unverified are superseded for the current status. This proof does **not** establish customer settlement, authorize payment, or clear the separate manual order/reconciliation/refund process. Manual service remains inquiry-only; the x402 API remains maintenance-only until its remaining configuration and operational gates are checked.
+
 ## Decision
 
 For the first independently verified net $1, stop treating distribution volume, directory listings, agent-to-agent protocols, and passive affiliates as the primary route. The highest-probability low-cost path supported by the current portfolio is a **narrow, human-reviewed API/AI-agent JSON contract diagnostic service**, acquired through one useful free diagnostic and high-intent, opt-in developer demand.
@@ -20,7 +22,7 @@ This is a probability-weighted decision, not a guarantee. No buyer or settled re
 
 **Offer:** “I will check one JSON Schema or documented contract against up to 10 redacted example payloads and return a concise PASS/FAIL table, the exact mismatch paths, and practical fixes.” This is a structural contract review, not a guarantee that an AI extracted every source fact correctly or that values are factually true.
 
-**Reference price:** $4 USD, one-time. This is a price reference only: payment is currently disabled pending independent verification of the receiving destination and exact token/network. The page must route prospects to a no-obligation inquiry and must not display an address or ask for a transfer. If a verified payment route becomes available, the delivery target is within 60 minutes after payment and complete materials are confirmed; clarify scope before accepting any order. This is a manually reviewed bounded service, not an automated SaaS or security audit.
+**Reference price:** $4 USD, one-time. This is a price reference only: payment is currently disabled pending completion of the separate exact-rail, order, reconciliation, and refund controls. Receiving-wallet owner-control proof for the configured Base address was completed 2026-12-10. The page must route prospects to a no-obligation inquiry and must not display an address or ask for a transfer. If a verified payment route becomes available, the delivery target is within 60 minutes after payment and complete materials are confirmed; clarify scope before accepting any order. This is a manually reviewed bounded service, not an automated SaaS or security audit.
 
 **Acquisition path:** useful free browser tester → one specific checklist/tutorial demonstrating a realistic failure → free one-payload preflight request → paid 10-payload review. The free preflight is a qualification step, not a promise of unlimited free consulting.
 
@@ -35,7 +37,7 @@ Keep JSON Contract Tester API at its existing $0.005 USDC/batch on Base as an op
 ### 1. Remove funnel ambiguity
 - Use one primary call to action on the JSON Contract Tester page: free local test first; then the bounded human review offer.
 - Keep the API as a clearly separate “for agent developers” option.
-- Keep the $4 USD reference price, scope and privacy rules explicit. Until the payment destination passes independent owner-control and token/network verification, show inquiry-only status, suppress payment instructions and do not ask prospects to transfer funds.
+- Keep the $4 USD reference price, scope and privacy rules explicit. Owner-control proof for the configured Base address is complete; until the exact approved token/network/recipient mapping and remaining payment controls pass, show inquiry-only status, suppress payment instructions and do not ask prospects to transfer funds.
 - Never promise instant/automatic review, full JSON Schema conformance, security certification, or production correctness.
 - Keep the free preflight request form limited to a short issue description and email; explicitly prohibit secrets, real customer data and payload uploads.
 
@@ -48,7 +50,7 @@ Keep JSON Contract Tester API at its existing $0.005 USDC/batch on Base as an op
 
 ### 3. Qualify the payment path before promoting checkout
 - Do not change wallet addresses, networks, payout settings, or payment processor configuration.
-- A receiving address and Binance-Peg USDC on BNB Smart Chain (BEP20) were previously displayed, but owner-control has not been independently verified in this workflow. The current public page therefore withholds the address and token instructions. Do not republish the old destination, request payment, or assume USDT/USDC equivalence. Re-enable payment only after the owner verifies control and the exact token contract/network through a safe, non-transfer verification method.
+- A receiving address and Binance-Peg USDC on BNB Smart Chain (BEP20) were previously displayed, but owner-control proof for the configured Base address was completed on 2026-12-10; this does not verify any different historical destination or authorize payment. The current public page therefore withholds the address and token instructions. Do not republish the old destination, request payment, or assume USDT/USDC equivalence. Re-enable payment only after the owner verifies control and the exact token contract/network through a safe, non-transfer verification method.
 - A form submission or transaction hash is not proof of payment. Manually verify chain, token, amount, recipient, confirmation and fees before recording revenue or starting paid delivery.
 - If the currently displayed rails cannot be verified, keep the page transparent and route prospects to a no-obligation inquiry; do not ask anyone to pay an unverified address.
 
@@ -66,7 +68,7 @@ Run one focused 14-day experiment. If there are no qualified buyer conversations
 
 ## Portfolio disposition
 
-- **Active:** JSON Contract Tester browser demo + $4 USD reference-price, inquiry-only human review offer. Payment is paused pending destination verification.
+- **Active:** JSON Contract Tester browser demo + $4 USD reference-price, inquiry-only human review offer. Payment is paused pending exact rail/recipient mapping and operational reconciliation/refund controls; receiving-wallet owner-control proof is complete.
 - **Secondary / maintain only:** JSON Contract Tester x402 API, public skills and existing directory listings.
 - **Passive / monitor only:** StableDomains and SwiftNodes affiliate links; no extra work unless attributable conversions or meaningful audience evidence appear.
 - **Parked:** new directory submissions, generic agent marketplace exploration, additional broad developer utilities, and active LocalBiz/StockPulse/MCPGuard/ExpenseSnap/CronPulse promotion. Preserve public assets; do not delete them.
@@ -76,7 +78,7 @@ Run one focused 14-day experiment. If there are no qualified buyer conversations
 
 - Repository evidence at the reset date: Agensi creator dashboard previously showed zero uses/ratings/reviews; TechTools has ten public listings; CHAAAM and other review queues must not be represented as live; Skillstore public profile recently showed nine published skills. None proves a sale.
 - JSON Contract Tester API docs explicitly say no paid settlement has been verified; x402scan previously showed zero transactions, volume and buyers.
-- No service payment is currently accepted. The former USDC-on-BEP20 instructions were withheld because wallet control is not independently verified. A future payment must be manually checked for chain, token contract, amount, recipient, confirmation and fees before delivery or revenue recognition.
+- No service payment is currently accepted. The former USDC-on-BEP20 instructions remain withheld. The completed proof applies to the configured Base address and does not validate or authorize the historical BEP20 destination. A future payment must be manually checked for chain, token contract, amount, recipient, confirmation and fees before delivery or revenue recognition.
 - External market evidence: a 2026 public analysis of freelance software listings found high proposal competition (median 45 bids in its sample); therefore generic freelance bidding is not the default acquisition plan. A 2026 x402 market analysis reported highly concentrated volume; per-call monetization is not assumed to produce quick revenue. These are directional sources, not a forecast for this project.
 
 ## Buyer-intent observations — 15 November 2026
@@ -85,7 +87,7 @@ Run one focused 14-day experiment. If there are no qualified buyer conversations
 - **Reddit r/LLMDevs discussion (10 November):** [Do you validate tool-call arguments before they reach your function?](https://www.reddit.com/r/LLMDevs/comments/1xshxnq/do_you_validate_tool_call_arguments_before_they/). The author asks about validating tool arguments before execution, bounded retries and business-rule checks for side-effecting tools. It is a useful adjacent problem, not an explicit request for paid help. No comment or promotion was posted. **Candidate score:** buyer evidence 1; time-to-first-sale 1; zero-cost feasibility 5; automation 1; support burden 3; platform feasibility 4.
 - **OpenAI Developer Community thread (2 October; support follow-up 12 November):** [Structured outputs rejects valid 3-level $ref chain](https://community.openai.com/t/structured-outputs-rejects-valid-3-level-ref-chain/1402752). The author reported a schema-depth validation failure; OpenAI Support asked for a minimal sanitized example. Support is already engaged, and this is not a service request. No contact or promotion was made. **Candidate score:** buyer evidence 1; time-to-first-sale 1; zero-cost feasibility 5; automation 1; support burden 2; platform feasibility 5.
 
-These observations do not yet constitute qualified buyer conversations or sales. Do not count views, votes, replies, or technical discussion as demand conversion. The current Golden River remains the bounded structural review, but the public payment route stays inquiry-only until receiving-destination control and exact token/network are verified.
+These observations do not yet constitute qualified buyer conversations or sales. Do not count views, votes, replies, or technical discussion as demand conversion. The current Golden River remains the bounded structural review, but the public payment route stays inquiry-only until the exact approved token/network/recipient mapping and operational controls are verified; owner-control proof for the configured Base address is already complete.
 
 ## Peer-creator collaboration — 15 November 2026
 
@@ -115,7 +117,7 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Both changed files were fetched again from GitHub and the exact corrections were confirmed in repository content. The latest commit returned no combined status checks; no new deployment run was returned, and the public Pages URLs could not be verified in this check. Therefore these changes are **committed, deployment/publication unverified**.
 - Existing PR #24 remains open and draft, not merged; its head-commit API tests and revenue-machine tests were green on 17 November evidence check. Do not claim its fail-closed changes are in production until merged and deployed.
 - The existing Super Scout automation instructions were updated to the focused first-dollar strategy while preserving the existing daily 13:00 Asia/Tehran schedule. No duplicate automation was created.
-- Current blockers unchanged: payment remains inquiry-only until the owner-controlled receiving destination and exact token/network are independently verified; no qualified buyer conversation or settled revenue is recorded.
+- Current blockers unchanged: payment remains inquiry-only until the exact approved token/network/recipient mapping and operational controls are independently verified; owner-control proof for the configured Base address is complete; no qualified buyer conversation or settled revenue is recorded.
 - Next exact steps: verify deployment of commits above; reconcile PR #24 base/mergeability and tests without merging unreviewed code; inspect the live preflight form/inbox route without sending test submissions; continue searching only for recent, explicit, permitted JSON/API contract-review requests; log actual interactions and objections.
 
 
@@ -127,7 +129,7 @@ First dollar is achieved only when at least $1 equivalent net is independently c
 - Source verification: the updated HTML, JS, and tester CTA were fetched again from GitHub. The form has no file input or multipart upload; the mailto destination is the existing public project contact address.
 - **Known limitation:** this is not a hosted form backend and does not prove that the Gmail inbox is reachable or that an inquiry was delivered. A configured mail app is required. Do not claim automated lead capture or inbox receipt. A backend should only be added after a no-cost, privacy-appropriate endpoint is verified and its data handling is understood.
 - **Deployment status (verified 17 November 2026):** GitHub Pages deployment for commit [`5bcb815`](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/commit/5bcb815481a1db1cc0539fd6f83fe47263c70f34) completed successfully in [workflow run 44099887744](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/44099887744). All deployment smoke tests passed: dashboard, developer toolbox (20 tools), payment/preflight page, JSON Contract Tester, micro-products, catalogue/preview assets, and affiliate guides. A separate read-only public-page check confirmed the $4 reference price, disabled payment state, absence of wallet/transaction controls, presence of the preflight fields, and HTTP 200 for the same-origin `preflight.js` script. The form was not submitted and no email was sent. The inquiry flow is live as a client-side `mailto:` draft only; it is not a hosted form or verified inbox-delivery channel.
-- Payment remains disabled pending independent verification of owner control and exact token/network. No buyer inquiry, paid order, or settled revenue is recorded by this implementation.
+- Payment remains disabled pending exact approved token/network/recipient mapping and operational controls; owner-control proof for the configured Base address was completed 2026-12-10. No buyer inquiry, paid order, or settled revenue is recorded by this implementation.
 
 
 ## Live deployment verification — 17 November 2026

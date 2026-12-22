@@ -293,3 +293,12 @@ These items are research context only. They do not count as qualified conversati
 - Funnel metrics unchanged: permission-qualified buyer requests 0; qualified conversations 0; genuine external preflight inquiries 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross settlement $0.00; independently verified net revenue $0.00; refunds/disputes 0. Research/listings, views, CI, and monitor activity are not sales.
 - Next: keep the existing offer and payment gates unchanged; continue only with fresh explicit, platform-permitted requests for a bounded JSON/API contract diagnostic. Await already-invited peer examples without repeated follow-up.
 
+
+
+## Documentation correction — 23 December 2026
+
+- Corrected the repository's current payment documentation to reflect that receiving-wallet owner-control proof for the configured Base address was completed through the official project page on 2026-12-10 using a personal-sign message only.
+- The proof did not authorize a payment, transfer USDC, approve a token, or establish customer settlement. It applies to the configured Base address; it does not validate the historical BEP20 destination.
+- Updated the payment security gate, Golden River SOP, revenue dashboard, and strategy summary so they no longer describe owner control as pending. Historical audit entries remain dated records of what was known or reported at those earlier review times and are superseded for current status by this correction.
+- Remaining independent gates are unchanged: verify the approved live receiver mapping and exact chain/token/recipient configuration without disclosing secrets; resolve the deployed-price discrepancy; replace or disable the manual assertion-only settlement path; test reconciliation/refunds; and keep the manual offer inquiry-only until all applicable gates pass.
+- No wallet, Worker, secret, payout, payment, or runtime configuration was changed. No transaction or payment was initiated.
