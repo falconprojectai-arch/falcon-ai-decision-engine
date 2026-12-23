@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 23 December 2026, 22:49 +0330 (repository, connected intake, public demand and deployment evidence)
+Last verified: 23 December 2026, 23:05 +0330 (repository, connected intake, public demand and deployed-page verification)
 
 ## First-dollar strategy
 
@@ -43,7 +43,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Settlement audit register | Expanded | Chain ID, explorer/block/finality, duplicate TxID, recipient fingerprint, verifier/time and refund evidence fields |
 | Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
-| Public deployment of latest HTML edits | **Partially verified** | Monitor #33 returned HTTP 200 for public product pages on 23 December. Pages deploy run #594 failed at artifact metadata retrieval despite a successful upload; retry attempt 2 is in progress. URL availability does not prove the latest source commit is deployed. |
+| Public deployment of latest HTML edits | **PASS** | GitHub Pages deploy run #596 on commit 3e738bf succeeded; all Chromium smoke tests passed, including the manual payment page and JSON Contract Tester. Latest source is deployed. |
 | Payment owner-control verification | **Completed** | Official project-page personal-sign proof for the configured Base receiving address completed 2026-12-10; no transfer, token approval, or payment was made |
 | x402 API payment route | **Technically enabled; commercially gated** | Worker config has `PAYMENTS_ENABLED=true`; source advertises $0.10 USDC/batch on Base and may issue an unpaid 402 challenge when receiver pinning passes. Owner-control proof is complete; exact live receiver/rail, provider/jurisdiction eligibility, settlement and refund controls remain separate gates. |
 | Deployed x402 API price | **Resolved: $0.10 USDC/batch** | Matches Worker source, x402 manifest and API README; older $0.005 strategy references are stale and superseded. |
@@ -56,7 +56,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 1. Resolve the potentially live x402 API route: recheck PAY_TO/PAY_TO_EXPECTED mapping and exact production rail without exposing secrets or sending funds. Owner-control proof is already complete; do not repeat it or describe it as payment/settlement evidence. Keep the API out of promotion and do not direct customers to it until the remaining gates pass.
 2. Verify provider/jurisdiction eligibility and exact production receiver/rail without exposing secrets or sending funds; price is now reconciled at $0.10 USDC/batch.
 3. Replace or disable the manual admin assertion-only settlement path; test independent reconciliation and refunds before any manual payment acceptance.
-4. Confirm the latest GitHub Pages deployment actually serves the updated landing and service pages.
+4. Pages deployment and current source smoke tests are verified by run #596; continue ordinary monitoring only.
 5. Acquire genuine opt-in buyer demand through relevant public requests; no unsolicited outreach or spam.
 
 ## Operating guardrails
@@ -166,3 +166,12 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - The current API price of $0.10 USDC is per JSON API request batch, while the Worker uses x402 exact payment. This is not PayAI's separate experimental x402 batch-settlement scheme.
 - PayAI's live supported list includes Base exact and an experimental Base v2 batch-settlement kind. Its public pricing page lists Base exact rates by transfer method, but the Worker manifest/OpenAPI does not identify the selected transfer method in the reviewed source, so no single facilitator fee is assigned to this integration.
 - PayAI Terms (last updated 4 November 2026) require compliance with applicable laws, screen payer and recipient addresses against OFAC SDN, state on-chain transfers are irreversible, and state PayAI's own service fees are non-refundable except where law requires. The Terms do not publish a country-by-country merchant eligibility list. This reinforces the need for written provider eligibility confirmation and a separate customer refund process.
+
+
+## Final deployment and intake verification — 23 December 2026 (19:35 UTC)
+
+- GitHub Pages deploy run #596 succeeded on commit 3e738bf79d51eb0829443f45826f7ca949d6f752. All Chromium smoke tests passed, including dashboard, developer toolbox, inquiry-only payment page, mobile admin console, JSON Contract Tester, micro-products and catalogue/affiliate pages.
+- Earlier run #595 deployed successfully but its payment-page smoke test failed on an obsolete assertion that expected old API checkout copy and links. Updated the smoke test to validate the current $4 inquiry-only page, absence of wallet/TxID/payment controls, and absence of payment.js/ledger.js script references. Run #596 passed. No payment feature was enabled.
+- Test Revenue Machine run #1489 passed on the same workflow-test commit.
+- Gmail inbox review for the last 24 hours returned four threads: two GitHub notifications, one Wix marketing email, and the sent PayAI inquiry; no external buyer message. PayAI response remains pending.
+- Activepieces intake remains ENABLED with the strict preflight-only filter. No real production customer event has occurred after publication; direct emails remain manual-review fallback. Register NEW count is zero; 53 non-buyer drafts were deleted and the seven-day draft count is zero.
