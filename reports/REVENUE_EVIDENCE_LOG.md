@@ -352,3 +352,12 @@ These items are research context only. They do not count as qualified conversati
 | [Scheduled Market Discovery — Run #139](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51414349245) | Generated 23 Dec 2026 19:05 UTC | 142 raw HN/Stack Overflow leads across JSON Schema, API validation, structured outputs, invalid JSON, MCP and FastAPI | All 142 explicitly unreviewed by the scanner; no automated comments or messages. | Research only; none counted as buyer or permission to contact. |
 
 No source in this ledger was an exact, recent, permission-qualified request for the bounded Golden River service. No public response, application, pitch, DM or outreach was sent.
+
+
+## Invited peer example reviewed — 17 December 2026
+
+- Source: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/issues/13#issuecomment-7823437615
+- Date: 2026-12-17T22:38:35Z.
+- Problem: after reordering a synthetic JSONL batch, the same wrong-type failure changed JUnit labels from sample-2 to sample-3 to sample-1. The peer suggested an optional fixture label outside the payload, preserved through JSON and JUnit exports.
+- Permission: public feedback on the already-invited tester review issue. The peer also suggested a broader blind check, but no new users were contacted and no follow-up was sent.
+- Response/outcome: the existing pointer diagnostics were confirmed useful; stable fixture identity remains an unimplemented bounded UX improvement. This is product feedback, not a buyer request, order or revenue.
