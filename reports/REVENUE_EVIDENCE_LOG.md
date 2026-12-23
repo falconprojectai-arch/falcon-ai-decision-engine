@@ -361,3 +361,14 @@ No source in this ledger was an exact, recent, permission-qualified request for 
 - Problem: after reordering a synthetic JSONL batch, the same wrong-type failure changed JUnit labels from sample-2 to sample-3 to sample-1. The peer suggested an optional fixture label outside the payload, preserved through JSON and JUnit exports.
 - Permission: public feedback on the already-invited tester review issue. The peer also suggested a broader blind check, but no new users were contacted and no follow-up was sent.
 - Response/outcome: the existing pointer diagnostics were confirmed useful; stable fixture identity remains an unimplemented bounded UX improvement. This is product feedback, not a buyer request, order or revenue.
+
+
+## Final deployment verification — 23 December 2026 (19:35 UTC)
+
+- The retry of Pages run #594 failed because rerunning the failed job created two artifacts named github-pages in the same workflow run. Do not rerun that attempt again.
+- Fresh Pages run #595 deployed the page but its payment smoke test failed at a stale assertion expecting the old sentence that the automated API was live at 0.10 USDC plus obsolete buyer-test/quickstart links. The page itself loaded and earlier safety assertions passed.
+- Updated .github/workflows/deploy-dashboard.yml to test the actual current inquiry-only page: $4 reference price, payments paused, separate API clearly excluded from the manual offer, no checkout/wallet/TxID/payment controls, preflight fields present, and no payment.js or ledger.js script references.
+- GitHub Pages run #596 succeeded on commit 3e738bf79d51eb0829443f45826f7ca949d6f752. Deployment and all Chromium smoke tests passed, including dashboard, developer toolbox, payment page, mobile admin console, JSON Contract Tester, micro-products, product catalogue and affiliate guides. This verifies the latest source deployment.
+- Test Revenue Machine run #1489 passed on the same commit.
+- Gmail inbox query for the last 24 hours returned four threads: two GitHub notifications, one Wix marketing email and the sent PayAI inquiry. No external buyer email or new preflight request was found. No PayAI reply was present.
+- Activepieces flow remains ENABLED with the strict preflight-only filter. No real production customer event after publication has been observed. All 57 register records remain non-buyer/internal-test entries; NEW count is zero. Fifty-two automated preflight acknowledgement drafts plus one obsolete peer-feedback draft were deleted; the seven-day draft count is zero. No message was sent.
