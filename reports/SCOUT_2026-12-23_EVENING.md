@@ -55,18 +55,19 @@ The already-invited tester's Issue #13 feedback remains a non-buyer product sign
 
 ## PayAI research
 Official public docs:
-- Base exact payments are listed for x402 v1 and v2.
-- Base v2 batch settlement is listed as experimental.
-- Pricing page states 1,000 free credits and $1 = 1,000 credits; displayed Base exact rates are $0.00130 (EIP-3009) and $0.00117 (Permit2) per payment.
-- The visible pricing table does not show a separate Base batch-settlement rate.
-- Public documentation reviewed does not state a merchant-country eligibility list.
-- Eligibility inquiry sent to info@payai.network on 22 December remains unanswered. Cc to legal@payai.network bounced with 550 5.1.1. No repeated follow-up sent.
+- Base exact payments are listed for x402 v1 and v2; Base v2 batch settlement is separately listed as experimental.
+- The Worker price of $0.10 USDC is per JSON API request batch; the Worker uses x402 exact payment. This is not the experimental x402 batch-settlement scheme.
+- Pricing page states 1,000 free credits and $1 = 1,000 credits; displayed Base exact rates are $0.00130 (EIP-3009) and $0.00117 (Permit2) per payment. The Worker manifest/OpenAPI reviewed does not identify which transfer method it selects, so no single facilitator fee is assigned to this integration.
+- PayAI Terms, last updated 4 November 2026, require compliance with applicable laws, screen payer/recipient addresses against OFAC SDN, say on-chain transfers are irreversible once submitted, and say PayAI's own service fees are non-refundable except where law requires. PayAI is non-custodial and does not provide fiat conversion or bank payouts.
+- Public Terms do not publish a country-by-country merchant eligibility list. The inquiry to info@payai.network sent 22 December remains unanswered; cc to legal@payai.network bounced with 550 5.1.1. No repeated follow-up sent.
 
 Sources:
 - https://facilitator.payai.network/supported
 - https://facilitator.payai.network/pricing
 - https://payai.network/about
 - https://facilitator.payai.network/about
+- https://payai.network/terms-of-service
+- https://payai.network/contact
 
 ## Payment safety
 Manual $4 page remains inquiry-only and explicitly says no order is accepted, no transfer/TxID is requested, and payments are paused. It does not load the legacy payment.js file and contains no transaction form. The separate x402 API may issue an unpaid 402 challenge, but exact live receiver/rail, provider/jurisdiction eligibility and independent reconciliation/refund controls remain uncleared.
