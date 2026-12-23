@@ -9,7 +9,7 @@ Date: 23 December 2026 (Asia/Tehran)
 - [x] Review connected Gmail and Activepieces intake/register.
 - [x] Classify buyer requests separately from research and platform noise.
 - [x] Record changes in dashboard and evidence log.
-- [ ] Verify that the retried GitHub Pages deployment completes and that the latest source content is live (retry still running at report time).
+- [x] Verify that the latest GitHub Pages deployment completes and the latest source content is live.
 
 ## Primary offer
 Golden River remains the only active first-dollar offer: one JSON Schema or documented JSON/API contract, up to 10 synthetic or redacted payloads, human-reviewed concise PASS/FAIL, exact mismatch paths and practical fixes. Reference price $4 USD, one-time. The service remains inquiry-only; no semantic truth, security audit, full JSON Schema certification, production-correctness or automated SaaS guarantee.
@@ -51,7 +51,7 @@ The already-invited tester's Issue #13 feedback remains a non-buyer product sign
 - Browser export tests #30: PASS.
 - Worker deployment #143: PASS.
 - Production Monitor #33: PASS. It checked health, OpenAPI, orders DB, admin auth rejection, x402 manifests, unpaid 402 challenge and public product-page HTTP 200. No wallet connection, signature or payment occurred.
-- GitHub Pages deploy run #594 failed after artifact upload because the deploy action could not retrieve artifact metadata. The failed job was retried; attempt 2 was still in progress at report time. Public URLs responded in Monitor #33, but that does not prove latest source-version parity.
+- Pages run #594 retry failed because two github-pages artifacts were found in the same run. Fresh Pages run #595 deployed but its payment smoke test failed on obsolete copy/link assertions. Updated the workflow smoke test to match the current inquiry-only page and absence of payment controls. Pages run #596 then succeeded on commit 3e738bf79d51eb0829443f45826f7ca949d6f752; all Chromium smoke tests passed, including payment page and JSON Contract Tester.
 
 ## PayAI research
 Official public docs:
@@ -113,3 +113,11 @@ No exact, recent, permission-qualified Golden River buyer was verified. No appli
 - Problem: after reordering a synthetic JSONL batch, the same wrong-type failure changed JUnit labels from sample-2 to sample-3 to sample-1. The peer suggested an optional fixture label outside the payload, preserved through JSON and JUnit exports.
 - Permission: public feedback on the already-invited tester review issue. The peer also suggested a broader blind check, but no new users were contacted and no follow-up was sent.
 - Response/outcome: the existing pointer diagnostics were confirmed useful; stable fixture identity remains an unimplemented bounded UX improvement. This is product feedback, not a buyer request, order or revenue.
+
+
+## Final checks — 23 December 2026
+
+- Latest GitHub Pages deploy run #596 is PASS. Public deployment and all Chromium smoke tests passed on commit 3e738bf79d51eb0829443f45826f7ca949d6f752. The payment-page smoke test now checks the inquiry-only offer and absence of wallet/TxID/payment controls instead of obsolete checkout copy.
+- Test Revenue Machine run #1489 passed on the same commit.
+- Gmail last-24-hour inbox search returned four threads, all non-buyer: two GitHub notifications, one Wix marketing email and the sent PayAI inquiry. No new customer inquiry or PayAI response.
+- Activepieces intake remains enabled with the exact preflight-form filter. No real post-publication customer event yet; manual inbox review remains the fallback. All 57 records are non-buyer/internal-test entries; NEW count zero. All 53 non-buyer drafts were deleted; zero drafts remain in the last 7 days.
