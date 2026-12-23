@@ -330,3 +330,12 @@ These items are research context only. They do not count as qualified conversati
 - Manual $4 service page source (products/dev-agent-toolbox/payment.html) still says payments paused, no order accepted, no transfer or transaction hash, and inquiry only. The page does not load payment.js; no transaction form or payment instructions are present. Separate API page and OpenAPI say x402 is technically configured at $0.10 USDC/batch on Base and may expose an unpaid 402 challenge. This is distinct from the manual offer and is not commercially cleared.
 - No wallet, Worker secret, network, payout, processor, or payment configuration changed. No transfer, signature, top-up, payment request, test payment, or customer data was used.
 - Funnel: relevant public buyer requests with permission 0; qualified conversations 0; genuine external inquiries 0; orders 0; completed work 0; independently verified gross and net revenue $0.00.
+
+
+## PayAI Terms review — 23 December 2026 (follow-up)
+
+- Clarification: the Worker price of $0.10 USDC is per JSON API request batch; the Worker uses x402 exact payment. This must not be confused with PayAI's separate experimental x402 batch-settlement scheme.
+- PayAI's current supported endpoint lists Base exact and an experimental Base v2 batch-settlement kind. The pricing page shows Base exact rates by transfer method, but the reviewed Worker manifest/OpenAPI does not expose which transfer method is selected, so no single facilitator fee has been assigned to this integration.
+- PayAI Terms of Service, last updated 4 November 2026, require customers to comply with applicable laws; PayAI screens payer and recipient addresses against OFAC SDN and refuses listed addresses; on-chain transactions are final/irreversible once submitted; PayAI's own service fees are non-refundable except as required by law. PayAI describes itself as non-custodial and does not provide fiat conversion or bank payouts. The Terms do not publish a country-by-country merchant eligibility list.
+- These public terms do not establish that this merchant is eligible in any specific jurisdiction. The unanswered info@payai.network inquiry remains the only current provider-specific clarification; no repeat contact was made.
+- Sources: https://payai.network/terms-of-service ; https://payai.network/contact ; https://facilitator.payai.network/supported ; https://facilitator.payai.network/pricing .
