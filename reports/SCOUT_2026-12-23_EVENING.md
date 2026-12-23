@@ -91,3 +91,16 @@ No wallet, Worker secret, network, payout, processor or payment setting changed.
 3. Verify exact live receiver/rail through safe non-transfer means without exposing secrets.
 4. Complete independent settlement/reconciliation/refund controls before any customer payment.
 5. Continue only with explicit, platform-permitted JSON/API contract debugging requests. Keep the $4 service inquiry-only.
+
+
+## Public source ledger
+
+| Source | Date / status | Problem | Permission / action | Outcome |
+|---|---|---|---|---|
+| [Upwork AI Apps backend repair](https://www.upwork.com/freelance-jobs/apply/Need-full-stack-developer-fix-Apps-backend_~022126021317959894890/) | Posted about 4 weeks before 23 Dec; $20 fixed | Gemini API and JSON parsing plus invoice/tax fixes | Proposal required; no application or message sent | Adjacent, too broad |
+| [Freelancer product catalog manager](https://www.freelancer.com/projects/docker/build-dockerized-product-catalog-manager) | Posted 7 days before 23 Dec; $250–750; in progress | JSON import preview, SKU validation, rollback | Already in progress; no response | Adjacent, not a contract diagnostic |
+| [Freelancer AI document extraction platform](https://www.freelancer.com/projects/optical-character-recognition/build-document-extraction-review) | Posted 8 days before 23 Dec; $5,000–10,000; closed | OCR/AI extraction to JSON Schema with human review | Closed; no response | Not qualified |
+| [Daily public demand scout #50](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/issues/50) | Generated 23 Dec 15:52 UTC; 14-day scan | Stack Overflow JSON Schema/OpenAPI/Webhook/API testing tags | No qualifying unanswered technical pain signals; no comment | No permitted response opportunity |
+| [Market Discovery #139](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51414349245) | Generated 23 Dec 19:05 UTC | 142 raw public leads, all unreviewed | No automated contact | Research only |
+
+No exact, recent, permission-qualified Golden River buyer was verified. No application, comment, pitch, DM or outreach was sent.
