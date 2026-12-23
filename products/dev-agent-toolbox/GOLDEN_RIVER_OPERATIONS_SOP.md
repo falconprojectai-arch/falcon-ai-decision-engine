@@ -16,7 +16,7 @@ It is not a full JSON Schema certification, security audit, factual-truth guaran
 
 1. Prospect uses the free preflight form on the public product page.
 2. Form opens an email draft to the service inbox; the prospect must review and send it.
-3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact service inbox recipient with no subject restriction; the operator must still monitor/search the primary Gmail inbox manually as a fallback.
+3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact service inbox recipient. Its automated path accepts only the explicit `Free JSON contract preflight request` subject (or the documented `JSON Contract Tester - ...` variant) plus both `Contact email` and `Problem summary` fields. All other inbox messages are ignored by automation. The operator must still monitor/search the primary Gmail inbox manually as a fallback for direct human inquiries.
 4. The flow excludes known internal/test mailboxes, extracts the contact address and short issue summary, and only continues for a valid external contact address.
 5. The flow inserts a row into the internal Activepieces table **Golden River Inquiry and Order Register**, then creates an acknowledgement draft. It does not send an email automatically.
 6. Operator reviews the original message and register. A preflight request is an inquiry, not an accepted order.
