@@ -141,7 +141,7 @@ test('rejects a payer that is identical to the pinned receiver before facilitato
   assert.equal((await response.json()).code, 'self_payment_not_allowed');
 });
 
-test('admin order cannot be marked paid when receipt does not match the verified rail', async () => {
+test('admin order cannot be marked paid through operator assertions', async () => {
   const token = 'x'.repeat(40);
   const updates = [];
   const db = {
@@ -175,9 +175,9 @@ test('admin order cannot be marked paid when receipt does not match the verified
     })
   });
   const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
-  assert.equal(response.status, 422);
-  assert.match((await response.json()).error, /exact verified network/);
-  assert.equal(updates.length, 0, 'no paid status update may reach D1 while the rail is unverified');
+  assert.equal(response.status, 409);
+  assert.match((await response.json()).error, /Manual paid status is disabled/);
+  assert.equal(updates.length, 0, 'manual paid assertions must never reach D1');
 });
 
 test('manual admin API cannot assert the automatic chain-verified status', async () => {
