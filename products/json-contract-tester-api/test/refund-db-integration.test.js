@@ -162,6 +162,65 @@ test('sequential partial refunds remain partial until cumulative verified amount
   } finally { sqlite.close(); }
 });
 
+test('database rejects cumulative refund tranches that exceed the remaining verified settlement', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite, { approvalId: 'approval_223456', amount: '60000' });
+    insertApproval(sqlite, { approvalId: 'approval_323456', amount: '50000' });
+    markRefundPending(sqlite);
+    sqlite.prepare("UPDATE orders SET status='refund_recording' WHERE id='order-1'").run();
+    const insertEvidence = (approvalId, txHash, amount) => sqlite.prepare(`INSERT INTO verified_refunds
+      (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,
+       amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        'refund-' + approvalId, approvalId, 'order-1', 'eip155:8453', TOKEN,
+        txHash, RECEIVER, DESTINATION, amount, '501', 12, '["a","b"]', '{}',
+        '2026-12-25T12:00:00.000Z'
+      );
+    insertEvidence('approval_223456', REFUND_HASH, '60000');
+    assert.throws(
+      () => insertEvidence('approval_323456', '0x' + 'b'.repeat(64), '50000'),
+      /verified refund must match pending order/
+    );
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 1);
+  } finally { sqlite.close(); }
+});
+
+test('database requires cumulative exact amount and the latest tranche audit before full refund finalization', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite);
+    markRefundPending(sqlite);
+    sqlite.prepare("UPDATE orders SET status='refund_recording' WHERE id='order-1'").run();
+    sqlite.prepare(`INSERT INTO verified_refunds
+      (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,
+       amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        'refund-1', 'approval_123456', 'order-1', 'eip155:8453', TOKEN,
+        REFUND_HASH, RECEIVER, DESTINATION, '50000', '501', 12,
+        '["a","b"]', '{}', '2026-12-25T12:00:00.000Z'
+      );
+    const details = JSON.stringify({
+      refund_id: 'refund-1', approval_id: 'approval_123456',
+      tx_hash: REFUND_HASH, amount_base_units: '50000', destination: DESTINATION
+    });
+    sqlite.prepare(`INSERT INTO order_events
+      (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at)
+      VALUES (?,?,?,?,?,?,?,?)`).run(
+        'event-1', 'order-1', 'refund_chain_verified', 'refund_recording',
+        'partial_refunded', 'refund_reconciler', details, '2026-12-25T12:00:00.000Z'
+      );
+    assert.throws(
+      () => sqlite.prepare("UPDATE orders SET status='refunded' WHERE id='order-1'").run(),
+      /refund finalization requires verified evidence and audit event/
+    );
+    sqlite.prepare("UPDATE orders SET status='partial_refunded' WHERE id='order-1'").run();
+    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'partial_refunded');
+  } finally { sqlite.close(); }
+});
+
 test('approval trigger rejects non-verified orders and settlement-hash mismatches', () => {
   const { sqlite } = setup();
   try {
