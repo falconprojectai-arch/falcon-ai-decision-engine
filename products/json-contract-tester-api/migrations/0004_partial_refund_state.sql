@@ -41,7 +41,7 @@ WHEN OLD.status = 'refund_recording'
     )
   )
 BEGIN
-  SELECT RAISE(ABORT, 'refund finalization requires matching verified evidence and audit event');
+  SELECT RAISE(ABORT, 'refund finalization requires verified evidence and audit event');
 END;
 
 -- A partial refund is a verified terminal event for that tranche, not for the
