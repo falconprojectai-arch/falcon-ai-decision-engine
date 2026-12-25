@@ -211,3 +211,12 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Admin refund action is now intent-only: `paid_chain_verified` → `refund_pending`; response is `pending_unverified`. Supplied refund TxID/amount/recipient are not persisted. Refund-pending orders are locked; `refunded` remains disabled.
 - This does not implement outgoing refund verification or payment readiness. Next design gate: exact Base native-USDC outgoing Transfer verification tied to original settlement, explicitly approved refund amount/destination, successful receipt, confirmations, duplicate-TxID prevention, and fee accounting. Partial refunds/cumulative caps must be explicit.
 - No payment/refund activity or financial configuration change occurred. Funnel remains zero and independently verified net revenue remains $0.00.
+
+
+## Evening scout — 25 December 2026
+
+- No new qualifying public buyer request, genuine preflight inquiry, paid inquiry, order, completed review or verified settlement found. Current funnel remains zero through net revenue ($0.00).
+- The invited peer's synthetic examples arrived on issue #13 on 17 December. They identified positional JUnit testcase names as a usability limitation after input reordering; fixture labels are not implemented. Feedback is not a buyer lead. No follow-up was sent.
+- Activepieces Golden River Operations now validates as 2 enabled flows and 1 table with no issues. Register: 57 rows, all declined, all NOT_AN_ORDER and NOT_REQUESTED; latest records are automated noise, not buyers. Exact preflight-subject inbox search returned no new message; no owner-approved delivery command found.
+- Latest CI: Test Revenue Machine run 1551 passed on main. Product-code commit `c9e2fc4` also passed Worker deployment, API tests and Pages deployment run 638; payment-page and deployed-product Chromium smoke tests passed. Public-page direct retrieval was inaccessible in this run.
+- Manual payment gate remains closed; exact rail mapping, provider/jurisdiction, independent reconciliation and operational refund controls remain incomplete. x402 stays maintenance-only. No financial or production settings changed.
