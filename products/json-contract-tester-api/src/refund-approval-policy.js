@@ -86,7 +86,7 @@ export function buildRefundApproval({
       amount_base_units: amount.toString(),
       destination: destination.toLowerCase(),
       reason: reason.trim(),
-      requested_by: requestedBy.subject,
+      requesting_actor: requestedBy.subject,
       approving_actor: approvedBy.subject,
       approved_at: timestamp,
       partial_refunds_allowed: partialRefundsAllowed ? 1 : 0,
