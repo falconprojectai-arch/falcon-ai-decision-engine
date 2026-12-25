@@ -125,3 +125,39 @@ test('records only a synthetic independently verified refund through one D1 batc
   assert.match(prepared[1].sql, /INSERT INTO order_events/);
   assert.match(prepared[2].sql, /UPDATE orders SET status = 'refunded'/);
 });
+
+
+test('rejects a partial amount unless the immutable approval explicitly permits it', async () => {
+  const order = {
+    id: 'order-1', status: 'refund_pending', network: 'eip155:8453',
+    token_contract: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    tx_hash: '0x' + 'd'.repeat(64),
+    recipient: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    payer_address: '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    received_amount_usdc: '0.10'
+  };
+  const approval = {
+    approval_id: 'approval-1', order_id: 'order-1',
+    original_settlement_tx_hash: order.tx_hash,
+    amount_base_units: '50000',
+    destination: order.payer_address,
+    approving_actor: 'operator-1',
+    approved_at: '2026-12-25T10:00:00.000Z',
+    partial_refunds_allowed: 0
+  };
+  const db = {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        first: async () => sql.includes('FROM orders') ? order : approval,
+        all: async () => ({ results: [] })
+      };
+    },
+    batch: async () => { throw new Error('writes must not happen'); }
+  };
+  const result = await reconcileAndRecordRefund({
+    db, orderId: 'order-1', approvalId: 'approval-1',
+    txHash: '0x' + 'c'.repeat(64)
+  });
+  assert.deepEqual(result, { recorded: false, reason: 'partial_refund_not_explicitly_allowed' });
+});
