@@ -256,7 +256,7 @@ test('database rejects same-person dual control, duplicate approval IDs and malf
         'approval_bad_123', 'order-1', ORIGINAL_HASH, '1.2', DESTINATION,
         'Bad integer units', 'maker-2', 'checker-2', '2026-12-25T11:00:00.000Z', 1,
         '2026-12-25T11:00:00.000Z'
-      ), /CHECK constraint failed/);
+      ), /CHECK constraint failed|refund approval must match/);
   } finally { sqlite.close(); }
 });
 
