@@ -25,11 +25,11 @@ CREATE TABLE IF NOT EXISTS refund_approvals (
   reason TEXT NOT NULL CHECK (length(trim(reason)) > 0),
   requesting_actor TEXT NOT NULL CHECK (length(trim(requesting_actor)) > 0),
   approving_actor TEXT NOT NULL CHECK (length(trim(approving_actor)) > 0),
-  CHECK (requesting_actor <> approving_actor),
   approved_at TEXT NOT NULL CHECK (length(trim(approved_at)) > 0),
   partial_refunds_allowed INTEGER NOT NULL DEFAULT 0
     CHECK (partial_refunds_allowed IN (0, 1)),
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  CHECK (requesting_actor <> approving_actor)
 );
 
 CREATE INDEX IF NOT EXISTS idx_refund_approvals_order
