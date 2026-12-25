@@ -59,3 +59,69 @@ test('refuses to reconcile without a valid original Base settlement record', asy
   });
   assert.deepEqual(result, { recorded: false, reason: 'original_settlement_configuration_invalid' });
 });
+
+
+test('records only a synthetic independently verified refund through one D1 batch', async () => {
+  const receiver = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const payer = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  const originalHash = '0x' + 'd'.repeat(64);
+  const refundHash = '0x' + 'c'.repeat(64);
+  const token = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+  const transferTopic = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  const topicAddress = value => '0x' + value.slice(2).padStart(64, '0');
+  const txReceipt = {
+    transactionHash: refundHash,
+    status: '0x1',
+    blockNumber: '0x1f5',
+    logs: [{
+      address: token,
+      topics: [transferTopic, topicAddress(receiver), topicAddress(payer)],
+      data: '0x' + BigInt(50000).toString(16).padStart(64, '0')
+    }]
+  };
+  const order = {
+    id: 'order-1', status: 'refund_pending', network: 'eip155:8453',
+    token_contract: token, tx_hash: originalHash, recipient: receiver,
+    payer_address: payer, received_amount_usdc: '0.10'
+  };
+  const approval = {
+    approval_id: 'approval-1', order_id: 'order-1',
+    original_settlement_tx_hash: originalHash, amount_base_units: '50000',
+    destination: payer, approving_actor: 'operator-1',
+    approved_at: '2026-12-25T10:00:00.000Z'
+  };
+  const prepared = [];
+  const db = {
+    prepare(sql) {
+      return {
+        sql,
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        first: async () => sql.includes('FROM orders') ? order : approval,
+        all: async () => ({ results: [] })
+      };
+    },
+    async batch(statements) {
+      prepared.push(...statements);
+      return [{ success: true }, { success: true }, { success: true, meta: { changes: 1 } }];
+    }
+  };
+  const provider = sourceId => ({
+    sourceId,
+    getChainId: async () => 8453,
+    getBlockNumber: async () => 0x200n,
+    getTransactionReceipt: async () => txReceipt
+  });
+  const result = await reconcileAndRecordRefund({
+    db, orderId: 'order-1', approvalId: 'approval-1', txHash: refundHash,
+    sourceA: provider('provider-a'), sourceB: provider('provider-b'),
+    now: () => '2026-12-25T12:00:00.000Z'
+  });
+  assert.equal(result.recorded, true);
+  assert.equal(result.status, 'refunded');
+  assert.equal(result.evidence.amountBaseUnits, '50000');
+  assert.equal(prepared.length, 3);
+  assert.match(prepared[0].sql, /INSERT INTO verified_refunds/);
+  assert.match(prepared[1].sql, /INSERT INTO order_events/);
+  assert.match(prepared[2].sql, /UPDATE orders SET status = 'refunded'/);
+});
