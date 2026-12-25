@@ -23,7 +23,7 @@ function makeToken(overrides = {}, key = privateKey, headerOverrides = {}) {
   const claims = {
     iss: ISSUER, aud: AUDIENCE, sub: 'operator-maker',
     iat: NOW - 30, auth_time: NOW - 30, exp: NOW + 300,
-    nbf: NOW - 30, amr: ['pwd', 'mfa'], email: 'operator@example.test',
+    nbf: NOW - 30, amr: ['pwd', 'otp'], email: 'operator@example.test',
     ...overrides
   };
   const input = b64url(header) + '.' + b64url(claims);
@@ -73,7 +73,8 @@ test('rejects stale, future and missing MFA authentication evidence', async () =
   assert.equal((await verify(makeToken({ auth_time: NOW + 120 }))).reason, 'recent_mfa_authentication_required');
   assert.equal((await verify(makeToken({ auth_time: undefined }))).reason, 'recent_mfa_authentication_required');
   assert.equal((await verify(makeToken({ amr: ['pwd'] }))).reason, 'mfa_claim_required');
-  assert.equal((await verify(makeToken({ amr: 'mfa' }))).reason, 'mfa_claim_required');
+  assert.equal((await verify(makeToken({ amr: 'otp' }))).reason, 'mfa_claim_required');
+  assert.equal((await verify(makeToken({ amr: ['pwd', 'sms'] }))).reason, 'mfa_claim_required');
 });
 
 test('rejects subjects outside the two-person allowlist and invalid bearer input', async () => {
@@ -94,4 +95,25 @@ test('rejects non-RSA signing keys and unsupported JWT algorithms', async () => 
   assert.equal((await verify(makeToken(), { fetchImpl: fetchJwks([ecKey]) })).reason, 'signing_key_rejected');
   assert.equal((await verify(makeToken({}, privateKey, { alg: 'HS256' }))).reason, 'jwt_header_rejected');
   assert.equal((await verify(makeToken({}, privateKey, { alg: 'none' }))).reason, 'jwt_header_rejected');
+});
+
+test('accepts Cloudflare custom OIDC auth_time and AMR claims nested in oidc_fields', async () => {
+  const result = await verify(makeToken({
+    auth_time: undefined,
+    amr: undefined,
+    oidc_fields: { auth_time: NOW - 20, amr: ['pwd', 'hwk'] }
+  }));
+  assert.equal(result.authenticated, true);
+  assert.equal(result.identity.authTime, new Date((NOW - 20) * 1000).toISOString());
+});
+
+test('rejects custom OIDC MFA claims that are stale or use unsupported methods', async () => {
+  assert.equal((await verify(makeToken({
+    auth_time: undefined, amr: undefined,
+    oidc_fields: { auth_time: NOW - 601, amr: ['pwd', 'otp'] }
+  }))).reason, 'recent_mfa_authentication_required');
+  assert.equal((await verify(makeToken({
+    auth_time: undefined, amr: undefined,
+    oidc_fields: { auth_time: NOW - 10, amr: ['pwd', 'sms'] }
+  }))).reason, 'mfa_claim_required');
 });
