@@ -1,8 +1,8 @@
 import { verifyAccessOperatorToken } from './operator-jwt-auth.js';
 
 /**
- * Verify the current HTTP request using only Cloudflare's injected assertion.
- * Never accept actor IDs or a legacy shared admin token from request data.
+ * Authenticate the current HTTP request only from Cloudflare's injected
+ * assertion. No Authorization fallback, shared admin token, or body identity.
  */
 export async function authenticateOperatorRequest({
   headers, env, nowSeconds, fetchImpl, cryptoImpl
@@ -11,12 +11,7 @@ export async function authenticateOperatorRequest({
   return verifyAccessOperatorToken({ headers, env, nowSeconds, fetchImpl, cryptoImpl });
 }
 
-/**
- * Compare the immutable requester subject stored with the pending approval
- * against the independently authenticated subject on the later approval request.
- * requesterSubject must come from the server-side approval row, never request JSON.
- */
-export function authorizeMakerCheckerApproval({ requesterSubject, approverIdentity } = {}) {
+function comparePersistedMakerWithVerifiedChecker(requesterSubject, approverIdentity) {
   if (typeof requesterSubject !== 'string' || !requesterSubject.trim() ||
       !approverIdentity || approverIdentity.verified !== true ||
       approverIdentity.authLevel !== 'mfa' ||
@@ -34,4 +29,19 @@ export function authorizeMakerCheckerApproval({ requesterSubject, approverIdenti
     requestingActor: requesterSubject,
     approvingActor: approverIdentity.subject
   };
+}
+
+/**
+ * Approval-boundary API: requesterSubject must be read from the immutable
+ * server-side approval row; approver identity is always cryptographically
+ * verified from this separate approval HTTP request.
+ */
+export async function authorizeMakerCheckerApprovalRequest({
+  requesterSubject, headers, env, nowSeconds, fetchImpl, cryptoImpl
+} = {}) {
+  const result = await authenticateOperatorRequest({ headers, env, nowSeconds, fetchImpl, cryptoImpl });
+  if (!result.authenticated) {
+    return { allowed: false, reason: 'operator_authentication_failed', authReason: result.reason };
+  }
+  return comparePersistedMakerWithVerifiedChecker(requesterSubject, result.identity);
 }
