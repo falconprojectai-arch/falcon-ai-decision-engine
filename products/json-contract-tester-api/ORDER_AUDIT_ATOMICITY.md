@@ -80,3 +80,5 @@ JavaScript BigInt before its atomic D1 batch.
 The database-level same-person approval guard can reject the insert before the
 table CHECK constraint runs. The regression assertion accepts either rejection
 path; both fail closed. No application behavior was weakened.
+
+The expanded SQL regression matrix also checks the database-level rejection of malformed base-unit values before the table CHECK constraint; the test accepts either fail-closed rejection path.
