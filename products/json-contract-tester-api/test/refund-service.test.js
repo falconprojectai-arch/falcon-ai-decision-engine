@@ -135,7 +135,7 @@ test('rejects a partial amount unless the immutable approval explicitly permits 
     tx_hash: '0x' + 'd'.repeat(64),
     recipient: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     payer_address: '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    received_amount_usdc: '0.10'
+    received_amount_usdc: '0.10', original_settlement_amount_base_units: '100000'
   };
   const approval = {
     approval_id: 'approval-1', order_id: 'order-1',
