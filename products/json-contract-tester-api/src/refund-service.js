@@ -126,6 +126,9 @@ export async function reconcileAndRecordRefund({
   if (!checked.verified) return fail(checked.reason);
 
   const evidence = checked.evidence;
+  const finalStatus = BigInt(priorUnits) + BigInt(evidence.amountBaseUnits) === BigInt(originalUnits)
+    ? 'refunded'
+    : 'partial_refunded';
   const timestamp = now();
   const refundId = crypto.randomUUID();
   const eventId = crypto.randomUUID();
@@ -157,12 +160,12 @@ export async function reconcileAndRecordRefund({
     db.prepare(
       "INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?)"
     ).bind(
-      eventId, orderId, 'refund_chain_verified', 'refund_recording', 'refunded',
+      eventId, orderId, 'refund_chain_verified', 'refund_recording', finalStatus,
       'refund_reconciler', JSON.stringify(details), timestamp, refundId, orderId
     ),
     db.prepare(
-      "UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ? AND status = 'refund_recording' AND EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?) AND EXISTS (SELECT 1 FROM order_events WHERE event_id = ? AND order_id = ?)"
-    ).bind(timestamp, orderId, refundId, orderId, eventId, orderId)
+      "UPDATE orders SET status = ?, updated_at = ? WHERE id = ? AND status = 'refund_recording' AND EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?) AND EXISTS (SELECT 1 FROM order_events WHERE event_id = ? AND order_id = ?)"
+    ).bind(finalStatus, timestamp, orderId, refundId, orderId, eventId, orderId)
   ]);
 
   const changes = Array.isArray(results)
@@ -179,5 +182,5 @@ export async function reconcileAndRecordRefund({
     // The SQL finalization trigger rejects partial evidence/audit writes.
     throw new Error('refund_recording_transaction_incomplete');
   }
-  return { recorded: true, status: 'refunded', refundId, evidence };
+  return { recorded: true, status: finalStatus, refundId, evidence };
 }
