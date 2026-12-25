@@ -22,9 +22,9 @@ CREATE TABLE IF NOT EXISTS refund_approvals (
     AND lower(substr(destination, 1, 2)) = '0x'
     AND lower(substr(destination, 3)) NOT GLOB '*[^0-9a-f]*'
   ),
-  reason TEXT NOT NULL,
-  approving_actor TEXT NOT NULL,
-  approved_at TEXT NOT NULL,
+  reason TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+  approving_actor TEXT NOT NULL CHECK (length(trim(approving_actor)) > 0),
+  approved_at TEXT NOT NULL CHECK (length(trim(approved_at)) > 0),
   partial_refunds_allowed INTEGER NOT NULL DEFAULT 0
     CHECK (partial_refunds_allowed IN (0, 1)),
   created_at TEXT NOT NULL
