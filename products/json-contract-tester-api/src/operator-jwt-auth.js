@@ -62,7 +62,8 @@ export async function verifyAccessOperatorToken({
     return { authenticated: false, reason: 'jwt_malformed' };
   }
   if (!header || header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid ||
-      (header.typ !== undefined && header.typ !== 'JWT')) {
+      (header.typ !== undefined && header.typ !== 'JWT') ||
+      (header.crit !== undefined && (!Array.isArray(header.crit) || header.crit.length > 0))) {
     return { authenticated: false, reason: 'jwt_header_rejected' };
   }
 
@@ -78,8 +79,9 @@ export async function verifyAccessOperatorToken({
   const matches = jwks.keys.filter(key => key?.kid === header.kid);
   if (matches.length !== 1) return { authenticated: false, reason: 'signing_key_not_found_or_ambiguous' };
   const jwk = matches[0];
-  if (jwk.kty !== 'RSA' || (jwk.use && jwk.use !== 'sig') ||
-      (jwk.alg && jwk.alg !== 'RS256') || jwk.key_ops && !jwk.key_ops.includes('verify')) {
+  if (jwk.kty !== 'RSA' || typeof jwk.n !== 'string' || decodeBytes(jwk.n).length < 256 ||
+      (jwk.use && jwk.use !== 'sig') || (jwk.alg && jwk.alg !== 'RS256') ||
+      jwk.key_ops && !jwk.key_ops.includes('verify')) {
     return { authenticated: false, reason: 'signing_key_rejected' };
   }
 
