@@ -49,7 +49,7 @@ export function buildRefundApproval({
       String(order.token_contract || '').toLowerCase() !== '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' ||
       !HASH_RE.test(String(order.tx_hash || '')) ||
       !ADDRESS_RE.test(String(order.recipient || '')) ||
-      !/^(?:0|[1-9][0-9]*)$/.test(String(order.received_amount_base_units || ''))) {
+      !usdcToBaseUnits(String(order.received_amount_usdc || ''))) {
     return fail('original_settlement_not_eligible');
   }
   if (typeof approvalId !== 'string' || !/^[a-zA-Z0-9_-]{12,100}$/.test(approvalId)) {
