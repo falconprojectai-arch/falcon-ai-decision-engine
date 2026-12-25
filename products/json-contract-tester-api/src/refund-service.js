@@ -11,7 +11,7 @@ export function usdcToBaseUnits(value) {
   const [whole, fraction = ''] = value.split('.');
   try {
     const units = BigInt(whole) * 1000000n + BigInt((fraction + '000000').slice(0, 6));
-    return units > 0n ? units.toString() : null;
+    return units > 0n && units.toString().length <= 18 ? units.toString() : null;
   } catch {
     return null;
   }
@@ -55,7 +55,9 @@ export async function reconcileAndRecordRefund({
     return fail('original_settlement_evidence_invalid');
   }
   const originalUnits = usdcToBaseUnits(String(order.received_amount_usdc || ''));
-  if (!originalUnits) return fail('original_settlement_amount_invalid');
+  if (!originalUnits || String(order.original_settlement_amount_base_units || '') !== originalUnits) {
+    return fail('original_settlement_amount_invalid');
+  }
 
   const approvalRow = await db.prepare(
     'SELECT * FROM refund_approvals WHERE approval_id = ? AND order_id = ?'
@@ -81,7 +83,10 @@ export async function reconcileAndRecordRefund({
       }
       priorUnits += BigInt(item.amountBaseUnits);
     }
-    const approvedUnits = BigInt(String(approvalRow.amount_base_units));
+    if (typeof approvalRow.amount_base_units !== 'string' || !/^[1-9]\\d{0,17}$/.test(approvalRow.amount_base_units)) {
+      return fail('refund_approval_amount_invalid');
+    }
+    const approvedUnits = BigInt(approvalRow.amount_base_units);
     const remainingUnits = BigInt(originalUnits) - priorUnits;
     if (approvedUnits <= 0n || remainingUnits <= 0n || approvedUnits > remainingUnits) {
       return fail('refund_approval_amount_exceeds_remaining_settlement');
