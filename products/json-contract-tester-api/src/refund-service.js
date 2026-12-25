@@ -69,6 +69,30 @@ export async function reconcileAndRecordRefund({
     'SELECT tx_hash FROM verified_refunds'
   ).all();
 
+  const priorRefunds = (priorResult?.results || []).map(row => ({
+    txHash: row.tx_hash,
+    amountBaseUnits: row.amount_base_units
+  }));
+  let priorUnits = 0n;
+  try {
+    for (const item of priorRefunds) {
+      if (typeof item.amountBaseUnits !== 'string' || !/^\\d+$/.test(item.amountBaseUnits)) {
+        return fail('refund_history_invalid');
+      }
+      priorUnits += BigInt(item.amountBaseUnits);
+    }
+    const approvedUnits = BigInt(String(approvalRow.amount_base_units));
+    const remainingUnits = BigInt(originalUnits) - priorUnits;
+    if (approvedUnits <= 0n || remainingUnits <= 0n || approvedUnits > remainingUnits) {
+      return fail('refund_approval_amount_exceeds_remaining_settlement');
+    }
+    if (Number(approvalRow.partial_refunds_allowed || 0) !== 1 && approvedUnits !== remainingUnits) {
+      return fail('partial_refund_not_explicitly_allowed');
+    }
+  } catch {
+    return fail('refund_approval_amount_invalid');
+  }
+
   const approval = {
     status: 'approved',
     approvalId: approvalRow.approval_id,
@@ -96,10 +120,7 @@ export async function reconcileAndRecordRefund({
     sourceB,
     originalSettlement,
     approval,
-    priorVerifiedRefunds: (priorResult?.results || []).map(row => ({
-      txHash: row.tx_hash,
-      amountBaseUnits: row.amount_base_units
-    })),
+    priorVerifiedRefunds: priorRefunds,
     usedTxHashes: (usedResult?.results || []).map(row => row.tx_hash)
   });
   if (!checked.verified) return fail(checked.reason);
