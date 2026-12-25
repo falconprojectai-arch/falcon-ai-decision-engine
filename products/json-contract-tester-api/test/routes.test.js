@@ -204,3 +204,97 @@ test('manual admin API cannot assert the automatic chain-verified status', async
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, 'Unsupported order status.');
 });
+
+
+test('chain-verified orders can only enter a locked refund-pending state', async () => {
+  const token = 'x'.repeat(40);
+  const updates = [];
+  const events = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => ({ id: 'order-paid', status: 'paid_chain_verified', amount_usdc: '4', network: 'eip155:8453', tx_hash: '0x' + 'a'.repeat(64) }),
+            run: async () => { updates.push({ sql, values }); return { success: true }; },
+            all: async () => ({ results: events })
+          };
+        }
+      };
+    }
+  };
+  const request = new Request('https://api.example.test/v1/admin/orders/order-paid', {
+    method: 'PATCH',
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      status: 'refund_pending',
+      refund_tx_hash: '0x' + 'b'.repeat(64),
+      refund_amount_usdc: '4',
+      refund_recipient: '0x' + '3'.repeat(40),
+      operator_note: 'Synthetic refund test'
+    })
+  });
+  const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.status, 'refund_pending');
+  assert.equal(body.refund, 'pending_unverified');
+  assert.equal(updates.length, 2, 'only status update and append-only audit event are written');
+  assert.match(updates[0].sql, /SET status=\?,updated_at=\? WHERE id=\?/);
+  assert.doesNotMatch(updates[0].sql, /refund_tx_hash|refund_amount_usdc|refund_recipient/);
+  assert.match(updates[1].sql, /INSERT INTO order_events/);
+});
+
+test('refund-pending orders cannot be edited or marked refunded by admin assertions', async () => {
+  const token = 'x'.repeat(40);
+  const updates = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => ({ id: 'order-refund', status: 'refund_pending', amount_usdc: '4', network: 'eip155:8453' }),
+            run: async () => { updates.push({ sql, values }); return { success: true }; },
+            all: async () => ({ results: [] })
+          };
+        }
+      };
+    }
+  };
+  for (const status of ['under_review', 'refunded']) {
+    const request = new Request('https://api.example.test/v1/admin/orders/order-refund', {
+      method: 'PATCH',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ status, refund_tx_hash: '0x' + 'c'.repeat(64) })
+    });
+    const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
+    assert.equal(response.status, 409);
+  }
+  assert.equal(updates.length, 0, 'locked refund-pending orders must not be changed');
+});
+
+test('chain-verified settlement cannot be downgraded to an ordinary order status', async () => {
+  const token = 'x'.repeat(40);
+  let updates = 0;
+  const db = {
+    prepare() {
+      return {
+        bind() {
+          return {
+            first: async () => ({ id: 'order-paid', status: 'paid_chain_verified', amount_usdc: '4', network: 'eip155:8453' }),
+            run: async () => { updates++; return { success: true }; },
+            all: async () => ({ results: [] })
+          };
+        }
+      };
+    }
+  };
+  const request = new Request('https://api.example.test/v1/admin/orders/order-paid', {
+    method: 'PATCH',
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify({ status: 'under_review' })
+  });
+  const response = await app.fetch(request, { ORDERS_DB: db, ORDERS_ADMIN_TOKEN: token });
+  assert.equal(response.status, 409);
+  assert.equal(updates, 0);
+});
