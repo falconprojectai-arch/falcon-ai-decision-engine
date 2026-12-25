@@ -7,7 +7,8 @@
     "test": "node --test",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test:refund-db": "node --test test/refund-db-integration.test.js"
+    "test:refund-db": "node --test test/refund-db-integration.test.js",
+    "test:operator-auth": "node --test test/operator-jwt-auth.test.js"
   },
   "dependencies": {
     "@x402/core": "^2.17.0",
