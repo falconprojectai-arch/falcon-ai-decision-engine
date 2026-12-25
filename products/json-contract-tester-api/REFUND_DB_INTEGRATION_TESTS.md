@@ -33,3 +33,5 @@ npm test
 ```
 
 The general API CI test command includes this test file through Node's test discovery. The deployment workflow still applies only 0001_orders.sql; it does not apply 0002_refund_evidence.sql. Production D1 must remain unchanged until an explicit, reviewed migration plan targets a confirmed database and the separate deployment gate is approved.
+
+- Concurrent, distinct approvals and transaction hashes cannot both claim and finalize the same refund-pending order; the database trigger requires evidence and the matching audit event before finalization.
