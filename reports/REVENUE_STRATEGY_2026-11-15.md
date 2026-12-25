@@ -636,3 +636,13 @@ A fresh 18 December public scan found only technical discussions and educational
 - Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
 - Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
 - No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
+
+
+## Refund lifecycle guard and verification design — 25 December 2026
+
+- CI run #1513 passed on commit `74f2ea1b58ae392345fe300ee133f557df778fed`: [workflow](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293).
+- The admin API now permits only a refund-intent transition from `paid_chain_verified` to `refund_pending`. That transition writes status plus an append-only audit event and explicitly labels the result `pending_unverified`; operator-supplied refund hash, amount, and recipient are ignored.
+- A `refund_pending` order is locked. The admin API cannot edit it or mark it `refunded`. A chain-verified settlement also cannot be downgraded to an ordinary order status.
+- This is a safe hold state, not a completed refund workflow. The database's legacy refund columns are not proof and must not be populated from operator assertions.
+- Next technical gate is a separately designed, read-only outgoing-transfer verifier. It must bind the outgoing Base native-USDC Transfer event to the independently verified original settlement, an explicitly approved refund amount and recipient, exact token/network, successful receipt, confirmation/finality threshold, duplicate-TxID protection, and independently recorded fees. Partial refunds and cumulative refund caps must be explicit; never infer a full refund or accept a customer-supplied replacement destination by default.
+- No refund transfer, signature, payment request, wallet/network/payout/processor change, or customer contact occurred. Payments remain commercially gated; revenue and order metrics remain unchanged at 0 / $0.00.
