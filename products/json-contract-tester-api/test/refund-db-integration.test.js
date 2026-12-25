@@ -1,0 +1,245 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+import { reconcileAndRecordRefund } from '../src/refund-service.js';
+
+const root = new URL('../', import.meta.url);
+const migration = name => readFileSync(fileURLToPath(new URL(`migrations/${name}`, root)), 'utf8');
+const TOKEN = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+const RECEIVER = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const PAYER = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+const DESTINATION = PAYER;
+const ORIGINAL_HASH = '0x' + 'd'.repeat(64);
+const REFUND_HASH = '0x' + 'c'.repeat(64);
+const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const topicAddress = value => '0x' + value.slice(2).padStart(64, '0');
+
+function setup() {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(migration('0001_orders.sql'));
+  sqlite.exec(migration('0002_refund_evidence.sql'));
+  const db = {
+    prepare(sql) {
+      let values = [];
+      return {
+        sql,
+        bind(...args) { values = args; return this; },
+        async first() { return sqlite.prepare(sql).get(...values) ?? null; },
+        async all() { return { results: sqlite.prepare(sql).all(...values) }; },
+        async run() {
+          const result = sqlite.prepare(sql).run(...values);
+          return { success: true, meta: { changes: Number(result.changes) } };
+        }
+      };
+    },
+    async batch(statements) {
+      sqlite.exec('BEGIN IMMEDIATE');
+      try {
+        const results = statements.map(statement => {
+          const result = sqlite.prepare(statement.sql).run(...statement.values);
+          return { success: true, meta: { changes: Number(result.changes) } };
+        });
+        sqlite.exec('COMMIT');
+        return results;
+      } catch (error) {
+        sqlite.exec('ROLLBACK');
+        throw error;
+      }
+    }
+  };
+  return { sqlite, db };
+}
+
+function insertOrder(sqlite, status = 'paid_chain_verified') {
+  sqlite.prepare(`INSERT INTO orders
+    (id,idempotency_key,customer_ref,amount_usdc,currency,network,status,tx_hash,
+     token_contract,recipient,payer_address,receipt_status,received_amount_usdc,
+     block_number,confirmations,created_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+      'order-1', 'idem-1', 'synthetic-customer', '0.10', 'USDC', 'eip155:8453',
+      status, ORIGINAL_HASH, TOKEN, RECEIVER, PAYER, 'success', '0.10',
+      '500', 12, '2026-12-25T10:00:00.000Z', '2026-12-25T10:00:00.000Z'
+    );
+}
+
+function insertApproval(sqlite, {
+  approvalId = 'approval_123456',
+  amount = '50000',
+  destination = DESTINATION,
+  requestingActor = 'operator-maker',
+  approvingActor = 'operator-checker',
+  partial = 1
+} = {}) {
+  sqlite.prepare(`INSERT INTO refund_approvals
+    (approval_id,order_id,original_settlement_tx_hash,amount_base_units,destination,
+     reason,requesting_actor,approving_actor,approved_at,partial_refunds_allowed,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(
+      approvalId, 'order-1', ORIGINAL_HASH, amount, destination,
+      'Synthetic integration-test approval', requestingActor, approvingActor,
+      '2026-12-25T11:00:00.000Z', partial, '2026-12-25T11:00:00.000Z'
+    );
+}
+
+function markRefundPending(sqlite) {
+  sqlite.prepare(`UPDATE orders SET status='refund_pending',
+    updated_at='2026-12-25T11:30:00.000Z' WHERE id='order-1'`).run();
+}
+
+function rpcProvider(sourceId) {
+  const receipt = {
+    transactionHash: REFUND_HASH,
+    status: '0x1',
+    blockNumber: '0x1f5',
+    logs: [{
+      address: TOKEN,
+      topics: [TRANSFER_TOPIC, topicAddress(RECEIVER), topicAddress(DESTINATION)],
+      data: '0x' + BigInt(50000).toString(16).padStart(64, '0')
+    }]
+  };
+  return {
+    sourceId,
+    getChainId: async () => 8453,
+    getBlockNumber: async () => 0x200n,
+    getTransactionReceipt: async () => receipt
+  };
+}
+
+function reconcile(db, overrides = {}) {
+  return reconcileAndRecordRefund({
+    db, orderId: 'order-1', approvalId: 'approval_123456', txHash: REFUND_HASH,
+    sourceA: rpcProvider('provider-a'), sourceB: rpcProvider('provider-b'),
+    now: () => '2026-12-25T12:00:00.000Z',
+    ...overrides
+  });
+}
+
+test('migration-backed D1-compatible integration: verified refund commits evidence, audit and status atomically', async () => {
+  const { sqlite, db } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite);
+    markRefundPending(sqlite);
+
+    const result = await reconcile(db);
+    assert.equal(result.recorded, true);
+    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refunded');
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 1);
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_events WHERE event_type='refund_chain_verified'").get().n, 1);
+  } finally { sqlite.close(); }
+});
+
+test('approval trigger rejects non-verified orders and settlement-hash mismatches', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite, 'inquiry_only');
+    assert.throws(() => insertApproval(sqlite), /refund approval must match/);
+  } finally { sqlite.close(); }
+
+  const second = setup();
+  try {
+    insertOrder(second.sqlite);
+    assert.throws(() => second.sqlite.prepare(`INSERT INTO refund_approvals
+      (approval_id,order_id,original_settlement_tx_hash,amount_base_units,destination,
+       reason,requesting_actor,approving_actor,approved_at,partial_refunds_allowed,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(
+        'approval_123456', 'order-1', '0x' + 'e'.repeat(64), '50000', DESTINATION,
+        'Synthetic mismatch test', 'maker', 'checker', '2026-12-25T11:00:00.000Z', 1,
+        '2026-12-25T11:00:00.000Z'
+      ), /refund approval must match/);
+  } finally { second.sqlite.close(); }
+});
+
+test('database rejects same-person dual control, duplicate approval IDs and malformed base-unit values', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    assert.throws(() => insertApproval(sqlite, { requestingActor: 'same', approvingActor: 'same' }), /CHECK constraint failed/);
+    insertApproval(sqlite);
+    assert.throws(() => insertApproval(sqlite), /UNIQUE constraint failed/);
+    assert.throws(() => sqlite.prepare(`INSERT INTO refund_approvals
+      (approval_id,order_id,original_settlement_tx_hash,amount_base_units,destination,
+       reason,requesting_actor,approving_actor,approved_at,partial_refunds_allowed,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(
+        'approval_bad_123', 'order-1', ORIGINAL_HASH, '1.2', DESTINATION,
+        'Bad integer units', 'maker-2', 'checker-2', '2026-12-25T11:00:00.000Z', 1,
+        '2026-12-25T11:00:00.000Z'
+      ), /CHECK constraint failed/);
+  } finally { sqlite.close(); }
+});
+
+test('verified-refund trigger requires pending order and exact approved sender, destination and amount', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite);
+    const insert = (status, sender, recipient, amount) => {
+      sqlite.prepare("UPDATE orders SET status=? WHERE id='order-1'").run(status);
+      return () => sqlite.prepare(`INSERT INTO verified_refunds
+        (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,
+         amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          'refund-1', 'approval_123456', 'order-1', 'eip155:8453', TOKEN,
+          REFUND_HASH, sender, recipient, amount, '501', 12, '["a","b"]', '{}',
+          '2026-12-25T12:00:00.000Z'
+        );
+    };
+    assert.throws(insert('refund_pending', RECEIVER, DESTINATION, '49999'), /must match pending order/);
+    assert.throws(insert('paid_chain_verified', RECEIVER, DESTINATION, '50000'), /must match pending order/);
+    assert.throws(insert('refund_pending', PAYER, DESTINATION, '50000'), /must match pending order/);
+    assert.throws(insert('refund_pending', RECEIVER, '0x' + 'e'.repeat(40), '50000'), /must match pending order/);
+    assert.doesNotThrow(insert('refund_pending', RECEIVER, DESTINATION, '50000'));
+    assert.throws(insert('refund_pending', RECEIVER, DESTINATION, '50000'), /UNIQUE constraint failed/);
+  } finally { sqlite.close(); }
+});
+
+test('approval and verified-refund evidence are immutable at the database layer', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite);
+    markRefundPending(sqlite);
+    sqlite.prepare(`INSERT INTO verified_refunds
+      (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,
+       amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        'refund-1', 'approval_123456', 'order-1', 'eip155:8453', TOKEN,
+        REFUND_HASH, RECEIVER, DESTINATION, '50000', '501', 12,
+        '["a","b"]', '{}', '2026-12-25T12:00:00.000Z'
+      );
+    assert.throws(() => sqlite.prepare("UPDATE refund_approvals SET reason='changed'").run(), /refund approvals are immutable/);
+    assert.throws(() => sqlite.prepare("DELETE FROM refund_approvals").run(), /refund approvals are immutable/);
+    assert.throws(() => sqlite.prepare("UPDATE verified_refunds SET amount_base_units='1'").run(), /verified refund evidence is immutable/);
+    assert.throws(() => sqlite.prepare("DELETE FROM verified_refunds").run(), /verified refund evidence is immutable/);
+  } finally { sqlite.close(); }
+});
+
+test('D1 batch rollback leaves no partial evidence or status transition when audit insert fails', async () => {
+  const { sqlite, db } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite);
+    markRefundPending(sqlite);
+    sqlite.exec(`CREATE TRIGGER force_refund_audit_failure
+      BEFORE INSERT ON order_events WHEN NEW.event_type='refund_chain_verified'
+      BEGIN SELECT RAISE(ABORT, 'synthetic audit write failure'); END;`);
+    await assert.rejects(reconcile(db), /synthetic audit write failure/);
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 0);
+    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refund_pending');
+  } finally { sqlite.close(); }
+});
+
+test('concurrent duplicate reconciliation cannot record the same refund twice', async () => {
+  const { sqlite, db } = setup();
+  try {
+    insertOrder(sqlite);
+    insertApproval(sqlite);
+    markRefundPending(sqlite);
+    const results = await Promise.allSettled([reconcile(db), reconcile(db)]);
+    const successes = results.filter(x => x.status === 'fulfilled' && x.value.recorded);
+    assert.equal(successes.length, 1);
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 1);
+    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refunded');
+  } finally { sqlite.close(); }
+});
