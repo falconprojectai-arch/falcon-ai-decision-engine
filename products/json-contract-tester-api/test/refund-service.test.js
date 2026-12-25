@@ -82,7 +82,7 @@ test('records only a synthetic independently verified refund through one D1 batc
   const order = {
     id: 'order-1', status: 'refund_pending', network: 'eip155:8453',
     token_contract: token, tx_hash: originalHash, recipient: receiver,
-    payer_address: payer, received_amount_usdc: '0.10'
+    payer_address: payer, received_amount_usdc: '0.10', original_settlement_amount_base_units: '100000'
   };
   const approval = {
     approval_id: 'approval-1', order_id: 'order-1',
