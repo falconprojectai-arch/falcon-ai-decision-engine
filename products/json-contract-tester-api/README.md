@@ -147,3 +147,22 @@ The admin API remains fail-closed: manual `paid_manually_verified` and `refunded
 assertions are rejected; `refund_pending` is an intent-only locked state. No wallet
 access, signing, outgoing transfer, payment activation, or payout-setting change is
 performed by these modules.
+
+
+## Refund operator authentication and database tests
+
+Refund approval remains unexposed. The recommended future authentication design is
+Cloudflare Access + an existing managed OIDC provider, with two individually allowlisted
+operators and MFA enforced at the Access layer. The Worker must validate the Access JWT,
+issuer, application audience, stable subject, and tested recent-MFA claim mapping. The
+shared ORDERS_ADMIN_TOKEN is not individual identity and must not authorize dual control.
+See REFUND_OPERATOR_AUTH_OPTIONS.md.
+
+The migration-backed integration suite runs locally with:
+```sh
+npm run test:refund-db
+```
+It applies both migrations to an in-memory SQLite database and tests real SQL triggers plus
+the refund service using synthetic data. It does not touch production D1. The deploy
+workflow still applies only 0001_orders.sql; 0002_refund_evidence.sql remains unapplied.
+See REFUND_DB_INTEGRATION_TESTS.md.
