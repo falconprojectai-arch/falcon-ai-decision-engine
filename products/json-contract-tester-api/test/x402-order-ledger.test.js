@@ -23,6 +23,11 @@ function makeDb(run = async () => ({ success: true })) {
           };
         }
       };
+    },
+    async batch(items) {
+      const results = [];
+      for (const item of items) results.push(await item.run());
+      return results;
     }
   };
 }
