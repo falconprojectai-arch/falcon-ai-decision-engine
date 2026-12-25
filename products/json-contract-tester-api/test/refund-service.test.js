@@ -87,7 +87,7 @@ test('records only a synthetic independently verified refund through one D1 batc
   const approval = {
     approval_id: 'approval-1', order_id: 'order-1',
     original_settlement_tx_hash: originalHash, amount_base_units: '50000',
-    destination: payer, approving_actor: 'operator-1',
+    destination: payer, approving_actor: 'operator-1', partial_refunds_allowed: 1,
     approved_at: '2026-12-25T10:00:00.000Z'
   };
   const prepared = [];
