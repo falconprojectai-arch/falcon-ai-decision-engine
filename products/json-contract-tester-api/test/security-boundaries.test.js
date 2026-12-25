@@ -31,7 +31,7 @@ test('admin API cannot assert paid-manually or refunded states and refund remain
 });
 
 test('production deployment does not apply the unapproved refund-evidence migration', async () => {
-  const workflow = await read('../../../../.github/workflows/deploy-json-contract-tester-worker.yml');
+  const workflow = await read('../../../.github/workflows/deploy-json-contract-tester-worker.yml');
   assert.match(workflow, /migrations\/0001_orders\.sql/);
   assert.doesNotMatch(workflow, /migrations\/0002_refund_evidence\.sql/);
 });
