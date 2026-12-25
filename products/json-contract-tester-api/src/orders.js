@@ -60,13 +60,22 @@ export function registerOrderRoutes(app){
     if(status==='paid_manually_verified')return json(c,{error:'Manual paid status is disabled. Only independent chain reconciliation may verify settlement.'},409);
     if(status==='refunded')return json(c,{error:'Refunded status is disabled until an independent refund-verification workflow is implemented and tested.'},409);
     if(!ALLOWED.has(status))return json(c,{error:'Unsupported order status.'},400);
+    if(found.status==='paid_chain_verified'&&status!=='refund_pending')return json(c,{error:'A chain-verified settlement is locked; the only allowed admin transition is refund_pending.'},409);
+    if(found.status==='refund_pending')return json(c,{error:'Refund-pending orders are locked until an independent refund-verification workflow is implemented.'},409);
     if(status==='refund_pending'&&found.status!=='paid_chain_verified')return json(c,{error:'Refund pending requires independently chain-verified settlement.'},409);
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
-    const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20),refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();
     try{
-      await db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,refund_tx_hash=?,refund_amount_usdc=?,refund_recipient=?,updated_at=? WHERE id=?`)
-       .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,refund||null,refundAmount||null,refundRecipient||null,new Date().toISOString(),id).run();
-      await audit(db,id,'order_updated',found.status,status,{tx_hash:tx||null,refund_tx_hash:refund||null,operator_note:note});
+      if(status==='refund_pending'){
+        // Record intent only. Never accept operator-supplied refund transaction claims here.
+        await db.prepare('UPDATE orders SET status=?,updated_at=? WHERE id=?')
+          .bind(status,new Date().toISOString(),id).run();
+        await audit(db,id,'refund_requested',found.status,status,{note:'Refund intent recorded; no transfer or refund verification performed.'});
+        return json(c,{id,status,updated:true,refund:'pending_unverified'});
+      }
+      const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20);
+      await db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,updated_at=? WHERE id=?`)
+       .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,new Date().toISOString(),id).run();
+      await audit(db,id,'order_updated',found.status,status,{tx_hash:tx||null,operator_note:note});
     }catch(e){if(String(e).includes('UNIQUE'))return json(c,{error:'Transaction hash already assigned to another order.'},409);throw e;}
     return json(c,{id,status,updated:true});
   });
