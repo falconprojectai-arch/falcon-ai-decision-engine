@@ -7,7 +7,11 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS refund_approvals (
   approval_id TEXT PRIMARY KEY,
   order_id TEXT NOT NULL REFERENCES orders(id),
-  original_settlement_tx_hash TEXT NOT NULL,
+  original_settlement_tx_hash TEXT NOT NULL CHECK (
+    length(original_settlement_tx_hash) = 66
+    AND lower(substr(original_settlement_tx_hash, 1, 2)) = '0x'
+    AND lower(substr(original_settlement_tx_hash, 3)) NOT GLOB '*[^0-9a-f]*'
+  ),
   amount_base_units TEXT NOT NULL CHECK (
     length(amount_base_units) BETWEEN 1 AND 78
     AND amount_base_units NOT GLOB '*[^0-9]*'
@@ -16,6 +20,7 @@ CREATE TABLE IF NOT EXISTS refund_approvals (
   destination TEXT NOT NULL CHECK (
     length(destination) = 42
     AND lower(substr(destination, 1, 2)) = '0x'
+    AND lower(substr(destination, 3)) NOT GLOB '*[^0-9a-f]*'
   ),
   reason TEXT NOT NULL,
   approving_actor TEXT NOT NULL,
@@ -36,9 +41,21 @@ CREATE TABLE IF NOT EXISTS verified_refunds (
   token_contract TEXT NOT NULL CHECK (
     lower(token_contract) = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
   ),
-  tx_hash TEXT NOT NULL UNIQUE,
-  sender TEXT NOT NULL,
-  recipient TEXT NOT NULL,
+  tx_hash TEXT NOT NULL UNIQUE CHECK (
+    length(tx_hash) = 66
+    AND lower(substr(tx_hash, 1, 2)) = '0x'
+    AND lower(substr(tx_hash, 3)) NOT GLOB '*[^0-9a-f]*'
+  ),
+  sender TEXT NOT NULL CHECK (
+    length(sender) = 42
+    AND lower(substr(sender, 1, 2)) = '0x'
+    AND lower(substr(sender, 3)) NOT GLOB '*[^0-9a-f]*'
+  ),
+  recipient TEXT NOT NULL CHECK (
+    length(recipient) = 42
+    AND lower(substr(recipient, 1, 2)) = '0x'
+    AND lower(substr(recipient, 3)) NOT GLOB '*[^0-9a-f]*'
+  ),
   amount_base_units TEXT NOT NULL CHECK (
     length(amount_base_units) BETWEEN 1 AND 78
     AND amount_base_units NOT GLOB '*[^0-9]*'
@@ -46,8 +63,8 @@ CREATE TABLE IF NOT EXISTS verified_refunds (
   ),
   block_number TEXT NOT NULL,
   confirmations INTEGER NOT NULL CHECK (confirmations >= 12),
-  source_ids_json TEXT NOT NULL,
-  evidence_json TEXT NOT NULL,
+  source_ids_json TEXT NOT NULL CHECK (json_valid(source_ids_json)),
+  evidence_json TEXT NOT NULL CHECK (json_valid(evidence_json)),
   verified_at TEXT NOT NULL
 );
 
