@@ -242,6 +242,20 @@ test('approval trigger rejects non-verified orders and settlement-hash mismatche
   } finally { second.sqlite.close(); }
 });
 
+test('database requires explicit partial-refund permission for an approval below the remaining balance', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    assert.throws(
+      () => insertApproval(sqlite, { amount: '50000', partial: 0 }),
+      /refund approval must match/
+    );
+    assert.doesNotThrow(
+      () => insertApproval(sqlite, { amount: '100000', partial: 0 })
+    );
+  } finally { sqlite.close(); }
+});
+
 test('database rejects same-person dual control, duplicate approval IDs and malformed base-unit values', () => {
   const { sqlite } = setup();
   try {
