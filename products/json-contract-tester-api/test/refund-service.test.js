@@ -103,7 +103,7 @@ test('records only a synthetic independently verified refund through one D1 batc
     },
     async batch(statements) {
       prepared.push(...statements);
-      return [{ success: true }, { success: true }, { success: true, meta: { changes: 1 } }];
+      return [1, 1, 1, 1].map(() => ({ success: true, meta: { changes: 1 } }));
     }
   };
   const provider = sourceId => ({
@@ -120,10 +120,11 @@ test('records only a synthetic independently verified refund through one D1 batc
   assert.equal(result.recorded, true);
   assert.equal(result.status, 'refunded');
   assert.equal(result.evidence.amountBaseUnits, '50000');
-  assert.equal(prepared.length, 3);
-  assert.match(prepared[0].sql, /INSERT INTO verified_refunds/);
-  assert.match(prepared[1].sql, /INSERT INTO order_events/);
-  assert.match(prepared[2].sql, /UPDATE orders SET status = 'refunded'/);
+  assert.equal(prepared.length, 4);
+  assert.match(prepared[0].sql, /UPDATE orders SET status = 'refund_recording'/);
+  assert.match(prepared[1].sql, /INSERT INTO verified_refunds/);
+  assert.match(prepared[2].sql, /INSERT INTO order_events/);
+  assert.match(prepared[3].sql, /UPDATE orders SET status = 'refunded'/);
 });
 
 
