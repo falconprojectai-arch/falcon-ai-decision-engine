@@ -1,0 +1,80 @@
+-- Immutable refund authorization and independently verified outgoing evidence.
+-- This migration creates storage only. It does not expose a refund route,
+-- execute transfers, or permit an order to become "refunded".
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS refund_approvals (
+  approval_id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL REFERENCES orders(id),
+  original_settlement_tx_hash TEXT NOT NULL,
+  amount_base_units TEXT NOT NULL CHECK (
+    length(amount_base_units) BETWEEN 1 AND 78
+    AND amount_base_units NOT GLOB '*[^0-9]*'
+    AND amount_base_units NOT IN ('0', '')
+  ),
+  destination TEXT NOT NULL CHECK (
+    length(destination) = 42
+    AND lower(substr(destination, 1, 2)) = '0x'
+  ),
+  reason TEXT NOT NULL,
+  approving_actor TEXT NOT NULL,
+  approved_at TEXT NOT NULL,
+  partial_refunds_allowed INTEGER NOT NULL DEFAULT 0
+    CHECK (partial_refunds_allowed IN (0, 1)),
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_refund_approvals_order
+  ON refund_approvals(order_id, approved_at);
+
+CREATE TABLE IF NOT EXISTS verified_refunds (
+  refund_id TEXT PRIMARY KEY,
+  approval_id TEXT NOT NULL UNIQUE REFERENCES refund_approvals(approval_id),
+  order_id TEXT NOT NULL REFERENCES orders(id),
+  network TEXT NOT NULL CHECK (network = 'eip155:8453'),
+  token_contract TEXT NOT NULL CHECK (
+    lower(token_contract) = '0x833589fc d6edb6e08f4c7c32d4f71b54bda02913'
+  ),
+  tx_hash TEXT NOT NULL UNIQUE,
+  sender TEXT NOT NULL,
+  recipient TEXT NOT NULL,
+  amount_base_units TEXT NOT NULL CHECK (
+    length(amount_base_units) BETWEEN 1 AND 78
+    AND amount_base_units NOT GLOB '*[^0-9]*'
+    AND amount_base_units NOT IN ('0', '')
+  ),
+  block_number TEXT NOT NULL,
+  confirmations INTEGER NOT NULL CHECK (confirmations >= 12),
+  source_ids_json TEXT NOT NULL,
+  evidence_json TEXT NOT NULL,
+  verified_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_verified_refunds_order
+  ON verified_refunds(order_id, verified_at);
+
+-- Refund authorizations and verification evidence are append-only.
+CREATE TRIGGER IF NOT EXISTS refund_approvals_no_update
+BEFORE UPDATE ON refund_approvals
+BEGIN
+  SELECT RAISE(ABORT, 'refund approvals are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS refund_approvals_no_delete
+BEFORE DELETE ON refund_approvals
+BEGIN
+  SELECT RAISE(ABORT, 'refund approvals are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS verified_refunds_no_update
+BEFORE UPDATE ON verified_refunds
+BEGIN
+  SELECT RAISE(ABORT, 'verified refund evidence is immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS verified_refunds_no_delete
+BEFORE DELETE ON verified_refunds
+BEGIN
+  SELECT RAISE(ABORT, 'verified refund evidence is immutable');
+END;
