@@ -76,3 +76,28 @@ payment destination changes, payment activation, or test transfers are permitted
 ## Operator identity and approval policy — 2026-12-25
 
 A separate policy module now validates refund approval inputs and requires two distinct operator subjects, recent MFA-backed identities from the same issuer, a verified Base native-USDC settlement, an exact positive base-unit amount, a valid destination distinct from the service receiver, and an explicit partial-refund permission. The module only builds an approval record shape; it does not authenticate operators or write to D1. The shared admin bearer token is not accepted as individual identity. See [REFUND_OPERATOR_IDENTITY_POLICY.md](./REFUND_OPERATOR_IDENTITY_POLICY.md). No identity provider is configured, no approval route exists, and the migration remains unapplied.
+
+
+## Operator authentication review — 2026-12-25
+
+The preferred architecture is Cloudflare Access in front of a dedicated internal hostname,
+federated to an existing managed OIDC provider. Access must allow only two named operator
+identities and enforce MFA; prefer a FIDO2/WebAuthn security key with TOTP backup. The
+Worker adapter must validate the signed Access JWT against the correct JWKS, issuer and
+application audience, then map only verified stable subject IDs and documented recent-MFA
+claims into the approval policy. Do not treat the shared ORDERS_ADMIN_TOKEN as individual
+identity, do not infer MFA from JWT presence or iat, and do not expose refund approval on a
+public route that can bypass Access. No provider or Access configuration has been selected
+or changed. See REFUND_OPERATOR_AUTH_OPTIONS.md.
+
+## Database integration test evidence — 2026-12-25
+
+A new in-memory SQLite integration suite applies both real migrations and exercises the
+refund persistence service through a D1-compatible transactional adapter. It covers schema
+triggers, dual-control identity constraint, exact approval binding, append-only evidence,
+atomic rollback, and concurrent duplicate reconciliation. It uses synthetic data only and
+does not connect to production D1. See REFUND_DB_INTEGRATION_TESTS.md.
+
+The deployment workflow still applies only 0001_orders.sql. Migration 0002 remains unapplied
+to production. The SQLite integration suite is useful migration/service evidence, not a
+substitute for a later disposable Cloudflare D1 test.
