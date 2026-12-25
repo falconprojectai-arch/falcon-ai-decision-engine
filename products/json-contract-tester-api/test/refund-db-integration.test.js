@@ -87,15 +87,15 @@ function markRefundPending(sqlite) {
     updated_at='2026-12-25T11:30:00.000Z' WHERE id='order-1'`).run();
 }
 
-function rpcProvider(sourceId) {
+function rpcProvider(sourceId, txHash = REFUND_HASH, amount = 50000) {
   const receipt = {
-    transactionHash: REFUND_HASH,
+    transactionHash: txHash,
     status: '0x1',
     blockNumber: '0x1f5',
     logs: [{
       address: TOKEN,
       topics: [TRANSFER_TOPIC, topicAddress(RECEIVER), topicAddress(DESTINATION)],
-      data: '0x' + BigInt(50000).toString(16).padStart(64, '0')
+      data: '0x' + BigInt(amount).toString(16).padStart(64, '0')
     }]
   };
   return {
@@ -109,7 +109,7 @@ function rpcProvider(sourceId) {
 function reconcile(db, overrides = {}) {
   return reconcileAndRecordRefund({
     db, orderId: 'order-1', approvalId: 'approval_123456', txHash: REFUND_HASH,
-    sourceA: rpcProvider('provider-a'), sourceB: rpcProvider('provider-b'),
+    sourceA: rpcProvider('provider-a', overrides.txHash || REFUND_HASH, overrides.amount || 50000), sourceB: rpcProvider('provider-b', overrides.txHash || REFUND_HASH, overrides.amount || 50000),
     now: () => '2026-12-25T12:00:00.000Z',
     ...overrides
   });
@@ -185,12 +185,12 @@ test('verified-refund trigger requires pending order and exact approved sender, 
           '2026-12-25T12:00:00.000Z'
         );
     };
-    assert.throws(insert('refund_pending', RECEIVER, DESTINATION, '49999'), /must match pending order/);
+    assert.throws(insert('refund_recording', RECEIVER, DESTINATION, '49999'), /must match pending order/);
     assert.throws(insert('paid_chain_verified', RECEIVER, DESTINATION, '50000'), /must match pending order/);
-    assert.throws(insert('refund_pending', PAYER, DESTINATION, '50000'), /must match pending order/);
-    assert.throws(insert('refund_pending', RECEIVER, '0x' + 'e'.repeat(40), '50000'), /must match pending order/);
-    assert.doesNotThrow(insert('refund_pending', RECEIVER, DESTINATION, '50000'));
-    assert.throws(insert('refund_pending', RECEIVER, DESTINATION, '50000'), /UNIQUE constraint failed/);
+    assert.throws(insert('refund_recording', PAYER, DESTINATION, '50000'), /must match pending order/);
+    assert.throws(insert('refund_recording', RECEIVER, '0x' + 'e'.repeat(40), '50000'), /must match pending order/);
+    assert.doesNotThrow(insert('refund_recording', RECEIVER, DESTINATION, '50000'));
+    assert.throws(insert('refund_recording', RECEIVER, DESTINATION, '50000'), /UNIQUE constraint failed/);
   } finally { sqlite.close(); }
 });
 
@@ -230,16 +230,27 @@ test('D1 batch rollback leaves no partial evidence or status transition when aud
   } finally { sqlite.close(); }
 });
 
-test('concurrent duplicate reconciliation cannot record the same refund twice', async () => {
+test('concurrent distinct refund approvals cannot both claim one order', async () => {
   const { sqlite, db } = setup();
   try {
     insertOrder(sqlite);
     insertApproval(sqlite);
+    insertApproval(sqlite, { approvalId: 'approval_223456', amount: '50000' });
     markRefundPending(sqlite);
-    const results = await Promise.allSettled([reconcile(db), reconcile(db)]);
+    const secondHash = '0x' + 'b'.repeat(64);
+    const results = await Promise.allSettled([
+      reconcile(db),
+      reconcile(db, {
+        approvalId: 'approval_223456',
+        txHash: secondHash,
+        sourceA: rpcProvider('provider-c', secondHash, 50000),
+        sourceB: rpcProvider('provider-d', secondHash, 50000)
+      })
+    ]);
     const successes = results.filter(x => x.status === 'fulfilled' && x.value.recorded);
     assert.equal(successes.length, 1);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 1);
     assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refunded');
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_events WHERE event_type='refund_chain_verified'").get().n, 1);
   } finally { sqlite.close(); }
 });
