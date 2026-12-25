@@ -225,3 +225,24 @@ test('Maker-Checker rejects same actor, missing assertion, invalid checker and f
   });
   assert.equal(forged.allowed, false);
 });
+
+
+test('concurrent approval requests remain isolated and cannot bypass maker-checker separation', async () => {
+  const headersFor = sub => new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub }) });
+  const results = await Promise.all([
+    authorizeMakerCheckerApprovalRequest({
+      requesterSubject: 'operator-maker', headers: headersFor('operator-checker'),
+      env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    }),
+    authorizeMakerCheckerApprovalRequest({
+      requesterSubject: 'operator-maker', headers: headersFor('operator-maker'),
+      env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    }),
+    authorizeMakerCheckerApprovalRequest({
+      requesterSubject: 'operator-checker', headers: headersFor('operator-maker'),
+      env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    })
+  ]);
+  assert.deepEqual(results.map(x => x.allowed), [true, false, true]);
+  assert.equal(results[1].reason, 'maker_checker_separation_required');
+});
