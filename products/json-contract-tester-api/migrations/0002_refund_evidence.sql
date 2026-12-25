@@ -153,6 +153,11 @@ WHEN OLD.status = 'refund_recording'
       WHERE e.order_id = OLD.id
         AND e.event_type = 'refund_chain_verified'
         AND e.new_status = 'refunded'
+        AND json_extract(e.details_json, '$.refund_id') = r.refund_id
+        AND json_extract(e.details_json, '$.approval_id') = r.approval_id
+        AND lower(json_extract(e.details_json, '$.tx_hash')) = lower(r.tx_hash)
+        AND json_extract(e.details_json, '$.amount_base_units') = r.amount_base_units
+        AND lower(json_extract(e.details_json, '$.destination')) = lower(r.recipient)
     )
   )
 BEGIN
