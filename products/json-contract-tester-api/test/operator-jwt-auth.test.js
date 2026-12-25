@@ -96,6 +96,7 @@ test('rejects non-RSA signing keys and unsupported JWT algorithms', async () => 
   const weakJwk = { ...weakRsa.publicKey.export({ format: 'jwk' }), kid: 'test-key-1', use: 'sig', alg: 'RS256', key_ops: ['verify'] };
   assert.equal((await verify(makeToken(), { fetchImpl: fetchJwks([ecKey]) })).reason, 'signing_key_rejected');
   assert.equal((await verify(makeToken(), { fetchImpl: fetchJwks([weakJwk]) })).reason, 'signing_key_rejected');
+  assert.equal((await verify(makeToken(), { fetchImpl: fetchJwks([{ ...jwk, n: '***' }]) })).reason, 'signing_key_rejected');
   assert.equal((await verify(makeToken({}, privateKey, { crit: ['b64'] }))).reason, 'jwt_header_rejected');
   assert.equal((await verify(makeToken({}, privateKey, { alg: 'HS256' }))).reason, 'jwt_header_rejected');
   assert.equal((await verify(makeToken({}, privateKey, { alg: 'none' }))).reason, 'jwt_header_rejected');
