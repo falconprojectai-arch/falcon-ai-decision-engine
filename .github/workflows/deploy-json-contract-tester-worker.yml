@@ -47,6 +47,10 @@ jobs:
         working-directory: products/json-contract-tester-api
         run: npm run test:refund-db
 
+      - name: Run isolated operator JWT security tests
+        working-directory: products/json-contract-tester-api
+        run: npm run test:operator-auth
+
       - name: Run API unit tests
         working-directory: products/json-contract-tester-api
         run: npm test
