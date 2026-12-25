@@ -27,7 +27,7 @@ const base = {
 test('builds a dual-controlled immutable approval record with server timestamp', () => {
   const result = buildRefundApproval(base);
   assert.equal(result.approved, true);
-  assert.equal(result.record.requested_by, 'operator-maker');
+  assert.equal(result.record.requesting_actor, 'operator-maker');
   assert.equal(result.record.approving_actor, 'operator-checker');
   assert.equal(result.record.approved_at, now);
   assert.equal(result.record.amount_base_units, '100000');
