@@ -90,6 +90,15 @@ WHEN NOT EXISTS (
           SELECT SUM(CAST(r.amount_base_units AS INTEGER))
           FROM verified_refunds r WHERE r.order_id = orders.id
         ), 0)
+    AND (
+      CAST(NEW.amount_base_units AS INTEGER) =
+        CAST(original_settlement_amount_base_units AS INTEGER)
+        - COALESCE((
+            SELECT SUM(CAST(r.amount_base_units AS INTEGER))
+            FROM verified_refunds r WHERE r.order_id = orders.id
+          ), 0)
+      OR NEW.partial_refunds_allowed = 1
+    )
 )
 OR length(NEW.amount_base_units) NOT BETWEEN 1 AND 18
 OR NEW.amount_base_units GLOB '*[^0-9]*'
