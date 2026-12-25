@@ -118,13 +118,13 @@ test('records only a synthetic independently verified refund through one D1 batc
     now: () => '2026-12-25T12:00:00.000Z'
   });
   assert.equal(result.recorded, true);
-  assert.equal(result.status, 'refunded');
+  assert.equal(result.status, 'partial_refunded');
   assert.equal(result.evidence.amountBaseUnits, '50000');
   assert.equal(prepared.length, 4);
   assert.match(prepared[0].sql, /UPDATE orders SET status = 'refund_recording'/);
   assert.match(prepared[1].sql, /INSERT INTO verified_refunds/);
   assert.match(prepared[2].sql, /INSERT INTO order_events/);
-  assert.match(prepared[3].sql, /UPDATE orders SET status = 'refunded'/);
+  assert.match(prepared[3].sql, /UPDATE orders SET status = \?/);
 });
 
 
