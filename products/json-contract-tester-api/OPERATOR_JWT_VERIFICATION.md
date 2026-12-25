@@ -7,7 +7,7 @@ allowlist, D1 migration, or refund action has been configured.
 
 ## Contract
 
-`src/operator-jwt-auth.js` verifies a Bearer JWT using the issuer's live JWKS.
+`src/operator-jwt-auth.js` accepts the Cloudflare-injected `Cf-Access-Jwt-Assertion` header (without a `Bearer ` prefix), adapts it internally, and verifies the JWT using the issuer's live JWKS. It rejects missing, malformed, oversized, comma-joined, or conflicting credential inputs. A legacy Bearer-only entry remains available for isolated unit compatibility; future HTTP routes must pass the request Headers object and must not accept client JSON identity claims.
 It accepts RS256 only, requires exactly one matching `kid`, imports the RSA key
 through WebCrypto, and verifies the signature before trusting any claim.
 
@@ -41,7 +41,7 @@ Official references:
 - Access JWT structure and validation:
   https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
 
-## Real-provider validation procedure (no token disclosure)
+## Maker-Checker policy (implemented, not route-wired)\n\n`src/operator-maker-checker.js` accepts only identity objects returned by the verifier: `verified === true`, `authLevel === 'mfa'`, a non-empty stable `sub`, a valid authentication timestamp, and the same trusted issuer. Requester and approver must have different `sub` values. It returns the exact stable subjects to persist as `requesting_actor` and `approving_actor`; the existing `refund_approvals` table also has a database CHECK that rejects equal actor strings. This helper is pure and has no route, database, or side effect. A future route must derive both actor values from separately authenticated requests and must never accept either from request JSON.\n\nThe current refund service and Worker do not call this helper; no approval route exists. Therefore Maker-Checker is implemented as a tested policy component, not yet an active control.\n\n## Real-provider validation procedure (no token disclosure)
 
 1. Create a dedicated, non-production Access application only after an operator
    explicitly approves the hostname and identity provider. Do not reuse the
