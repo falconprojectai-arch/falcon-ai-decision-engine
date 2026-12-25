@@ -10,6 +10,8 @@ test('converts USDC to exact six-decimal base units without floating point', () 
   assert.equal(usdcToBaseUnits('1.0000001'), null);
   assert.equal(usdcToBaseUnits('1e-2'), null);
   assert.equal(usdcToBaseUnits('-1'), null);
+  assert.equal(usdcToBaseUnits('999999999999.999999'), '999999999999999999');
+  assert.equal(usdcToBaseUnits('1000000000000'), null);
 });
 
 test('refuses to reconcile an order unless it is already refund_pending', async () => {
