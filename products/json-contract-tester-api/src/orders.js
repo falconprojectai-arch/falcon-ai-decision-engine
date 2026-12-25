@@ -1,10 +1,7 @@
 // Manual order reconciliation is pinned to the independently verified Base USDC rail.
-const VERIFIED_BASE_NETWORK = 'eip155:8453';
-const VERIFIED_BASE_USDC_CONTRACT = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'.toLowerCase();
-const VERIFIED_BASE_RECEIVER = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'.toLowerCase();
 const HASH_RE = /^0x[a-fA-F0-9]{64}$/;
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
-const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_review','rejected','refund_pending','paid_manually_verified','refunded']);
+const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_review','rejected','refund_pending']);
 
 function json(c, body, status=200){ return c.json(body,status); }
 function cleanText(v,max=160){ return typeof v==='string' ? v.trim().slice(0,max) : ''; }
@@ -60,10 +57,12 @@ export function registerOrderRoutes(app){
     const found=await db.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();
     if(!found)return json(c,{error:'Order not found.'},404);
     const status=cleanText(body?.status,40);
+    // Fail closed: this endpoint records operator assertions; it cannot independently
+    // verify a manual payment or outgoing refund on-chain.
+    if(status==='paid_manually_verified')return json(c,{error:'Manual paid status is disabled. Only independent chain reconciliation may verify settlement.'},409);
+    if(status==='refunded')return json(c,{error:'Refunded status is disabled until an independent refund-verification workflow is implemented and tested.'},409);
     if(!ALLOWED.has(status))return json(c,{error:'Unsupported order status.'},400);
-    if(status==='paid_manually_verified'&&found.status!=='under_review')return json(c,{error:'Paid status requires the order to be under_review first.'},409);
-    if(status==='refund_pending'&&!['paid_manually_verified','paid_chain_verified'].includes(found.status))return json(c,{error:'Refund pending requires a verified paid order.'},409);
-    if(status==='refunded'&&found.status!=='refund_pending')return json(c,{error:'Refunded status requires refund_pending first.'},409);
+    if(status==='refund_pending'&&found.status!=='paid_chain_verified')return json(c,{error:'Refund pending requires independently chain-verified settlement.'},409);
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
     const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20),refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();
     if(status==='paid_manually_verified'){
@@ -79,7 +78,7 @@ export function registerOrderRoutes(app){
        .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,refund||null,refundAmount||null,refundRecipient||null,new Date().toISOString(),id).run();
       await audit(db,id,'order_updated',found.status,status,{tx_hash:tx||null,refund_tx_hash:refund||null,operator_note:note});
     }catch(e){if(String(e).includes('UNIQUE'))return json(c,{error:'Transaction hash already assigned to another order.'},409);throw e;}
-    return json(c,{id,status,updated:true,warning:'The API records operator assertions; it does not independently query BaseScan or prove settlement.'});
+    return json(c,{id,status,updated:true});
   });
   app.get('/v1/admin/orders/:id/events',async c=>{
     const result=await c.env.ORDERS_DB.prepare('SELECT event_id,event_type,previous_status,new_status,actor,details_json,created_at FROM order_events WHERE order_id=? ORDER BY created_at ASC').bind(c.req.param('id')).all();
