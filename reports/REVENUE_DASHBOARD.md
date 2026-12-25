@@ -41,7 +41,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Order/delivery/reconciliation SOP | Updated | GOLDEN_RIVER_OPERATIONS_SOP.md; explicit fail-closed payment gates |
 | Payment security gate | Added to repository | PAYMENT_SECURITY_GATE.md; manual service remains disabled; separate x402 Worker has technical payment discovery enabled but is not commercially cleared |
 | Settlement audit register | Expanded | Chain ID, explorer/block/finality, duplicate TxID, recipient fingerprint, verifier/time and refund evidence fields |
-| Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
+| Activepieces folder validation | Passed | 2 enabled flows; 1 table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
 | Public deployment of latest HTML edits | **PASS** | GitHub Pages deploy run #596 on commit 3e738bf succeeded; all Chromium smoke tests passed, including the manual payment page and JSON Contract Tester. Latest source is deployed. |
 | Payment owner-control verification | **Completed** | Official project-page personal-sign proof for the configured Base receiving address completed 2026-12-10; no transfer, token approval, or payment was made |
