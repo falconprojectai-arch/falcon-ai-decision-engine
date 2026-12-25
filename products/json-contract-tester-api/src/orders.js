@@ -69,8 +69,9 @@ export function registerOrderRoutes(app){
     if(status==='refunded')return json(c,{error:'Refunded status is disabled until an independent refund-verification workflow is implemented and tested.'},409);
     if(!ALLOWED.has(status))return json(c,{error:'Unsupported order status.'},400);
     if(found.status==='paid_chain_verified'&&status!=='refund_pending')return json(c,{error:'A chain-verified settlement is locked; the only allowed admin transition is refund_pending.'},409);
+    if(found.status==='partial_refunded'&&status!=='refund_pending')return json(c,{error:'Partially refunded orders are locked; only a separately approved remaining refund may be requested.'},409);
     if(found.status==='refund_pending')return json(c,{error:'Refund-pending orders are locked until an independent refund-verification workflow is implemented.'},409);
-    if(status==='refund_pending'&&found.status!=='paid_chain_verified')return json(c,{error:'Refund pending requires independently chain-verified settlement.'},409);
+    if(status==='refund_pending'&&!['paid_chain_verified','partial_refunded'].includes(found.status))return json(c,{error:'Refund pending requires an independently chain-verified settlement or a previously verified partial refund.'},409);
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
     try{
       if(status==='refund_pending'){

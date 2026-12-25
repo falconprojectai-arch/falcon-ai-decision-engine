@@ -216,11 +216,16 @@ test('chain-verified orders can only enter a locked refund-pending state', async
         bind(...values) {
           return {
             first: async () => ({ id: 'order-paid', status: 'paid_chain_verified', amount_usdc: '4', network: 'eip155:8453', tx_hash: '0x' + 'a'.repeat(64) }),
-            run: async () => { updates.push({ sql, values }); return { success: true }; },
+            run: async () => { updates.push({ sql, values }); return { success: true, meta: { changes: 1 } }; },
             all: async () => ({ results: events })
           };
         }
       };
+    },
+    async batch(items) {
+      const results = [];
+      for (const item of items) results.push(await item.run());
+      return results;
     }
   };
   const request = new Request('https://api.example.test/v1/admin/orders/order-paid', {

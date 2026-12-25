@@ -240,6 +240,6 @@ def test_worker_order_ledger_is_bound_to_d1_and_payment_rail_is_pinned_and_enabl
     assert "const VERIFIED_BASE_RECEIVER" not in routes
     assert "Manual paid status is disabled" in routes
     assert "Refunded status is disabled" in routes
-    assert "found.status!=='paid_chain_verified'" in routes
+    assert "found.status==='paid_chain_verified'&&status!=='refund_pending'" in routes
     assert "const USDC_BASE =" not in routes
     assert "const RECEIVER_BASE =" not in routes

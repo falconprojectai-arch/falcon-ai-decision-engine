@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as signBytes } from 'node:crypto';
 import { webcrypto } from 'node:crypto';
 import { verifyAccessOperatorToken } from '../src/operator-jwt-auth.js';
+import { authenticateOperatorRequest, authorizeMakerCheckerApprovalRequest } from '../src/operator-maker-checker.js';
+import { authorizeInternalOperatorRoute } from '../src/internal-route-guard.js';
 
 const ISSUER = 'https://falcon-team.cloudflareaccess.com';
 const AUDIENCE = 'refund-admin-app-audience';
@@ -121,4 +123,168 @@ test('rejects custom OIDC MFA claims that are stale or use unsupported methods',
     auth_time: undefined, amr: undefined,
     oidc_fields: { auth_time: NOW - 10, amr: ['pwd', 'sms'] }
   }))).reason, 'mfa_claim_required');
+});
+
+test('accepts Cloudflare Cf-Access-Jwt-Assertion header without Bearer prefix', async () => {
+  const token = makeToken();
+  const headers = new Headers({ 'Cf-Access-Jwt-Assertion': token });
+  const result = await verifyAccessOperatorToken({ headers, env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto });
+  assert.equal(result.authenticated, true);
+  assert.equal(result.identity.subject, 'operator-maker');
+});
+
+test('rejects missing, malformed, oversized, comma-joined and conflicting Access assertion headers', async () => {
+  const missing = await verifyAccessOperatorToken({ headers: new Headers(), env, nowSeconds: NOW });
+  assert.equal(missing.reason, 'cloudflare_access_header_missing_or_invalid');
+  for (const value of ['', 'not-a-jwt', 'a'.repeat(16385), makeToken() + ',' + makeToken()]) {
+    const result = await verifyAccessOperatorToken({ headers: new Headers({ 'Cf-Access-Jwt-Assertion': value }), env, nowSeconds: NOW });
+    assert.equal(result.authenticated, false);
+  }
+  const conflict = await verifyAccessOperatorToken({
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken() }),
+    authorization: 'Bearer ' + makeToken({ sub: 'operator-checker' }),
+    env, nowSeconds: NOW
+  });
+  assert.equal(conflict.reason, 'conflicting_operator_credentials');
+});
+
+test('Maker-Checker uses separate authenticated requests and records distinct stable subjects', async () => {
+  const requestResult = await authenticateOperatorRequest({
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-maker' }) }),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(requestResult.authenticated, true);
+  const persistedRequesterSubject = requestResult.identity.subject;
+
+  const approval = await authorizeMakerCheckerApprovalRequest({
+    requesterSubject: persistedRequesterSubject,
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.deepEqual(approval, {
+    allowed: true,
+    requestingActor: 'operator-maker',
+    approvingActor: 'operator-checker'
+  });
+});
+
+test('Maker-Checker rejects same actor, missing assertion, invalid checker and forged body-only identity', async () => {
+  const same = await authorizeMakerCheckerApprovalRequest({
+    requesterSubject: 'operator-maker',
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-maker' }) }),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(same.allowed, false);
+  assert.equal(same.reason, 'maker_checker_separation_required');
+
+  const missing = await authorizeMakerCheckerApprovalRequest({
+    requesterSubject: 'operator-maker',
+    headers: new Headers(),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(missing.allowed, false);
+  assert.equal(missing.reason, 'operator_authentication_failed');
+
+  const invalid = await authorizeMakerCheckerApprovalRequest({
+    requesterSubject: 'operator-maker',
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'unknown-operator' }) }),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(invalid.allowed, false);
+  assert.equal(invalid.authReason, 'operator_subject_not_allowlisted');
+
+  // Extra Authorization/body identity inputs are not accepted by this boundary API.
+  const forged = await authorizeMakerCheckerApprovalRequest({
+    requesterSubject: 'operator-maker',
+    headers: new Headers(),
+    authorization: 'Bearer ' + makeToken({ sub: 'operator-checker' }),
+    approverIdentity: { verified: true, subject: 'operator-checker', issuer: ISSUER, authLevel: 'mfa', authTime: new Date(NOW * 1000).toISOString() },
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(forged.allowed, false);
+});
+
+
+test('concurrent approval requests remain isolated and cannot bypass maker-checker separation', async () => {
+  const headersFor = sub => new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub }) });
+  const results = await Promise.all([
+    authorizeMakerCheckerApprovalRequest({
+      requesterSubject: 'operator-maker', headers: headersFor('operator-checker'),
+      env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    }),
+    authorizeMakerCheckerApprovalRequest({
+      requesterSubject: 'operator-maker', headers: headersFor('operator-maker'),
+      env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    }),
+    authorizeMakerCheckerApprovalRequest({
+      requesterSubject: 'operator-checker', headers: headersFor('operator-maker'),
+      env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    })
+  ]);
+  assert.deepEqual(results.map(x => x.allowed), [true, false, true]);
+  assert.equal(results[1].reason, 'maker_checker_separation_required');
+});
+
+
+test('internal route guard requires the exact HTTPS hostname and a verified Access operator', async () => {
+  const internalEnv = { ...env, INTERNAL_OPERATOR_HOSTNAME: 'ops.example.test' };
+  const allowed = await authorizeInternalOperatorRoute({
+    request: new Request('https://ops.example.test/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(allowed.allowed, true);
+  assert.equal(allowed.identity.subject, 'operator-checker');
+
+  const directWorker = await authorizeInternalOperatorRoute({
+    request: new Request('https://json-contract-tester-api.falcon-project-ai.workers.dev/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.deepEqual(directWorker, {
+    allowed: false, status: 404, reason: 'internal_route_unavailable'
+  });
+
+  const wrongHost = await authorizeInternalOperatorRoute({
+    request: new Request('https://attacker.example/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(wrongHost.status, 404);
+
+  const http = await authorizeInternalOperatorRoute({
+    request: new Request('http://ops.example.test/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(http.status, 404);
+
+  const noAssertion = await authorizeInternalOperatorRoute({
+    request: new Request('https://ops.example.test/internal/refunds'),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.deepEqual(noAssertion, {
+    allowed: false, status: 401, reason: 'operator_authentication_failed'
+  });
+});
+
+test('internal route guard fails closed for missing, unsafe and workers.dev host configuration', async () => {
+  const request = new Request('https://ops.example.test/internal/refunds', {
+    headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+  });
+  for (const hostname of [undefined, '', 'ops.example.test/path', 'ops.example.test:443',
+    'api.workers.dev', 'localhost', 'not a hostname']) {
+    const result = await authorizeInternalOperatorRoute({
+      request,
+      env: { ...env, INTERNAL_OPERATOR_HOSTNAME: hostname },
+      nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    });
+    assert.equal(result.allowed, false);
+    assert.equal(result.status, 404);
+    assert.equal(result.reason, 'internal_route_unavailable');
+  }
 });

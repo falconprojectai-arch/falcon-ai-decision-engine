@@ -37,7 +37,21 @@ function parseConfig(env) {
  * custom OIDC claims may be nested in oidc_fields. Do not infer MFA from iat.
  * This module is deliberately not wired to an HTTP route.
  */
+export function extractAccessAssertion(headers) {
+  if (!headers || typeof headers.get !== 'function') {
+    return { ok: false, reason: 'cloudflare_access_header_missing' };
+  }
+  const assertion = headers.get('Cf-Access-Jwt-Assertion');
+  if (typeof assertion !== 'string' || !assertion.trim() ||
+      assertion.length > MAX_TOKEN_LENGTH || assertion !== assertion.trim() ||
+      assertion.includes(',')) {
+    return { ok: false, reason: 'cloudflare_access_header_missing_or_invalid' };
+  }
+  return { ok: true, authorization: 'Bearer ' + assertion };
+}
+
 export async function verifyAccessOperatorToken({
+  headers,
   authorization,
   env,
   nowSeconds = Math.floor(Date.now() / 1000),
@@ -46,8 +60,17 @@ export async function verifyAccessOperatorToken({
 } = {}) {
   const config = parseConfig(env);
   if (!config) return { authenticated: false, reason: 'operator_auth_not_configured' };
+  if (headers !== undefined) {
+    const extracted = extractAccessAssertion(headers);
+    if (!extracted.ok) return { authenticated: false, reason: extracted.reason };
+    if (authorization !== undefined && authorization !== extracted.authorization) {
+      return { authenticated: false, reason: 'conflicting_operator_credentials' };
+    }
+    authorization = extracted.authorization;
+  }
   if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ') ||
-      authorization.length > MAX_TOKEN_LENGTH + 7) {
+      authorization.length > MAX_TOKEN_LENGTH + 7 ||
+      authorization.slice(7).includes(',')) {
     return { authenticated: false, reason: 'bearer_token_missing_or_invalid' };
   }
   const token = authorization.slice(7);

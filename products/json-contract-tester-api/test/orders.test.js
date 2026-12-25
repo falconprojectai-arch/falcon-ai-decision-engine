@@ -26,7 +26,7 @@ test('manual paid and refunded assertions are explicitly fail-closed',async()=>{
  assert.ok(src.includes("status==='refunded'"));
  assert.ok(src.includes('Refunded status is disabled'));
  assert.ok(src.includes('Only independent chain reconciliation may verify settlement'));
- assert.ok(src.includes("found.status!=='paid_chain_verified'"));
+ assert.ok(src.includes("found.status==='paid_chain_verified'&&status!=='refund_pending'"));
  assert.ok(!src.includes('The API records operator assertions'));
  assert.ok(!src.includes('VERIFIED_BASE_RECEIVER'));
 });
