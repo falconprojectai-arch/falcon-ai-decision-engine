@@ -4,6 +4,7 @@ import { generateKeyPairSync, sign as signBytes } from 'node:crypto';
 import { webcrypto } from 'node:crypto';
 import { verifyAccessOperatorToken } from '../src/operator-jwt-auth.js';
 import { authenticateOperatorRequest, authorizeMakerCheckerApprovalRequest } from '../src/operator-maker-checker.js';
+import { authorizeInternalOperatorRoute } from '../src/internal-route-guard.js';
 
 const ISSUER = 'https://falcon-team.cloudflareaccess.com';
 const AUDIENCE = 'refund-admin-app-audience';
@@ -222,4 +223,68 @@ test('concurrent approval requests remain isolated and cannot bypass maker-check
   ]);
   assert.deepEqual(results.map(x => x.allowed), [true, false, true]);
   assert.equal(results[1].reason, 'maker_checker_separation_required');
+});
+
+
+test('internal route guard requires the exact HTTPS hostname and a verified Access operator', async () => {
+  const internalEnv = { ...env, INTERNAL_OPERATOR_HOSTNAME: 'ops.example.test' };
+  const allowed = await authorizeInternalOperatorRoute({
+    request: new Request('https://ops.example.test/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(allowed.allowed, true);
+  assert.equal(allowed.identity.subject, 'operator-checker');
+
+  const directWorker = await authorizeInternalOperatorRoute({
+    request: new Request('https://json-contract-tester-api.falcon-project-ai.workers.dev/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.deepEqual(directWorker, {
+    allowed: false, status: 404, reason: 'internal_route_unavailable'
+  });
+
+  const wrongHost = await authorizeInternalOperatorRoute({
+    request: new Request('https://attacker.example/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(wrongHost.status, 404);
+
+  const http = await authorizeInternalOperatorRoute({
+    request: new Request('http://ops.example.test/internal/refunds', {
+      headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+    }),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(http.status, 404);
+
+  const noAssertion = await authorizeInternalOperatorRoute({
+    request: new Request('https://ops.example.test/internal/refunds'),
+    env: internalEnv, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.deepEqual(noAssertion, {
+    allowed: false, status: 401, reason: 'operator_authentication_failed'
+  });
+});
+
+test('internal route guard fails closed for missing, unsafe and workers.dev host configuration', async () => {
+  const request = new Request('https://ops.example.test/internal/refunds', {
+    headers: { 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }
+  });
+  for (const hostname of [undefined, '', 'ops.example.test/path', 'ops.example.test:443',
+    'api.workers.dev', 'localhost', 'not a hostname']) {
+    const result = await authorizeInternalOperatorRoute({
+      request,
+      env: { ...env, INTERNAL_OPERATOR_HOSTNAME: hostname },
+      nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+    });
+    assert.equal(result.allowed, false);
+    assert.equal(result.status, 404);
+    assert.equal(result.reason, 'internal_route_unavailable');
+  }
 });
