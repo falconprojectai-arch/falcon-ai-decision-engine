@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as signBytes } from 'node:crypto';
 import { webcrypto } from 'node:crypto';
 import { verifyAccessOperatorToken } from '../src/operator-jwt-auth.js';
+import { validateMakerChecker } from '../src/operator-maker-checker.js';
 
 const ISSUER = 'https://falcon-team.cloudflareaccess.com';
 const AUDIENCE = 'refund-admin-app-audience';
@@ -121,4 +122,49 @@ test('rejects custom OIDC MFA claims that are stale or use unsupported methods',
     auth_time: undefined, amr: undefined,
     oidc_fields: { auth_time: NOW - 10, amr: ['pwd', 'sms'] }
   }))).reason, 'mfa_claim_required');
+});
+
+test('accepts Cloudflare Cf-Access-Jwt-Assertion header without Bearer prefix', async () => {
+  const token = makeToken();
+  const headers = new Headers({ 'Cf-Access-Jwt-Assertion': token });
+  const result = await verifyAccessOperatorToken({ headers, env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto });
+  assert.equal(result.authenticated, true);
+  assert.equal(result.identity.subject, 'operator-maker');
+});
+
+test('rejects missing, malformed, oversized, comma-joined and conflicting Access assertion headers', async () => {
+  const missing = await verifyAccessOperatorToken({ headers: new Headers(), env, nowSeconds: NOW });
+  assert.equal(missing.reason, 'cloudflare_access_header_missing_or_invalid');
+  for (const value of ['', 'not-a-jwt', 'a'.repeat(16385), makeToken() + ',' + makeToken()]) {
+    const result = await verifyAccessOperatorToken({ headers: new Headers({ 'Cf-Access-Jwt-Assertion': value }), env, nowSeconds: NOW });
+    assert.equal(result.authenticated, false);
+  }
+  const conflict = await verifyAccessOperatorToken({
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken() }),
+    authorization: 'Bearer ' + makeToken({ sub: 'operator-checker' }),
+    env, nowSeconds: NOW
+  });
+  assert.equal(conflict.reason, 'conflicting_operator_credentials');
+});
+
+test('maker-checker requires two verified MFA identities with distinct stable subjects', async () => {
+  const requester = { verified: true, subject: 'operator-maker', issuer: ISSUER, authLevel: 'mfa', authTime: new Date((NOW - 20) * 1000).toISOString() };
+  const approver = { ...requester, subject: 'operator-checker' };
+  assert.equal(validateMakerChecker({ requester, approver }).allowed, true);
+  assert.equal(validateMakerChecker({ requester, approver: requester }).reason, 'maker_checker_separation_required');
+  assert.equal(validateMakerChecker({ requester: { ...requester, verified: false }, approver }).allowed, false);
+  assert.equal(validateMakerChecker({ requester: { ...requester, authLevel: 'password' }, approver }).allowed, false);
+  assert.equal(validateMakerChecker({ requester, approver: { ...approver, issuer: 'https://other.example' } }).reason, 'operator_issuer_mismatch');
+  assert.equal(validateMakerChecker({ requester: { ...requester, subject: ' ' }, approver }).allowed, false);
+});
+
+test('concurrent maker-checker evaluations remain isolated and never permit same-subject approval', async () => {
+  const a = { verified: true, subject: 'operator-maker', issuer: ISSUER, authLevel: 'mfa', authTime: new Date((NOW - 20) * 1000).toISOString() };
+  const b = { ...a, subject: 'operator-checker' };
+  const results = await Promise.all([
+    Promise.resolve().then(() => validateMakerChecker({ requester: a, approver: b })),
+    Promise.resolve().then(() => validateMakerChecker({ requester: a, approver: a })),
+    Promise.resolve().then(() => validateMakerChecker({ requester: b, approver: a }))
+  ]);
+  assert.deepEqual(results.map(x => x.allowed), [true, false, true]);
 });
