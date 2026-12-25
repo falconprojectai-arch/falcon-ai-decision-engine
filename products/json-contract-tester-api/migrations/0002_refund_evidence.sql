@@ -71,6 +71,42 @@ CREATE TABLE IF NOT EXISTS verified_refunds (
 CREATE INDEX IF NOT EXISTS idx_verified_refunds_order
   ON verified_refunds(order_id, verified_at);
 
+-- Bind every approval to the already verified original order settlement.
+CREATE TRIGGER IF NOT EXISTS refund_approval_requires_verified_order
+BEFORE INSERT ON refund_approvals
+WHEN NOT EXISTS (
+  SELECT 1 FROM orders
+  WHERE id = NEW.order_id
+    AND status IN ('paid_chain_verified', 'refund_pending')
+    AND lower(tx_hash) = lower(NEW.original_settlement_tx_hash)
+    AND lower(token_contract) = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
+    AND network = 'eip155:8453'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'refund approval must match an independently verified Base USDC settlement');
+END;
+
+-- A verified refund row must match its immutable approval and the order's
+-- verified receiving wallet. The chain verifier remains responsible for the
+-- transaction receipt, confirmation count, exact transfer event and amount cap.
+CREATE TRIGGER IF NOT EXISTS verified_refund_requires_pending_order
+BEFORE INSERT ON verified_refunds
+WHEN NOT EXISTS (
+  SELECT 1
+  FROM refund_approvals a
+  JOIN orders o ON o.id = a.order_id
+  WHERE a.approval_id = NEW.approval_id
+    AND a.order_id = NEW.order_id
+    AND o.status = 'refund_pending'
+    AND lower(o.recipient) = lower(NEW.sender)
+    AND lower(a.destination) = lower(NEW.recipient)
+    AND a.amount_base_units = NEW.amount_base_units
+    AND lower(o.tx_hash) <> lower(NEW.tx_hash)
+)
+BEGIN
+  SELECT RAISE(ABORT, 'verified refund must match pending order, approval, sender and destination');
+END;
+
 -- Refund authorizations and verification evidence are append-only.
 CREATE TRIGGER IF NOT EXISTS refund_approvals_no_update
 BEFORE UPDATE ON refund_approvals
