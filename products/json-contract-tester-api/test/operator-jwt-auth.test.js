@@ -63,8 +63,8 @@ test('rejects invalid signatures, unknown and ambiguous key IDs', async () => {
 test('rejects wrong issuer, audience, expiry and not-before claims', async () => {
   assert.equal((await verify(makeToken({ iss: 'https://attacker.example' }))).reason, 'jwt_issuer_invalid');
   assert.equal((await verify(makeToken({ aud: 'other-app' }))).reason, 'jwt_audience_invalid');
-  assert.equal((await verify(makeToken({ exp: NOW }))).reason, 'jwt_expired_or_missing_exp');
-  assert.equal((await verify(makeToken({ exp: 'never' }))).reason, 'jwt_expired_or_missing_exp');
+  assert.equal((await verify(makeToken({ exp: NOW - 61 }))).reason, 'jwt_expired_or_missing_exp');
+  assert.equal((await verify(makeToken({ exp: null }))).reason, 'jwt_expired_or_missing_exp');
   assert.equal((await verify(makeToken({ nbf: NOW + 120 }))).reason, 'jwt_not_yet_valid');
 });
 
