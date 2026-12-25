@@ -1,6 +1,6 @@
 # Order and Audit Atomicity
 
-Status: code changes prepared; **not runtime-validated or deployed**.
+Status: code changes prepared; branch CI passed; PR integration checks pending; **not deployed**.
 
 ## Scope changed
 
@@ -24,16 +24,16 @@ D1 batch is used as the transaction boundary. If a statement fails, the batch mu
 
 The refund recording service already uses a single four-statement D1 batch to claim the order, insert verified evidence, append the matching audit event, and finalize the state. It remains internal and is not connected to an HTTP route.
 
-## Sequential partial-refund state handling (prepared on a separate branch)
+## Sequential partial-refund state handling
 
 - A successfully verified tranche now ends in `partial_refunded` when cumulative verified refunds remain below the original settlement amount; only the tranche that brings the cumulative total exactly to the original amount ends in `refunded`.
 - A `partial_refunded` order may only be moved back to `refund_pending` through a fresh admin intent. The refund service still requires a new immutable approval for each tranche.
 - Migration `0004_partial_refund_state.sql` updates the approval trigger to permit a new approval after a verified partial refund and updates the finalization trigger to require the matching evidence and audit event for either partial or full completion.
-- The service continues to calculate cumulative amounts with BigInt base units. This is code and migration preparation only; it has not been tested or applied to production.
+- The service calculates cumulative amounts with BigInt base units. Migration 0004 independently enforces the cumulative cap and requires explicit permission for any tranche smaller than the remaining balance.
 
 ## Deliberately not done
 
-- No test command, CI test suite, or runtime smoke test was executed for these changes, as explicitly requested.
+- Branch CI was executed: 111 tests passed, 0 failed; the AppKit build and JavaScript syntax check passed. PR integration checks are running separately.
 - No Worker deployment was initiated for these changes.
 - Migration `0002_refund_evidence.sql` remains unapplied to production.
 - Migration `0003_order_events_immutable.sql` remains unapplied to production.
@@ -44,7 +44,7 @@ The refund recording service already uses a single four-statement D1 batch to cl
 
 ## Required completion gate
 
-Before production deployment, run the deferred CI suite and specifically cover:
+Before production deployment, complete PR integration checks and the following additional environment-specific checks:
 1. Order insert + audit atomic rollback on audit failure.
 2. Status update + audit atomic rollback on audit failure.
 3. Two concurrent status transitions from the same prior status; exactly one may succeed.
@@ -54,7 +54,7 @@ Before production deployment, run the deferred CI suite and specifically cover:
 7. Sequential partial-refund cases: two separately approved partial tranches; partial then final tranche; cumulative over-refund rejection; missing second approval; and concurrent second-tranche attempts.
 8. Existing refund DB and operator JWT security suites.
 
-Only after those checks pass should migration 0003 be applied and the Worker deployed. Do not apply migration 0002 or activate refund functionality until Cloudflare Access, two named operators, MFA claims, and the complete approved refund workflow are independently configured and reviewed.
+Only after those checks pass should migrations 0002/0003/0004 be reviewed for production compatibility and then considered for controlled rollout. Do not deploy the Worker as part of this PR. Do not apply migration 0002 or activate refund functionality until Cloudflare Access, two named operators, MFA claims, and the complete approved refund workflow are independently configured and reviewed.
 
 ## Verification run
 
