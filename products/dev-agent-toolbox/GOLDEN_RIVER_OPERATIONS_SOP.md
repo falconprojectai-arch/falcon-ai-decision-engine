@@ -147,3 +147,11 @@ Stop and leave the item in inquiry-only / unverified state if:
 - Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
 - Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
 - No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
+
+
+## Refund API guard and outstanding verifier — 25 December 2026
+
+- CI #1513 passed on commit `74f2ea1b58ae392345fe300ee133f557df778fed`: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293.
+- The API's `refund_pending` transition is only a request/intent marker from `paid_chain_verified`. It returns `pending_unverified`; caller-supplied refund TxID, amount, and recipient are ignored. The order is locked after this transition and cannot be marked `refunded` through the admin API.
+- The SOP's operational refund steps are prospective only; the production API does not yet execute, verify, or complete refunds. Do not promise or initiate refunds until a separate outgoing-transfer verifier and a non-value end-to-end test exist.
+- Required verifier design: bind to the original chain-verified incoming settlement; require an explicitly approved refund destination and amount; enforce cumulative refundable balance for partial refunds; verify the exact Base native-USDC outgoing Transfer event from the approved receiver, successful receipt, confirmation threshold, and unused TxID; record fees and UTC evidence separately. Never infer a full refund or trust an operator/customer-supplied TxID as proof.
