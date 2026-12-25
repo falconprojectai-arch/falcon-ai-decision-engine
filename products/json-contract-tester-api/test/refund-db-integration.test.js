@@ -22,14 +22,14 @@ function setup() {
   sqlite.exec(migration('0002_refund_evidence.sql'));
   const db = {
     prepare(sql) {
-      let values = [];
       return {
         sql,
-        bind(...args) { values = args; return this; },
-        async first() { return sqlite.prepare(sql).get(...values) ?? null; },
-        async all() { return { results: sqlite.prepare(sql).all(...values) }; },
+        values: [],
+        bind(...args) { this.values = args; return this; },
+        async first() { return sqlite.prepare(sql).get(...this.values) ?? null; },
+        async all() { return { results: sqlite.prepare(sql).all(...this.values) }; },
         async run() {
-          const result = sqlite.prepare(sql).run(...values);
+          const result = sqlite.prepare(sql).run(...this.values);
           return { success: true, meta: { changes: Number(result.changes) } };
         }
       };
