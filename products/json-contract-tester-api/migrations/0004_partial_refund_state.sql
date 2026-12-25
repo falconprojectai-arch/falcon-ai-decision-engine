@@ -55,6 +55,22 @@ BEGIN
   ) WHERE id = NEW.id;
 END;
 
+CREATE TRIGGER IF NOT EXISTS orders_refund_gross_amount_immutable
+BEFORE UPDATE OF original_settlement_amount_base_units ON orders
+WHEN OLD.original_settlement_amount_base_units IS NOT NULL
+  AND NEW.original_settlement_amount_base_units IS NOT OLD.original_settlement_amount_base_units
+BEGIN
+  SELECT RAISE(ABORT, 'original settlement refund amount is immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS orders_verified_receipt_amount_immutable
+BEFORE UPDATE OF received_amount_usdc ON orders
+WHEN OLD.status IN ('paid_chain_verified', 'refund_pending', 'refund_recording', 'partial_refunded', 'refunded')
+  AND NEW.received_amount_usdc IS NOT OLD.received_amount_usdc
+BEGIN
+  SELECT RAISE(ABORT, 'verified settlement amount is immutable');
+END;
+
 DROP TRIGGER IF EXISTS refund_approval_requires_verified_order;
 CREATE TRIGGER refund_approval_requires_verified_order
 BEFORE INSERT ON refund_approvals
