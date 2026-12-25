@@ -78,12 +78,12 @@ export async function reconcileAndRecordRefund({
   let priorUnits = 0n;
   try {
     for (const item of priorRefunds) {
-      if (typeof item.amountBaseUnits !== 'string' || !/^\d+$/.test(item.amountBaseUnits)) {
+      if (typeof item.amountBaseUnits !== 'string' || !/^[1-9]\d{0,17}$/.test(item.amountBaseUnits)) {
         return fail('refund_history_invalid');
       }
       priorUnits += BigInt(item.amountBaseUnits);
     }
-    if (typeof approvalRow.amount_base_units !== 'string' || !/^[1-9]\\d{0,17}$/.test(approvalRow.amount_base_units)) {
+    if (typeof approvalRow.amount_base_units !== 'string' || !/^[1-9]\d{0,17}$/.test(approvalRow.amount_base_units)) {
       return fail('refund_approval_amount_invalid');
     }
     const approvedUnits = BigInt(approvalRow.amount_base_units);
