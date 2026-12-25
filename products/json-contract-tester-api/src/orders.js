@@ -17,9 +17,15 @@ async function authorized(c){
   if(typeof expected!=='string'||expected.length<32||!header.startsWith('Bearer '))return false;
   return constantTimeEqual(header.slice(7),expected);
 }
-async function audit(db,orderId,eventType,oldStatus,newStatus,details={}){
-  await db.prepare('INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) VALUES (?,?,?,?,?,?,?,?)')
-    .bind(crypto.randomUUID(),orderId,eventType,oldStatus,newStatus,'admin_api',JSON.stringify(details),new Date().toISOString()).run();
+function auditStatement(db,orderId,eventType,oldStatus,newStatus,details={},createdAt=new Date().toISOString()){
+  return db.prepare('INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) VALUES (?,?,?,?,?,?,?,?)')
+    .bind(crypto.randomUUID(),orderId,eventType,oldStatus,newStatus,'admin_api',JSON.stringify(details),createdAt);
+}
+function conditionalAuditStatement(db,orderId,eventType,oldStatus,newStatus,details={},createdAt=new Date().toISOString()){
+  // In a D1 batch this runs immediately after the conditional UPDATE. SQLite
+  // changes() is 1 only when that UPDATE changed exactly one row.
+  return db.prepare('INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) SELECT ?,?,?,?,?,?,?,? WHERE changes()=1')
+    .bind(crypto.randomUUID(),orderId,eventType,oldStatus,newStatus,'admin_api',JSON.stringify(details),createdAt);
 }
 export function registerOrderRoutes(app){
   const adminAuth=async(c,next)=>{
@@ -40,9 +46,11 @@ export function registerOrderRoutes(app){
     if(!customer||!validAmount(amount)||!idem)return json(c,{error:'customer_ref, positive amount_usdc and Idempotency-Key are required.'},400);
     const now=new Date().toISOString(),id=crypto.randomUUID();
     try{
-      await c.env.ORDERS_DB.prepare('INSERT INTO orders (id,idempotency_key,customer_ref,amount_usdc,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
-        .bind(id,idem,customer,amount,'inquiry_only',now,now).run();
-      await audit(c.env.ORDERS_DB,id,'order_created',null,'inquiry_only',{customer_ref:customer,amount_usdc:amount});
+      await c.env.ORDERS_DB.batch([
+        c.env.ORDERS_DB.prepare('INSERT INTO orders (id,idempotency_key,customer_ref,amount_usdc,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
+          .bind(id,idem,customer,amount,'inquiry_only',now,now),
+        auditStatement(c.env.ORDERS_DB,id,'order_created',null,'inquiry_only',{customer_ref:customer,amount_usdc:amount},now)
+      ]);
       return json(c,{id,customer_ref:customer,amount_usdc:amount,currency:'USDC',network:'eip155:8453',status:'inquiry_only',created_at:now},201);
     }catch(e){
       if(String(e).includes('UNIQUE'))return json(c,{error:'Duplicate idempotency key or order constraint.'},409);
@@ -67,15 +75,23 @@ export function registerOrderRoutes(app){
     try{
       if(status==='refund_pending'){
         // Record intent only. Never accept operator-supplied refund transaction claims here.
-        await db.prepare('UPDATE orders SET status=?,updated_at=? WHERE id=?')
-          .bind(status,new Date().toISOString(),id).run();
-        await audit(db,id,'refund_requested',found.status,status,{note:'Refund intent recorded; no transfer or refund verification performed.'});
+        const updatedAt=new Date().toISOString();
+        const results=await db.batch([
+          db.prepare('UPDATE orders SET status=?,updated_at=? WHERE id=? AND status=?')
+            .bind(status,updatedAt,id,found.status),
+          conditionalAuditStatement(db,id,'refund_requested',found.status,status,{note:'Refund intent recorded; no transfer or refund verification performed.'},updatedAt)
+        ]);
+        if(Number(results?.[0]?.meta?.changes)!==1)return json(c,{error:'Order changed concurrently; reload before retrying.'},409);
         return json(c,{id,status,updated:true,refund:'pending_unverified'});
       }
       const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20);
-      await db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,updated_at=? WHERE id=?`)
-       .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,new Date().toISOString(),id).run();
-      await audit(db,id,'order_updated',found.status,status,{tx_hash:tx||null,operator_note:note});
+      const updatedAt=new Date().toISOString();
+      const results=await db.batch([
+        db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,updated_at=? WHERE id=? AND status=?`)
+          .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,updatedAt,id,found.status),
+        conditionalAuditStatement(db,id,'order_updated',found.status,status,{tx_hash:tx||null,operator_note:note},updatedAt)
+      ]);
+      if(Number(results?.[0]?.meta?.changes)!==1)return json(c,{error:'Order changed concurrently; reload before retrying.'},409);
     }catch(e){if(String(e).includes('UNIQUE'))return json(c,{error:'Transaction hash already assigned to another order.'},409);throw e;}
     return json(c,{id,status,updated:true});
   });
