@@ -4,6 +4,14 @@ const UINT_RE = /^(?:0|[1-9][0-9]*)$/;
 const MAX_AUTH_AGE_MS = 10 * 60 * 1000;
 
 function fail(reason) { return { approved: false, reason }; }
+function usdcToBaseUnits(value) {
+  if (typeof value !== 'string' || !/^\\d+(?:\\.\\d{1,6})?$/.test(value)) return null;
+  const [whole, fraction = ''] = value.split('.');
+  try {
+    const units = BigInt(whole) * 1000000n + BigInt((fraction + '000000').slice(0, 6));
+    return units > 0n ? units : null;
+  } catch { return null; }
+}
 function validIdentity(identity, nowMs) {
   if (!identity || identity.verified !== true ||
       typeof identity.subject !== 'string' || !identity.subject.trim() ||
@@ -64,7 +72,7 @@ export function buildRefundApproval({
   if (requestedBy.issuer !== approvedBy.issuer) return fail('operator_issuer_mismatch');
   if (requestedBy.subject === approvedBy.subject) return fail('dual_control_requires_two_operators');
 
-  const original = BigInt(order.received_amount_base_units);
+  const original = usdcToBaseUnits(String(order.received_amount_usdc));
   const amount = BigInt(amountBaseUnits);
   if (amount > original) return fail('refund_amount_exceeds_original_settlement');
   if (!partialRefundsAllowed && amount !== original) return fail('partial_refund_not_explicitly_allowed');
