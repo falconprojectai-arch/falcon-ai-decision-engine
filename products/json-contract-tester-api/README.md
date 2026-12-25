@@ -111,7 +111,7 @@ The mobile admin console operator-reported smoke test passed all four checks: au
 
 After a successful paid API response contains a readable `PAYMENT-RESPONSE` transaction hash, the Worker automatically inserts an idempotent D1 order and audit event in `under_review` status. It records the payer when available, expected 0.10 USDC amount, Base network, native USDC contract, receiver, and transaction hash. Duplicate transaction hashes are not inserted twice. If the response has no readable transaction hash, the Worker emits a server-side reconciliation warning rather than inventing an order.
 
-**`under_review` is not a verified sale and is not counted as revenue.** The order must still be checked against a successful Base receipt, exact USDC Transfer event, matching payer/receiver/amount, and at least 12 confirmations. Only then may an operator move it to `paid_manually_verified`. The API does not independently query BaseScan or prove settlement.
+**`under_review` is not a verified sale and is not counted as revenue.** The order must still be checked against a successful Base receipt, exact USDC Transfer event, matching payer/receiver/amount, and at least 12 confirmations. Only the independent Base settlement reconciler may move it to `paid_chain_verified`; the admin API rejects manual paid assertions. Gross receipt verification is not net revenue verification.
 
 
 ## Automatic Base settlement verification
@@ -119,3 +119,31 @@ After a successful paid API response contains a readable `PAYMENT-RESPONSE` tran
 The Worker runs a scheduled reconciliation every 15 minutes. It checks D1 orders in `under_review` against Base RPC and promotes an order to `paid_chain_verified` only when all of the following match: successful transaction receipt, native Base USDC contract, pinned receiver, recorded payer (when available), exact expected USDC amount, and at least 12 block confirmations. A corresponding audit event and BaseScan evidence URL are stored. Reverted, missing, under-confirmed, mismatched, or unreadable transactions remain under review.
 
 `paid_chain_verified` means gross on-chain receipt was independently checked by the Worker; it does not calculate net revenue after facilitator or other fees. Keep the revenue KPI at zero until actual net proceeds are known. The scheduled verifier uses the public Base RPC endpoint and retries pending orders on later runs if RPC is temporarily unavailable.
+
+
+## Refund verification modules — 2026-12-25
+
+The outgoing refund verifier is read-only and checks a candidate transaction against two
+injected Base RPC adapters. It requires a successful receipt, matching transaction hash,
+exact native Base USDC Transfer event, original receiver as sender, explicitly approved
+destination and amount, at least 12 confirmations, provider agreement, and cumulative
+refund limits. It does not sign, broadcast, or transfer funds.
+
+The D1 migration `migrations/0002_refund_evidence.sql` adds immutable refund approval and
+verified-evidence tables with database-level binding and append-only triggers.
+`src/refund-service.js` loads stored order/approval/history records, applies exact
+six-decimal amount accounting, invokes the verifier, and records verified evidence,
+an audit event, and the final status in one D1 batch.
+
+**These are internal implementation components, not an enabled refund endpoint.**
+The migration is not automatically applied by Worker deployment. No approval-creation
+route or production RPC adapters are configured. Do not mark refunds as operational or
+apply the migration to production until the deployment database, operator identity and
+approval policy, independently operated RPC providers, and full integration behavior
+have been reviewed. See
+[`REFUND_RECONCILIATION_RUNBOOK.md`](./REFUND_RECONCILIATION_RUNBOOK.md).
+
+The admin API remains fail-closed: manual `paid_manually_verified` and `refunded`
+assertions are rejected; `refund_pending` is an intent-only locked state. No wallet
+access, signing, outgoing transfer, payment activation, or payout-setting change is
+performed by these modules.
