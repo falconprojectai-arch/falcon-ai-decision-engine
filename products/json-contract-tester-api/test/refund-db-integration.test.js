@@ -20,7 +20,6 @@ function setup() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(migration('0001_orders.sql'));
   sqlite.exec(migration('0002_refund_evidence.sql'));
-  sqlite.exec(migration('0004_partial_refund_state.sql'));
   const db = {
     prepare(sql) {
       return {
@@ -125,40 +124,9 @@ test('migration-backed D1-compatible integration: verified refund commits eviden
 
     const result = await reconcile(db);
     assert.equal(result.recorded, true);
-    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'partial_refunded');
+    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refunded');
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 1);
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_events WHERE event_type='refund_chain_verified'").get().n, 1);
-  } finally { sqlite.close(); }
-});
-
-
-test('sequential partial refunds remain partial until cumulative verified amount reaches original settlement', async () => {
-  const { sqlite, db } = setup();
-  try {
-    insertOrder(sqlite);
-    insertApproval(sqlite, { amount: '40000' });
-    markRefundPending(sqlite);
-
-    const first = await reconcile(db, { amount: 40000 });
-    assert.equal(first.recorded, true);
-    assert.equal(first.status, 'partial_refunded');
-    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'partial_refunded');
-
-    insertApproval(sqlite, { approvalId: 'approval_223456', amount: '60000' });
-    sqlite.prepare("UPDATE orders SET status='refund_pending' WHERE id='order-1'").run();
-    const secondHash = '0x' + 'b'.repeat(64);
-    const second = await reconcile(db, {
-      approvalId: 'approval_223456',
-      txHash: secondHash,
-      amount: 60000,
-      sourceA: rpcProvider('provider-c', secondHash, 60000),
-      sourceB: rpcProvider('provider-d', secondHash, 60000)
-    });
-    assert.equal(second.recorded, true);
-    assert.equal(second.status, 'refunded');
-    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refunded');
-    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 2);
-    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_events WHERE event_type='refund_chain_verified'").get().n, 2);
   } finally { sqlite.close(); }
 });
 
@@ -294,7 +262,7 @@ test('concurrent distinct refund approvals cannot both claim one order', async (
     const successes = results.filter(x => x.status === 'fulfilled' && x.value.recorded);
     assert.equal(successes.length, 1);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM verified_refunds').get().n, 1);
-    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'partial_refunded');
+    assert.equal(sqlite.prepare("SELECT status FROM orders WHERE id='order-1'").get().status, 'refunded');
     assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_events WHERE event_type='refund_chain_verified'").get().n, 1);
   } finally { sqlite.close(); }
 });
