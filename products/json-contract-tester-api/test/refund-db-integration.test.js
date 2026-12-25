@@ -215,6 +215,18 @@ test('approval and verified-refund evidence are immutable at the database layer'
   } finally { sqlite.close(); }
 });
 
+test('database refuses refund finalization without the matching immutable evidence and audit event', () => {
+  const { sqlite } = setup();
+  try {
+    insertOrder(sqlite);
+    sqlite.prepare("UPDATE orders SET status='refund_recording' WHERE id='order-1'").run();
+    assert.throws(
+      () => sqlite.prepare("UPDATE orders SET status='refunded' WHERE id='order-1'").run(),
+      /refund finalization requires verified evidence and audit event/
+    );
+  } finally { sqlite.close(); }
+});
+
 test('D1 batch rollback leaves no partial evidence or status transition when audit insert fails', async () => {
   const { sqlite, db } = setup();
   try {
