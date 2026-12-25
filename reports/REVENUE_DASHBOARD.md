@@ -203,3 +203,11 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
 - Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
 - No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
+
+
+## Refund lifecycle guard and verification design — 25 December 2026
+
+- CI #1513 PASS on commit `74f2ea1b58ae392345fe300ee133f557df778fed`: [workflow](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293).
+- Admin refund action is now intent-only: `paid_chain_verified` → `refund_pending`; response is `pending_unverified`. Supplied refund TxID/amount/recipient are not persisted. Refund-pending orders are locked; `refunded` remains disabled.
+- This does not implement outgoing refund verification or payment readiness. Next design gate: exact Base native-USDC outgoing Transfer verification tied to original settlement, explicitly approved refund amount/destination, successful receipt, confirmations, duplicate-TxID prevention, and fee accounting. Partial refunds/cumulative caps must be explicit.
+- No payment/refund activity or financial configuration change occurred. Funnel remains zero and independently verified net revenue remains $0.00.
