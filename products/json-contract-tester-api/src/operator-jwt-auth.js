@@ -32,8 +32,9 @@ function parseConfig(env) {
 
 /**
  * Verify a signed operator JWT using the issuer's live JWKS.
- * The issuer must explicitly emit auth_time (Unix seconds) and amr containing
- * the literal "mfa". Do not map iat or an unverified request field to MFA.
+ * The issuer must explicitly emit recent auth_time and an AMR authenticator
+ * value recognized by Cloudflare Access MFA matching. Standard and configured
+ * custom OIDC claims may be nested in oidc_fields. Do not infer MFA from iat.
  * This module is deliberately not wired to an HTTP route.
  */
 export async function verifyAccessOperatorToken({
@@ -109,11 +110,18 @@ export async function verifyAccessOperatorToken({
   if (typeof claims.sub !== 'string' || !config.subjects.has(claims.sub)) {
     return { authenticated: false, reason: 'operator_subject_not_allowlisted' };
   }
-  if (!Number.isInteger(claims.auth_time) || claims.auth_time > nowSeconds + CLOCK_SKEW_SECONDS ||
-      nowSeconds - claims.auth_time > MAX_AUTH_AGE_SECONDS) {
+  const oidcFields = claims.oidc_fields && typeof claims.oidc_fields === 'object'
+    ? claims.oidc_fields : {};
+  const authTime = claims.auth_time ?? oidcFields.auth_time;
+  const amr = claims.amr ?? oidcFields.amr;
+  if (!Number.isInteger(authTime) || authTime > nowSeconds + CLOCK_SKEW_SECONDS ||
+      nowSeconds - authTime > MAX_AUTH_AGE_SECONDS) {
     return { authenticated: false, reason: 'recent_mfa_authentication_required' };
   }
-  if (!Array.isArray(claims.amr) || !claims.amr.includes('mfa')) {
+  // Cloudflare Access maps MFA authenticators to RFC 8176 AMR values.
+  // "mfa" itself is not a documented Access AMR value.
+  const acceptedMfaMethods = new Set(['hwk', 'swk', 'otp', 'face', 'fpt', 'iris', 'retina', 'vbm']);
+  if (!Array.isArray(amr) || !amr.some(method => acceptedMfaMethods.has(method))) {
     return { authenticated: false, reason: 'mfa_claim_required' };
   }
 
@@ -124,7 +132,7 @@ export async function verifyAccessOperatorToken({
       subject: claims.sub,
       issuer: config.issuer,
       authLevel: 'mfa',
-      authTime: new Date(claims.auth_time * 1000).toISOString(),
+      authTime: new Date(authTime * 1000).toISOString(),
       email: typeof claims.email === 'string' ? claims.email : null
     }
   };
