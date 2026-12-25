@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS verified_refunds (
   order_id TEXT NOT NULL REFERENCES orders(id),
   network TEXT NOT NULL CHECK (network = 'eip155:8453'),
   token_contract TEXT NOT NULL CHECK (
-    lower(token_contract) = '0x833589fc d6edb6e08f4c7c32d4f71b54bda02913'
+    lower(token_contract) = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
   ),
   tx_hash TEXT NOT NULL UNIQUE,
   sender TEXT NOT NULL,
