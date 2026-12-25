@@ -5,7 +5,7 @@ const MAX_AUTH_AGE_MS = 10 * 60 * 1000;
 
 function fail(reason) { return { approved: false, reason }; }
 function usdcToBaseUnits(value) {
-  if (typeof value !== 'string' || !/^\\d+(?:\\.\\d{1,6})?$/.test(value)) return null;
+  if (typeof value !== 'string' || !/^\d+(?:\.\d{1,6})?$/.test(value)) return null;
   const [whole, fraction = ''] = value.split('.');
   try {
     const units = BigInt(whole) * 1000000n + BigInt((fraction + '000000').slice(0, 6));
