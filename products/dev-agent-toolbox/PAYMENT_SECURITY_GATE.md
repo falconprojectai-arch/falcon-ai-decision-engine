@@ -86,3 +86,12 @@ Security decision:
 - The x402 API is technically enabled under current Worker settings at **$0.10 USDC per batch**, but is **not cleared for commercial promotion or customer payment** until provider/jurisdiction eligibility and the configured `PAY_TO` / `PAY_TO_EXPECTED` mapping plus exact production rail are independently verified without exposing secrets, the manual assertion-only route is disabled or replaced with independent verification, and settlement/reconciliation and refunds are tested.
 - No wallet, network, payout, processor, or Worker setting was changed. No transfer, signature, top-up, or payment request occurred.
 - Treat the API as potentially capable of accepting payment until the remaining configuration and operational gates are verified. Owner-control proof is complete, but it does not establish a successful customer settlement. Do not send customers or agents to it.
+
+
+## Fail-closed admin settlement hardening — 25 December 2026
+
+- Disabled the assertion-only manual admin transitions `paid_manually_verified` and `refunded`. The admin order API now returns HTTP 409 for either state and excludes both from its allowed status transitions.
+- Restricted `refund_pending` to orders already marked `paid_chain_verified` by the independent Base RPC reconciler. Operator-supplied evidence fields can no longer promote an order to manually paid or refunded.
+- Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
+- This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
+- No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
