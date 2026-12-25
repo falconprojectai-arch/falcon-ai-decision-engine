@@ -1,6 +1,4 @@
 // Manual order reconciliation is pinned to the independently verified Base USDC rail.
-const HASH_RE = /^0x[a-fA-F0-9]{64}$/;
-const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const ALLOWED = new Set(['inquiry_only','quote_prepared','txid_reported','under_review','rejected','refund_pending']);
 
 function json(c, body, status=200){ return c.json(body,status); }
@@ -65,14 +63,6 @@ export function registerOrderRoutes(app){
     if(status==='refund_pending'&&found.status!=='paid_chain_verified')return json(c,{error:'Refund pending requires independently chain-verified settlement.'},409);
     const tx=cleanText(body?.tx_hash,66),token=cleanText(body?.token_contract,42).toLowerCase(),recipient=cleanText(body?.recipient,42).toLowerCase(),received=String(body?.received_amount_usdc??''),block=cleanText(body?.block_number,40),conf=Number(body?.confirmations),evidence=cleanText(body?.evidence_url,500),note=cleanText(body?.operator_note,1000);
     const payer=cleanText(body?.payer_address,42).toLowerCase(),receiptStatus=cleanText(body?.receipt_status,20),refund=cleanText(body?.refund_tx_hash,66),refundAmount=String(body?.refund_amount_usdc??''),refundRecipient=cleanText(body?.refund_recipient,42).toLowerCase();
-    if(status==='paid_manually_verified'){
-      if(!VERIFIED_BASE_NETWORK||!VERIFIED_BASE_USDC_CONTRACT||!VERIFIED_BASE_RECEIVER)
-        return json(c,{error:'Paid status blocked: the owner-verified payment network, token contract, and receiving address are not configured. Payments remain paused.'},422);
-      if(found.network!==VERIFIED_BASE_NETWORK||!HASH_RE.test(tx)||token!==VERIFIED_BASE_USDC_CONTRACT||recipient!==VERIFIED_BASE_RECEIVER||!ADDRESS_RE.test(payer)||receiptStatus!=='success'||!validAmount(received)||Number(received)!==Number(found.amount_usdc)||!/^\d+$/.test(block)||!Number.isInteger(conf)||conf<12||!evidence.startsWith('https://')||note.length<12)
-        return json(c,{error:'Paid status blocked: exact verified network, USDC contract, receiving address, amount, unique TxID, block, >=12 confirmations, HTTPS evidence URL and operator note are required.'},422);
-    }
-    if(status==='refunded'&&(!HASH_RE.test(refund)||!validAmount(refundAmount)||Number(refundAmount)>Number(found.amount_usdc)||!ADDRESS_RE.test(refundRecipient)||!ADDRESS_RE.test(payer)||refundRecipient!==payer||!evidence.startsWith('https://')||note.length<12))
-      return json(c,{error:'Refunded status blocked: refund TxID, amount, recipient, HTTPS evidence and operator note are required.'},422);
     try{
       await db.prepare(`UPDATE orders SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,refund_tx_hash=?,refund_amount_usdc=?,refund_recipient=?,updated_at=? WHERE id=?`)
        .bind(status,tx||null,token||null,recipient||null,payer||null,receiptStatus||null,received||null,block||null,Number.isInteger(conf)?conf:null,evidence||null,note||null,refund||null,refundAmount||null,refundRecipient||null,new Date().toISOString(),id).run();
