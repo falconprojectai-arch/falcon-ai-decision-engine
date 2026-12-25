@@ -76,7 +76,7 @@ export async function reconcileAndRecordRefund({
   let priorUnits = 0n;
   try {
     for (const item of priorRefunds) {
-      if (typeof item.amountBaseUnits !== 'string' || !/^\\d+$/.test(item.amountBaseUnits)) {
+      if (typeof item.amountBaseUnits !== 'string' || !/^\d+$/.test(item.amountBaseUnits)) {
         return fail('refund_history_invalid');
       }
       priorUnits += BigInt(item.amountBaseUnits);
