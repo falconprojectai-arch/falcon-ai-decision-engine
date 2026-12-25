@@ -79,7 +79,14 @@ export async function verifyAccessOperatorToken({
   const matches = jwks.keys.filter(key => key?.kid === header.kid);
   if (matches.length !== 1) return { authenticated: false, reason: 'signing_key_not_found_or_ambiguous' };
   const jwk = matches[0];
-  if (jwk.kty !== 'RSA' || typeof jwk.n !== 'string' || decodeBytes(jwk.n).length < 256 ||
+  let modulusLength = 0;
+  try {
+    if (typeof jwk.n !== 'string' || !/^[A-Za-z0-9_-]+$/.test(jwk.n)) throw new Error('invalid_modulus');
+    modulusLength = decodeBytes(jwk.n).length;
+  } catch {
+    return { authenticated: false, reason: 'signing_key_rejected' };
+  }
+  if (jwk.kty !== 'RSA' || modulusLength < 256 ||
       (jwk.use && jwk.use !== 'sig') || (jwk.alg && jwk.alg !== 'RS256') ||
       jwk.key_ops && !jwk.key_ops.includes('verify')) {
     return { authenticated: false, reason: 'signing_key_rejected' };
