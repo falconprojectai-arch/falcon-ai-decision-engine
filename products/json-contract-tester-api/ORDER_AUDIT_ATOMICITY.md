@@ -74,3 +74,9 @@ The original gross amount and verified receipt amount are immutable after
 chain verification. The service independently repeats the cap calculation with
 JavaScript BigInt before its atomic D1 batch.
 
+
+## Latest CI correction
+
+The database-level same-person approval guard can reject the insert before the
+table CHECK constraint runs. The regression assertion accepts either rejection
+path; both fail closed. No application behavior was weakened.
