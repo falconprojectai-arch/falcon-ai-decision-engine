@@ -89,7 +89,7 @@ test('rejects a wrong destination', async () => {
 });
 
 test('rejects a wrong amount', async () => {
-  const event = { ...receipt().logs[0], data: '0x1' };
+  const event = { ...receipt().logs[0], data: '0x' + '0'.repeat(63) + '1' };
   const bad = receipt({ logs: [event] });
   const result = await verify({ sourceA: provider('rpc-primary', { txReceipt: bad }), sourceB: provider('rpc-independent', { txReceipt: bad }) });
   assert.equal(result.reason, 'refund_amount_mismatch');
