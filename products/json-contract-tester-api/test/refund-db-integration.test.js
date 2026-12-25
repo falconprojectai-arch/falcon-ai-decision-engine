@@ -290,6 +290,14 @@ test('approval and verified-refund evidence are immutable at the database layer'
   try {
     insertOrder(sqlite);
     insertApproval(sqlite);
+    assert.throws(
+      () => sqlite.prepare("UPDATE orders SET received_amount_usdc='0.11' WHERE id='order-1'").run(),
+      /verified settlement amount is immutable/
+    );
+    assert.throws(
+      () => sqlite.prepare("UPDATE orders SET original_settlement_amount_base_units='1' WHERE id='order-1'").run(),
+      /original settlement refund amount is immutable/
+    );
     sqlite.prepare("UPDATE orders SET status='refund_recording' WHERE id='order-1'").run();
     sqlite.prepare(`INSERT INTO verified_refunds
       (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,
