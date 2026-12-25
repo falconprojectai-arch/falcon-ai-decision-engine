@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 23 December 2026, 23:05 +0330 (repository, connected intake, public demand and deployed-page verification)
+Last verified: 25 December 2026, repository source and latest available Actions evidence (repository, connected intake, public demand and deployed-page verification)
 
 ## First-dollar strategy
 
@@ -47,7 +47,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Payment owner-control verification | **Completed** | Official project-page personal-sign proof for the configured Base receiving address completed 2026-12-10; no transfer, token approval, or payment was made |
 | x402 API payment route | **Technically enabled; commercially gated** | Worker config has `PAYMENTS_ENABLED=true`; source advertises $0.10 USDC/batch on Base and may issue an unpaid 402 challenge when receiver pinning passes. Owner-control proof is complete; exact live receiver/rail, provider/jurisdiction eligibility, settlement and refund controls remain separate gates. |
 | Deployed x402 API price | **Resolved: $0.10 USDC/batch** | Matches Worker source, x402 manifest and API README; older $0.005 strategy references are stale and superseded. |
-| Manual admin settlement route | **Not acceptable as proof** | Code accepts operator assertions and warns it does not independently query BaseScan |
+| Manual admin settlement route | **Disabled in source** | `paid_manually_verified` and `refunded` return HTTP 409; `refund_pending` requires `paid_chain_verified`; regression CI pending |
 | Exact token/network verification | **Pending** | Manual service page is closed; x402 API may issue a payment challenge if receiver secrets match |
 | Live manual payment/refund workflow | **Not ready** | Refund flow not tested; admin settlement endpoint is assertion-only |
 
@@ -55,7 +55,7 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 
 1. Resolve the potentially live x402 API route: recheck PAY_TO/PAY_TO_EXPECTED mapping and exact production rail without exposing secrets or sending funds. Owner-control proof is already complete; do not repeat it or describe it as payment/settlement evidence. Keep the API out of promotion and do not direct customers to it until the remaining gates pass.
 2. Verify provider/jurisdiction eligibility and exact production receiver/rail without exposing secrets or sending funds; price is now reconciled at $0.10 USDC/batch.
-3. Replace or disable the manual admin assertion-only settlement path; test independent reconciliation and refunds before any manual payment acceptance.
+3. **Source hardening completed 25 Dec:** assertion-only manual paid/refunded transitions are blocked. Still required: verify independent production reconciliation and execute a documented non-value refund-workflow test before any manual payment acceptance.
 4. Pages deployment and current source smoke tests are verified by run #596; continue ordinary monitoring only.
 5. Acquire genuine opt-in buyer demand through relevant public requests; no unsolicited outreach or spam.
 
@@ -185,3 +185,12 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Activepieces intake and report-draft flows remain ENABLED/published. Register: 57 existing rows; zero NEW and zero QUALIFIED. Latest intake run 8PjxvS9sCbfaZ1kJm7R9y succeeded and ignored a GitHub notification as not a preflight form. Gmail connector search was unavailable in this run due an ineligible linked-account error; no new inbox conclusion is asserted.
 - Funnel unchanged: qualified conversations 0; genuine preflights/inquiries 0; paid inquiries 0; orders 0; completed reviews 0; independently verified net revenue $0.00.
 - Manual payment remains inquiry-only; owner-control proof is recorded, but exact rail mapping and tested reconciliation/refund workflow remain unresolved. x402 remains unpromoted. No financial settings, secrets, payment instructions or customer funds were touched.
+
+
+## Fail-closed admin settlement hardening — 25 December 2026
+
+- Disabled the assertion-only manual admin transitions `paid_manually_verified` and `refunded`. The admin order API now returns HTTP 409 for either state and excludes both from its allowed status transitions.
+- Restricted `refund_pending` to orders already marked `paid_chain_verified` by the independent Base RPC reconciler. Operator-supplied evidence fields can no longer promote an order to manually paid or refunded.
+- Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
+- This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
+- No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
