@@ -413,3 +413,11 @@ No source in this ledger was an exact, recent, permission-qualified request for 
 - Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
 - Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
 - No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
+
+
+## Refund lifecycle guard and verification design — 25 December 2026
+
+- GitHub Actions Revenue Machine #1513 completed successfully on `74f2ea1b58ae392345fe300ee133f557df778fed`: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293.
+- Added regression coverage for refund-intent-only behavior, locked refund-pending orders, and prevention of downgrading chain-verified settlements. The API does not accept or persist operator-asserted refund transaction hash, amount, or recipient.
+- No outgoing refund verifier exists yet. Required design controls: match Base native-USDC Transfer from the approved receiving wallet to the explicitly approved refund destination; bind to the original independently verified settlement; enforce approved amount and cumulative refundable balance; require successful receipt and confirmation threshold; reject reused transaction hashes; separately record network/processor fees and UTC evidence. No automatic full-refund assumption.
+- No transfer, signature, top-up, payment request, customer outreach, or live setting change occurred. This engineering work is not buyer demand, an order, a completed service, or revenue. Independently verified net revenue remains $0.00.
