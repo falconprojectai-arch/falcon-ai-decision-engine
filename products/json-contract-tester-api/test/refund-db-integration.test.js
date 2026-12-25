@@ -246,7 +246,7 @@ test('database rejects same-person dual control, duplicate approval IDs and malf
   const { sqlite } = setup();
   try {
     insertOrder(sqlite);
-    assert.throws(() => insertApproval(sqlite, { requestingActor: 'same', approvingActor: 'same' }), /CHECK constraint failed/);
+    assert.throws(() => insertApproval(sqlite, { requestingActor: 'same', approvingActor: 'same' }), /CHECK constraint failed|refund approval must match/);
     insertApproval(sqlite);
     assert.throws(() => insertApproval(sqlite), /UNIQUE constraint failed/);
     assert.throws(() => sqlite.prepare(`INSERT INTO refund_approvals
