@@ -55,3 +55,7 @@ Before production deployment, run the deferred CI suite and specifically cover:
 8. Existing refund DB and operator JWT security suites.
 
 Only after those checks pass should migration 0003 be applied and the Worker deployed. Do not apply migration 0002 or activate refund functionality until Cloudflare Access, two named operators, MFA claims, and the complete approved refund workflow are independently configured and reviewed.
+
+## Verification run
+
+The regression suite includes sequential partial-refund tranches, D1 batch rollback, concurrent claim handling, operator JWT negative cases, and x402 ledger/reconciliation behavior. CI is the execution environment for this repository's Node.js test suite; no production database migration or deployment is part of this verification.
