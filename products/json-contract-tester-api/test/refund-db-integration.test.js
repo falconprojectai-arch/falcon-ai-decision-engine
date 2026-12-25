@@ -199,7 +199,7 @@ test('approval and verified-refund evidence are immutable at the database layer'
   try {
     insertOrder(sqlite);
     insertApproval(sqlite);
-    markRefundPending(sqlite);
+    sqlite.prepare("UPDATE orders SET status='refund_recording' WHERE id='order-1'").run();
     sqlite.prepare(`INSERT INTO verified_refunds
       (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,
        amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at)
