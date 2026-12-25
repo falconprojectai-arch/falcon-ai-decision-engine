@@ -99,7 +99,7 @@ WHEN NOT EXISTS (
   JOIN orders o ON o.id = a.order_id
   WHERE a.approval_id = NEW.approval_id
     AND a.order_id = NEW.order_id
-    AND o.status = 'refund_pending'
+    AND o.status = 'refund_recording'
     AND lower(o.recipient) = lower(NEW.sender)
     AND lower(a.destination) = lower(NEW.recipient)
     AND a.amount_base_units = NEW.amount_base_units
@@ -132,4 +132,29 @@ CREATE TRIGGER IF NOT EXISTS verified_refunds_no_delete
 BEFORE DELETE ON verified_refunds
 BEGIN
   SELECT RAISE(ABORT, 'verified refund evidence is immutable');
+END;
+
+-- Finalization is impossible unless the same order has both immutable chain
+-- evidence and its matching audit event. The recording state is claimed inside
+-- the same D1 batch, preventing concurrent distinct refund transactions from
+-- both passing a stale refund_pending read.
+CREATE TRIGGER IF NOT EXISTS order_refund_finalization_requires_evidence
+BEFORE UPDATE OF status ON orders
+WHEN OLD.status = 'refund_recording'
+  AND NEW.status = 'refunded'
+  AND (
+    NOT EXISTS (
+      SELECT 1 FROM verified_refunds r
+      WHERE r.order_id = OLD.id
+    )
+    OR NOT EXISTS (
+      SELECT 1 FROM order_events e
+      JOIN verified_refunds r ON r.order_id = e.order_id
+      WHERE e.order_id = OLD.id
+        AND e.event_type = 'refund_chain_verified'
+        AND e.new_status = 'refunded'
+    )
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'refund finalization requires verified evidence and audit event');
 END;
