@@ -101,3 +101,8 @@ does not connect to production D1. See REFUND_DB_INTEGRATION_TESTS.md.
 The deployment workflow still applies only 0001_orders.sql. Migration 0002 remains unapplied
 to production. The SQLite integration suite is useful migration/service evidence, not a
 substitute for a later disposable Cloudflare D1 test.
+
+
+## Atomic concurrent reconciliation — 2026-12-25
+
+The refund persistence batch now claims `refund_pending -> refund_recording` as its first conditional statement. Evidence and audit inserts are conditional on that claim, and the final status transition is guarded by a database trigger requiring both evidence and the matching audit event. This prevents two concurrent, distinct refund transactions from both finalizing the same order after reading stale `refund_pending` state. The migration-backed test covers competing approvals and transaction hashes. This remains synthetic SQLite evidence; production D1 migration and refund route remain disabled.
