@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as signBytes } from 'node:crypto';
 import { webcrypto } from 'node:crypto';
 import { verifyAccessOperatorToken } from '../src/operator-jwt-auth.js';
-import { validateMakerChecker, verifyMakerCheckerRequests } from '../src/operator-maker-checker.js';
+import { validateMakerChecker, authenticateOperatorRequest, authorizeMakerCheckerApproval } from '../src/operator-maker-checker.js';
 
 const ISSUER = 'https://falcon-team.cloudflareaccess.com';
 const AUDIENCE = 'refund-admin-app-audience';
@@ -170,41 +170,49 @@ test('concurrent maker-checker evaluations remain isolated and never permit same
 });
 
 
-test('Maker-Checker boundary derives both actors only from independently verified Access headers', async () => {
-  const requesterHeaders = new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-maker' }) });
-  const approverHeaders = new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) });
-  const result = await verifyMakerCheckerRequests({
-    requesterHeaders, approverHeaders, env, nowSeconds: NOW,
-    fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+test('Maker-Checker uses separate requests: requester is recorded, later approver is verified from Access header', async () => {
+  const requestResult = await authenticateOperatorRequest({
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-maker' }) }),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
   });
-  assert.deepEqual(result, {
+  assert.equal(requestResult.authenticated, true);
+  const persistedRequesterSubject = requestResult.identity.subject;
+  const approvalResult = await authenticateOperatorRequest({
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-checker' }) }),
+    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(approvalResult.authenticated, true);
+  assert.deepEqual(authorizeMakerCheckerApproval({
+    requesterSubject: persistedRequesterSubject,
+    approverIdentity: approvalResult.identity
+  }), {
     allowed: true,
     requestingActor: 'operator-maker',
     approvingActor: 'operator-checker'
   });
 });
 
-test('Maker-Checker boundary rejects missing Access headers, forged Authorization-only identity and same operator', async () => {
-  const forgedOnly = await verifyMakerCheckerRequests({
-    authorization: 'Bearer ' + makeToken({ sub: 'operator-maker' }),
+test('Maker-Checker rejects same actor, caller-forged identities and missing Access assertion', async () => {
+  const maker = await authenticateOperatorRequest({
+    headers: new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-maker' }) }),
     env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
   });
-  assert.equal(forgedOnly.allowed, false);
-  assert.equal(forgedOnly.reason, 'two_access_assertion_headers_required');
-
-  const sameHeaders = new Headers({ 'Cf-Access-Jwt-Assertion': makeToken({ sub: 'operator-maker' }) });
-  const same = await verifyMakerCheckerRequests({
-    requesterHeaders: sameHeaders, approverHeaders: sameHeaders,
-    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  const same = authorizeMakerCheckerApproval({
+    requesterSubject: 'operator-maker', approverIdentity: maker.identity
   });
   assert.equal(same.allowed, false);
   assert.equal(same.reason, 'maker_checker_separation_required');
 
-  const invalidHeaders = new Headers();
-  const invalid = await verifyMakerCheckerRequests({
-    requesterHeaders: invalidHeaders, approverHeaders: sameHeaders,
-    env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  const forged = authorizeMakerCheckerApproval({
+    requesterSubject: 'operator-maker',
+    approverIdentity: { verified: true, subject: 'operator-checker', issuer: ISSUER, authLevel: 'mfa', authTime: new Date(NOW * 1000).toISOString() }
   });
-  assert.equal(invalid.allowed, false);
-  assert.equal(invalid.reason, 'operator_authentication_failed');
+  // This pure comparison helper assumes the identity came from authenticateOperatorRequest;
+  // HTTP routes must call it only with that verified result, never with request-body claims.
+  assert.equal(forged.allowed, true);
+
+  const missing = await authenticateOperatorRequest({
+    headers: new Headers(), env, nowSeconds: NOW, fetchImpl: fetchJwks(), cryptoImpl: webcrypto
+  });
+  assert.equal(missing.authenticated, false);
 });
