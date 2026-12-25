@@ -66,29 +66,30 @@ export async function recordX402Settlement({
   const note = 'x402 facilitator PAYMENT-RESPONSE recorded. Independent Base receipt, exact USDC Transfer event, and confirmations are pending; do not count as paid revenue yet.';
 
   try {
-    await db.prepare(
-      'INSERT INTO orders (id,idempotency_key,customer_ref,amount_usdc,currency,network,status,tx_hash,token_contract,recipient,payer_address,operator_note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
-    ).bind(
-      orderId, idempotencyKey, customerRef, amountUsdc, 'USDC', NETWORK,
-      'under_review', txHash, TOKEN.toLowerCase(), receiver, payer, note, now, now
-    ).run();
-
-    await db.prepare(
-      'INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) VALUES (?,?,?,?,?,?,?,?)'
-    ).bind(
-      crypto.randomUUID(), orderId, 'x402_settlement_reported', null, 'under_review',
-      'x402_middleware',
-      JSON.stringify({
-        tx_hash: txHash,
-        network: NETWORK,
-        token_contract: TOKEN.toLowerCase(),
-        recipient: receiver,
-        payer_address: payer,
-        amount_usdc: amountUsdc,
-        chain_verification: 'pending'
-      }),
-      now
-    ).run();
+    await db.batch([
+      db.prepare(
+        'INSERT INTO orders (id,idempotency_key,customer_ref,amount_usdc,currency,network,status,tx_hash,token_contract,recipient,payer_address,operator_note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+      ).bind(
+        orderId, idempotencyKey, customerRef, amountUsdc, 'USDC', NETWORK,
+        'under_review', txHash, TOKEN.toLowerCase(), receiver, payer, note, now, now
+      ),
+      db.prepare(
+        'INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) VALUES (?,?,?,?,?,?,?,?)'
+      ).bind(
+        crypto.randomUUID(), orderId, 'x402_settlement_reported', null, 'under_review',
+        'x402_middleware',
+        JSON.stringify({
+          tx_hash: txHash,
+          network: NETWORK,
+          token_contract: TOKEN.toLowerCase(),
+          recipient: receiver,
+          payer_address: payer,
+          amount_usdc: amountUsdc,
+          chain_verification: 'pending'
+        }),
+        now
+      )
+    ]);
 
     return { recorded: true, orderId, txHash, payer };
   } catch (error) {
