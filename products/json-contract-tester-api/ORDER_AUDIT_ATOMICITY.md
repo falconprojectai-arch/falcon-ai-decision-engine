@@ -59,3 +59,18 @@ Only after those checks pass should migration 0003 be applied and the Worker dep
 ## Verification run
 
 The regression suite includes sequential partial-refund tranches, D1 batch rollback, concurrent claim handling, operator JWT negative cases, and x402 ledger/reconciliation behavior. CI is the execution environment for this repository's Node.js test suite; no production database migration or deployment is part of this verification.
+
+
+## Partial-refund database invariants
+
+Migration 0004 pins the original verified gross receipt in exact six-decimal
+USDC base units. The database guard limits the stored base-unit range to 18
+digits so SQLite signed-integer aggregation remains exact. Approval and
+evidence triggers reject any tranche above the remaining verified amount;
+finalization requires the cumulative evidence total to be strictly below the
+original amount for `partial_refunded`, or exactly equal for `refunded`.
+The finalization audit event must reference the latest immutable refund tranche.
+The original gross amount and verified receipt amount are immutable after
+chain verification. The service independently repeats the cap calculation with
+JavaScript BigInt before its atomic D1 batch.
+
