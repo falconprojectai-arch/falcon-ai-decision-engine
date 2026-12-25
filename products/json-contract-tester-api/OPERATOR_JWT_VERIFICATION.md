@@ -102,3 +102,31 @@ No real operator token, secret, RPC, payment, wallet, or D1 is used. This is not
 production identity assurance. A separate security review and real provider
 claim validation are mandatory before any future internal route. Public x402
 and order routes remain unchanged.
+
+
+## Internal route host gate (implemented, not route-wired)
+
+`src/internal-route-guard.js` adds a fail-closed gate for future internal-only
+Worker handlers. It requires:
+- an explicitly configured `INTERNAL_OPERATOR_HOSTNAME` containing one exact
+  DNS hostname (no scheme, path, port, userinfo, localhost, or workers.dev);
+- the incoming request URL to use HTTPS and that exact hostname; and
+- a separately verified Cloudflare Access assertion for an allowlisted operator.
+
+Requests through the public `workers.dev` hostname, any other hostname, HTTP,
+missing configuration, or missing/invalid Access assertion are denied. Unknown
+internal routes should return 404; failed operator authentication returns 401.
+The guard does not trust `Host` supplied in JSON, caller identity fields, or
+shared admin tokens.
+
+This host gate is only one layer. Before route wiring, the account owner must
+disable the public `workers.dev` route (or otherwise prove it cannot expose
+internal handlers), configure the dedicated custom hostname behind a Cloudflare
+Access application, and verify that the Worker cannot be reached through an
+unprotected alternate hostname. The code-level hostname check is not a
+substitute for edge Access policy or origin configuration. The hostname is
+currently unset and Cloudflare Access remains disabled, so no route is wired.
+
+New synthetic tests cover exact-host success with a signed operator assertion,
+workers.dev bypass rejection even when an assertion is present, wrong-host and
+HTTP rejection, missing assertion, and invalid/missing/unsafe hostname config.
