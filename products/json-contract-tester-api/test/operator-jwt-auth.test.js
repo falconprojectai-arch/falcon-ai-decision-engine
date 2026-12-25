@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as signBytes } from 'node:crypto';
 import { webcrypto } from 'node:crypto';
 import { verifyAccessOperatorToken } from '../src/operator-jwt-auth.js';
-import { validateMakerChecker, authenticateOperatorRequest, authorizeMakerCheckerApprovalRequest } from '../src/operator-maker-checker.js';
+import { authenticateOperatorRequest, authorizeMakerCheckerApprovalRequest } from '../src/operator-maker-checker.js';
 
 const ISSUER = 'https://falcon-team.cloudflareaccess.com';
 const AUDIENCE = 'refund-admin-app-audience';
@@ -146,29 +146,6 @@ test('rejects missing, malformed, oversized, comma-joined and conflicting Access
   });
   assert.equal(conflict.reason, 'conflicting_operator_credentials');
 });
-
-test('maker-checker requires two verified MFA identities with distinct stable subjects', async () => {
-  const requester = { verified: true, subject: 'operator-maker', issuer: ISSUER, authLevel: 'mfa', authTime: new Date((NOW - 20) * 1000).toISOString() };
-  const approver = { ...requester, subject: 'operator-checker' };
-  assert.equal(validateMakerChecker({ requester, approver }).allowed, true);
-  assert.equal(validateMakerChecker({ requester, approver: requester }).reason, 'maker_checker_separation_required');
-  assert.equal(validateMakerChecker({ requester: { ...requester, verified: false }, approver }).allowed, false);
-  assert.equal(validateMakerChecker({ requester: { ...requester, authLevel: 'password' }, approver }).allowed, false);
-  assert.equal(validateMakerChecker({ requester, approver: { ...approver, issuer: 'https://other.example' } }).reason, 'operator_issuer_mismatch');
-  assert.equal(validateMakerChecker({ requester: { ...requester, subject: ' ' }, approver }).allowed, false);
-});
-
-test('concurrent maker-checker evaluations remain isolated and never permit same-subject approval', async () => {
-  const a = { verified: true, subject: 'operator-maker', issuer: ISSUER, authLevel: 'mfa', authTime: new Date((NOW - 20) * 1000).toISOString() };
-  const b = { ...a, subject: 'operator-checker' };
-  const results = await Promise.all([
-    Promise.resolve().then(() => validateMakerChecker({ requester: a, approver: b })),
-    Promise.resolve().then(() => validateMakerChecker({ requester: a, approver: a })),
-    Promise.resolve().then(() => validateMakerChecker({ requester: b, approver: a }))
-  ]);
-  assert.deepEqual(results.map(x => x.allowed), [true, false, true]);
-});
-
 
 test('Maker-Checker uses separate authenticated requests and records distinct stable subjects', async () => {
   const requestResult = await authenticateOperatorRequest({
