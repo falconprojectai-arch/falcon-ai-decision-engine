@@ -38,3 +38,15 @@ test('manual-only states are absent from allowed admin transitions',async()=>{
  assert.ok(!allowedLine.includes('paid_manually_verified'));
  assert.ok(!allowedLine.includes('refunded'));
 });
+
+
+test('admin order route does not accept or persist refund transaction assertions',async()=>{
+ const src=await readFile(new URL('../src/orders.js',import.meta.url),'utf8');
+ assert.ok(src.includes("status==='refund_pending'"));
+ assert.ok(src.includes('Refund intent recorded; no transfer or refund verification performed.'));
+ assert.ok(src.includes('Refund-pending orders are locked'));
+ assert.ok(!src.includes('body?.refund_tx_hash'));
+ assert.ok(!src.includes('body?.refund_amount_usdc'));
+ assert.ok(!src.includes('body?.refund_recipient'));
+ assert.ok(!src.includes('SET status=?,tx_hash=?,token_contract=?,recipient=?,payer_address=?,receipt_status=?,received_amount_usdc=?,block_number=?,confirmations=?,evidence_url=?,operator_note=?,refund_tx_hash='));
+});
