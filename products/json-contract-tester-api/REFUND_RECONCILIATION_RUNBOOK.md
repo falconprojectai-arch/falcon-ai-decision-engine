@@ -71,3 +71,8 @@ flow, D1 migration, concurrency behavior, and full integration tests have been r
 This workflow never constructs, signs, broadcasts, or submits a transfer. It only verifies
 an outgoing transaction that has already occurred independently. No wallet access,
 payment destination changes, payment activation, or test transfers are permitted.
+
+
+## Operator identity and approval policy — 2026-12-25
+
+A separate policy module now validates refund approval inputs and requires two distinct operator subjects, recent MFA-backed identities from the same issuer, a verified Base native-USDC settlement, an exact positive base-unit amount, a valid destination distinct from the service receiver, and an explicit partial-refund permission. The module only builds an approval record shape; it does not authenticate operators or write to D1. The shared admin bearer token is not accepted as individual identity. See [REFUND_OPERATOR_IDENTITY_POLICY.md](./REFUND_OPERATOR_IDENTITY_POLICY.md). No identity provider is configured, no approval route exists, and the migration remains unapplied.
