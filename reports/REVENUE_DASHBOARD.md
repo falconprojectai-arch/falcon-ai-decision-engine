@@ -194,3 +194,12 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
 - This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
 - No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
+
+
+## CI follow-through — 25 December 2026
+
+- Revenue Machine #1507: PASS on commit `6d34c98f62cdc0f43a8cdb151f29156315308a21`. The first run after settlement hardening (#1506) failed only because a legacy static test expected Base network/token constants in `orders.js`; those constants correctly live in the independent `settlement-reconciler.js`. Updated the static test to assert the reconciler's pinned network/token and the admin API's fail-closed manual paid/refund states. The corrected full suite passed.
+- JSON Contract Tester API Tests #353: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`.
+- Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
+- Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
+- No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
