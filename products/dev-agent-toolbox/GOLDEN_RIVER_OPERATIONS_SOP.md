@@ -1,6 +1,6 @@
 # Golden River — Inquiry, Order, Delivery and Reconciliation SOP
 
-Internal operating procedure. Status: **inquiry-only; manual-service payments disabled**. Last reviewed: 13 December 2026.
+Internal operating procedure. Status: **inquiry-only; manual-service payments disabled**. Last reviewed: 25 December 2026.
 
 ## 1. Product boundary
 
@@ -129,3 +129,12 @@ Stop and leave the item in inquiry-only / unverified state if:
 - Unsupported schema features are required.
 - The recorded owner-control proof is complete. Stop if the approved chain, token contract, recipient mapping, amount, finality, or fees cannot be independently verified.
 - A refund path has not been tested.
+
+
+## Fail-closed admin settlement hardening — 25 December 2026
+
+- Disabled the assertion-only manual admin transitions `paid_manually_verified` and `refunded`. The admin order API now returns HTTP 409 for either state and excludes both from its allowed status transitions.
+- Restricted `refund_pending` to orders already marked `paid_chain_verified` by the independent Base RPC reconciler. Operator-supplied evidence fields can no longer promote an order to manually paid or refunded.
+- Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
+- This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
+- No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
