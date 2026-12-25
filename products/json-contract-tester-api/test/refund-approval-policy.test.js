@@ -8,7 +8,7 @@ const order = {
   token_contract: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   tx_hash: '0x' + 'a'.repeat(64),
   recipient: '0x' + 'b'.repeat(40),
-  received_amount_base_units: '100000'
+  received_amount_usdc: '0.10'
 };
 const identity = subject => ({
   verified: true, subject, issuer: 'https://identity.example',
