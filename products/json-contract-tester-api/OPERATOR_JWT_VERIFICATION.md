@@ -17,32 +17,61 @@ Required deployment configuration (not yet set):
 - `ACCESS_OPERATOR_SUBJECTS`: exactly two comma-separated, individually reviewed stable `sub` values.
 
 Required signed claims:
-- exact `iss`; `aud` contains the configured audience;
+- exact `iss`; `aud` contains the configured application audience;
 - numeric `exp`, optional numeric `nbf`, bounded 60-second clock skew;
 - `sub` matches one of the two configured operators;
 - numeric `auth_time` no more than 10 minutes old;
-- `amr` array contains literal `mfa`.
+- `amr` includes at least one supported MFA authenticator method: `hwk`, `swk`,
+  `otp`, `face`, `fpt`, `iris`, `retina`, or `vbm`.
 
-The module does not treat `iat`, email-domain membership, a shared admin token,
-request JSON, or mere JWT presence as MFA or identity proof. It returns the trusted
-identity shape consumed by the existing dual-control policy only after verification.
+Cloudflare Access documentation describes these AMR authenticator values and
+custom OIDC claims. Custom OIDC claims can appear under `oidc_fields`; the
+verifier checks both root-level claims and that nested object. It deliberately
+does not expect a literal `mfa` AMR value, which is not the documented value
+set. The IdP must issue a signed, semantically trustworthy `auth_time`; if it
+does not, do not substitute `iat`.
 
-## Important provider-claim gate
+Official references:
+- MFA policy and authentication-method claim behavior:
+  https://developers.cloudflare.com/cloudflare-one/access-controls/policies/mfa-requirements/
+- Supported AMR values and independent MFA:
+  https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/independent-mfa/
+- Custom OIDC claim mapping into Access JWT:
+  https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/generic-oidc/
+- Access JWT structure and validation:
+  https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
 
-Cloudflare Access JWTs do not universally guarantee `auth_time` and an `amr`
-claim with the literal `mfa` value. Before using this adapter, inspect a real,
-redacted token from the selected IdP/Access configuration and prove that the
-issuer signs these claims with the intended semantics. If not, do not synthesize
-them from `iat` or policy assumptions; select a provider/claim-mapping design
-that can attest recent MFA, then revise and independently review this contract.
+## Real-provider validation procedure (no token disclosure)
+
+1. Create a dedicated, non-production Access application only after an operator
+   explicitly approves the hostname and identity provider. Do not reuse the
+   public Worker hostname as an unprotected admin origin.
+2. Configure an exact two-identity allowlist using stable subject IDs, not an
+   email-domain wildcard. Require Access MFA with the intended supported factor.
+3. If the IdP's signed ID token exposes `auth_time`, map that custom OIDC claim
+   through Zero Trust > Integrations > Identity providers > Edit > OIDC Claims.
+   Use the provider's Test action to verify the mapped claim appears in
+   `oidc_fields`. Do not add a claim merely by naming it; the upstream IdP must
+   actually issue it.
+4. Sign in with each operator, perform fresh MFA, and inspect only a locally
+   redacted claim report. The report must show claim presence/type, AMR method
+   names, age bucket, issuer, audience match, and stable subject match. Never
+   paste or transmit the bearer token, signature, email, or raw claims to chat,
+   logs, tickets, or public CI.
+5. Verify stale authentication, password-only, unlisted subject, wrong audience,
+   and direct-origin bypass all fail. Confirm JWKS rotation is handled.
+6. Only after independent review may a separate internal-only approval route be
+   designed. Require requester and approver to have different stable subjects.
+   Do not activate any refund route as part of this verification.
 
 ## Security and test scope
 
 Synthetic tests generate an RSA key pair locally and cover valid identity,
 bad signatures, unknown/duplicate key IDs, issuer/audience mismatch, expiry,
-not-before, stale/future/missing auth_time, missing MFA, unallowlisted subject,
-malformed bearer/JWT, unsafe configuration, JWKS outage, and unsupported keys
-or algorithms. No real operator token, secret, RPC, payment, wallet, or D1 is used.
+not-before, stale/future/missing auth_time, unsupported/missing MFA method,
+root and nested custom claims, unallowlisted subject, malformed bearer/JWT,
+unsafe configuration, JWKS outage, and unsupported keys or algorithms.
+No real operator token, secret, RPC, payment, wallet, or D1 is used.
 
 This is not production identity assurance. No endpoint invokes this module.
 A separate security review and real provider claim validation are mandatory
