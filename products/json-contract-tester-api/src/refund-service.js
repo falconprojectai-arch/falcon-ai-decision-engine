@@ -141,31 +141,43 @@ export async function reconcileAndRecordRefund({
   };
 
   const results = await db.batch([
+    // Claim the order inside the same atomic batch. Only one concurrent
+    // reconciler can move refund_pending -> refund_recording.
     db.prepare(
-      'INSERT INTO verified_refunds (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+      "UPDATE orders SET status = 'refund_recording', updated_at = ? WHERE id = ? AND status = 'refund_pending'"
+    ).bind(timestamp, orderId),
+    db.prepare(
+      'INSERT INTO verified_refunds (refund_id,approval_id,order_id,network,token_contract,tx_hash,sender,recipient,amount_base_units,block_number,confirmations,source_ids_json,evidence_json,verified_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = \'refund_recording\')'
     ).bind(
       refundId, approvalId, orderId, NETWORK, TOKEN, evidence.txHash,
       evidence.sender, evidence.recipient, evidence.amountBaseUnits,
       evidence.blockNumber, evidence.confirmations,
-      JSON.stringify(evidence.sourceIds), JSON.stringify(evidence), timestamp
+      JSON.stringify(evidence.sourceIds), JSON.stringify(evidence), timestamp, orderId
     ),
     db.prepare(
-      'INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) VALUES (?,?,?,?,?,?,?,?)'
+      "INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?)"
     ).bind(
-      eventId, orderId, 'refund_chain_verified', 'refund_pending', 'refunded',
-      'refund_reconciler', JSON.stringify(details), timestamp
+      eventId, orderId, 'refund_chain_verified', 'refund_recording', 'refunded',
+      'refund_reconciler', JSON.stringify(details), timestamp, refundId, orderId
     ),
     db.prepare(
-      "UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ? AND status = 'refund_pending'"
-    ).bind(timestamp, orderId)
+      "UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ? AND status = 'refund_recording' AND EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?) AND EXISTS (SELECT 1 FROM order_events WHERE event_id = ? AND order_id = ?)"
+    ).bind(timestamp, orderId, refundId, orderId, eventId, orderId)
   ]);
 
-  if (!Array.isArray(results) || results.length !== 3 ||
-      results.some(result => result?.success === false) ||
-      Number(results[2]?.meta?.changes ?? results[2]?.changes ?? 0) !== 1) {
-    // D1 batch is atomic; a failed conditional transition must not leave
-    // evidence or an audit event committed without the matching order status.
+  const changes = Array.isArray(results)
+    ? results.map(result => Number(result?.meta?.changes ?? result?.changes ?? 0))
+    : [];
+  if (!Array.isArray(results) || results.length !== 4 ||
+      results.some(result => result?.success === false)) {
     throw new Error('refund_recording_transaction_failed');
+  }
+  if (changes.every(value => value === 0)) {
+    return fail('refund_order_already_claimed_or_finalized');
+  }
+  if (changes.some(value => value !== 1)) {
+    // The SQL finalization trigger rejects partial evidence/audit writes.
+    throw new Error('refund_recording_transaction_incomplete');
   }
   return { recorded: true, status: 'refunded', refundId, evidence };
 }
