@@ -1,7 +1,8 @@
+import { verifyAccessOperatorToken } from './operator-jwt-auth.js';
+
 /**
- * Domain-level maker-checker guard for future internal refund approval routes.
- * Only identities returned by the cryptographic Access JWT verifier are valid.
- * This module performs no persistence and is intentionally not route-wired.
+ * Domain-level Maker-Checker policy. Never accept caller-supplied identity
+ * objects at an HTTP boundary; use verifyMakerCheckerRequests below.
  */
 export function validateMakerChecker({ requester, approver } = {}) {
   const valid = identity => identity &&
@@ -26,4 +27,39 @@ export function validateMakerChecker({ requester, approver } = {}) {
     requestingActor: requester.subject,
     approvingActor: approver.subject
   };
+}
+
+/**
+ * Strict HTTP-boundary composition: both operator identities are derived
+ * exclusively from independently verified Cloudflare Access assertion headers.
+ * No Authorization fallback, request-body subject, or shared admin token.
+ */
+export async function verifyMakerCheckerRequests({
+  requesterHeaders,
+  approverHeaders,
+  env,
+  nowSeconds,
+  fetchImpl,
+  cryptoImpl
+} = {}) {
+  if (!requesterHeaders || !approverHeaders) {
+    return { allowed: false, reason: 'two_access_assertion_headers_required' };
+  }
+  const options = { env, nowSeconds, fetchImpl, cryptoImpl };
+  const [requesterResult, approverResult] = await Promise.all([
+    verifyAccessOperatorToken({ ...options, headers: requesterHeaders }),
+    verifyAccessOperatorToken({ ...options, headers: approverHeaders })
+  ]);
+  if (!requesterResult.authenticated || !approverResult.authenticated) {
+    return {
+      allowed: false,
+      reason: 'operator_authentication_failed',
+      requesterReason: requesterResult.authenticated ? null : requesterResult.reason,
+      approverReason: approverResult.authenticated ? null : approverResult.reason
+    };
+  }
+  return validateMakerChecker({
+    requester: requesterResult.identity,
+    approver: approverResult.identity
+  });
 }
