@@ -68,6 +68,12 @@ WHEN NOT EXISTS (
     AND original_settlement_amount_base_units IS NOT NULL
     AND length(original_settlement_amount_base_units) BETWEEN 1 AND 18
     AND original_settlement_amount_base_units NOT GLOB '*[^0-9]*'
+    AND CAST(NEW.amount_base_units AS INTEGER) <=
+      CAST(original_settlement_amount_base_units AS INTEGER)
+      - COALESCE((
+          SELECT SUM(CAST(r.amount_base_units AS INTEGER))
+          FROM verified_refunds r WHERE r.order_id = orders.id
+        ), 0)
 )
 OR length(NEW.amount_base_units) NOT BETWEEN 1 AND 18
 OR NEW.amount_base_units GLOB '*[^0-9]*'
