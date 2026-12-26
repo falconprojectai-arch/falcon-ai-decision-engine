@@ -220,3 +220,15 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Activepieces Golden River Operations now validates as 2 enabled flows and 1 table with no issues. Register: 57 rows, all declined, all NOT_AN_ORDER and NOT_REQUESTED; latest records are automated noise, not buyers. Exact preflight-subject inbox search returned no new message; no owner-approved delivery command found.
 - Latest CI: Test Revenue Machine run 1551 passed on main. Product-code commit `c9e2fc4` also passed Worker deployment, API tests and Pages deployment run 638; payment-page and deployed-product Chromium smoke tests passed. Public-page direct retrieval was inaccessible in this run.
 - Manual payment gate remains closed; exact rail mapping, provider/jurisdiction, independent reconciliation and operational refund controls remain incomplete. x402 stays maintenance-only. No financial or production settings changed.
+
+
+## Current-run correction — 26 December 2026 (22:20 Asia/Tehran)
+
+This section supersedes stale operational/deployment rows above where they conflict with the current check:
+- Latest main source head: a01cd85fa4a12c253ff99f611c4dfbab25fab178, a [skip ci] revert. No push workflow run was returned for this commit. Current main CI status is therefore not verified, not PASS.
+- Public Pages deployment: current tester, checklist and manual payment URLs could not be opened by the web reader. Repository source is present, but the current source-to-public deployment is not independently verified. The older Pages #596 result remains historical evidence only for its recorded commit.
+- Draft PR #85: its reported passing tests are for a separate, unmerged branch and do not establish main or production readiness. Issue #84's intermittent API-test failure remains without a proven root cause.
+- Connected operations: three Golden River flows are enabled/published. Latest intake run on 26 Dec succeeded but ignored a GitHub Issue #18 notification as non-preflight. Register: 57 rows; NEW 0; QUALIFIED 0; VERIFIED_SETTLED 0. Exact preflight-subject Gmail search after 25 Dec returned no threads.
+- Current funnel: permitted explicit buyer requests 0; genuine preflight inquiries 0; qualified conversations 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net settlement $0.00.
+- Current payment gate: manual offer remains inquiry-only; no checkout/address/transfer request. Provider/jurisdiction eligibility, exact approved rail/recipient mapping, operational manual reconciliation and tested refund controls remain incomplete. x402 is maintenance-only; the $0.005 owner-directed reference versus $0.10 repository/page description discrepancy remains unresolved. No settings or funds were changed.
+- Fresh 26 Dec public search found no permission-qualified buyer request. The surfaced 13 Dec JSON-RPC article is technical research only; no outreach or new tutorial was warranted.
