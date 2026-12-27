@@ -40,3 +40,13 @@ jobs:
           ! grep -q '<script' dist/buyer-test.html
           ! grep -q 'src/buyer.js' dist/buyer-test.html
           ! find dist/assets -type f -name 'buyer-test-*.js' | grep -q .
+
+      - name: Validate GitHub Pages deployment workflow YAML
+        run: |
+          python -m pip install --disable-pip-version-check pyyaml
+          python - <<'PY'
+          import yaml
+          with open(".github/workflows/deploy-dashboard.yml", encoding="utf-8") as source:
+              yaml.safe_load(source)
+          print("GitHub Pages deployment workflow YAML parsed successfully.")
+          PY
