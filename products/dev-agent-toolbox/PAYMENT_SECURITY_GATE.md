@@ -88,28 +88,16 @@ Security decision:
 - Treat the API as potentially capable of accepting payment until the remaining configuration and operational gates are verified. Owner-control proof is complete, but it does not establish a successful customer settlement. Do not send customers or agents to it.
 
 
-## Fail-closed admin settlement hardening — 25 December 2026
+## Provider and jurisdiction eligibility re-check — 2026-12-23
 
-- Disabled the assertion-only manual admin transitions `paid_manually_verified` and `refunded`. The admin order API now returns HTTP 409 for either state and excludes both from its allowed status transitions.
-- Restricted `refund_pending` to orders already marked `paid_chain_verified` by the independent Base RPC reconciler. Operator-supplied evidence fields can no longer promote an order to manually paid or refunded.
-- Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
-- This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
-- No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
+Read-only checks performed against the current Cloudflare Worker configuration and public provider/legal documentation:
 
+- Cloudflare confirms the Worker has secret bindings named `PAY_TO` and `PAY_TO_EXPECTED`; the API returned names only. Secret values were not requested, read, compared, logged, or exposed. This confirms presence, not equality or correctness of the receiver.
+- Cloudflare confirms the deployed Worker has plain-text bindings for `PAYMENTS_ENABLED` and `WALLET_VERIFICATION_ENABLED`, plus its D1 and Durable Object bindings. The settings response was filtered to binding names and types; no secret values were accessed.
+- PayAI's published Terms (last updated 4 November 2026) state that the payer and recipient addresses are screened against the OFAC SDN List and that customers remain responsible for their own sanctions and legal compliance. The terms do not provide a blanket eligibility confirmation for a merchant based in Iran. PayAI describes the facilitator as non-custodial; this does not remove the merchant's own compliance obligations.
+- Circle's current USDC Terms list Iran among Restricted Territories and state that persons located, organized, or resident there are Restricted Persons for USDC Services. The user's stated Iran business context therefore prevents treating Circle USDC service eligibility as established. The applicable status of any individual, entity, ownership, location, and specific activity must be determined by qualified counsel and the relevant provider; do not infer eligibility from an IP location or attempt to route around restrictions.
+- The live PayAI public page documents Base support and address screening, but technical network support is not approval of this merchant or its business.
 
-## CI follow-through — 25 December 2026
+**Decision: eligibility gate remains BLOCKED / NOT CONFIRMED.** Do not promote the x402 endpoint, solicit payment, top up facilitator credits, perform a paid test, alter the recipient, or attempt to bypass geographic/provider restrictions. Keep the public API technically configured as-is only because no production mutation was authorized; if there is a risk of unsolicited payments, obtain explicit authorization before changing the production payment flag. No production setting, secret, wallet, or funds were changed in this audit.
 
-- Revenue Machine #1507: PASS on commit `6d34c98f62cdc0f43a8cdb151f29156315308a21`. The first run after settlement hardening (#1506) failed only because a legacy static test expected Base network/token constants in `orders.js`; those constants correctly live in the independent `settlement-reconciler.js`. Updated the static test to assert the reconciler's pinned network/token and the admin API's fail-closed manual paid/refund states. The corrected full suite passed.
-- JSON Contract Tester API Tests #353: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`.
-- Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
-- Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
-- No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
-
-
-## Refund intent API guard — 25 December 2026
-
-- CI #1513 passed on commit `74f2ea1b58ae392345fe300ee133f557df778fed`: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293.
-- Admin API may move an independently chain-verified order into `refund_pending` only as an intent record. It returns `pending_unverified`; any caller-supplied refund transaction hash, amount, or recipient is ignored and not persisted.
-- Refund-pending orders are locked against further admin edits. The API cannot mark an order `refunded`; only a future independent outgoing-transfer verifier may support that state transition.
-- The outgoing verifier is not implemented. Before implementation, its specification must require exact Base native-USDC token/network, approved sender, original settlement linkage, explicitly approved recipient and amount, cumulative partial-refund cap, successful receipt, confirmation threshold, duplicate-TxID rejection, and separate fee evidence. A customer-provided replacement address or operator-entered TxID is never sufficient evidence.
-- Payment and refund execution remain disabled/gated. No transfer, signature, payment request, or financial setting was changed.
+**Next permitted step:** obtain written confirmation from PayAI legal/support that the actual merchant entity, beneficial ownership, operating location, and intended API-payment activity are eligible, and obtain jurisdiction-specific legal advice on the USDC arrangement. Only after that should receiver equality/correctness and settlement/refund controls be considered for activation.
