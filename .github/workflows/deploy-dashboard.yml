@@ -225,7 +225,12 @@ jobs:
                   assert response and response.status == 200, f"Dashboard did not return HTTP 200 after 3 attempts; last_status={last_status}; url={page.url}"
                   timestamp = await page.locator("#last-updated").get_attribute("datetime")
                   assert timestamp and "2026-11-02T04:20:00" not in timestamp
-                  assert "اتاق کنترل پروژه درآمد خودکار" in await page.locator("body").inner_text()
+                  dashboard_body = await page.locator("body").inner_text()
+                  assert "اتاق کنترل پروژه درآمد خودکار" in dashboard_body
+                  assert "۰٫۱۰ USDC" in dashboard_body and "مرجع فنی" in dashboard_body
+                  assert "فقط نگهداری" in dashboard_body
+                  assert "صفحه پرداخت مرورگری (متوقف)" in dashboard_body
+                  assert "۰٫۰۰۵ USDC" not in dashboard_body
                   assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
 
@@ -550,7 +555,10 @@ jobs:
                   assert len(images) == 5 and all(x["complete"] and x["width"] > 0 and x["src"].endswith("/screenshot.png") for x in images), f"Product screenshots failed: {images}"
                   assert await cards.locator("a[href*='github.com/falconprojectai-arch/falcon-ai-decision-engine/tree/main/products/']").count() == 8
                   statuses = await cards.locator(".status").all_text_contents()
-                  assert len(statuses) == 8 and statuses.count("Automated release checks") == 7 and statuses.count("Usage-based API · x402") == 1, f"Unexpected product status labels: {statuses}"
+                  assert len(statuses) == 8 and statuses.count("Automated release checks") == 7 and statuses.count("Maintenance-only · commercial gate closed") == 1, f"Unexpected product status labels: {statuses}"
+                  catalog_body = await page.locator("body").inner_text()
+                  assert "Usage-based API · x402" not in catalog_body
+                  assert "Browser checkout" not in catalog_body
                   guide = await page.request.get(os.environ["PAGES_URL"] + "products/launch-guide.md")
                   assert guide.status == 200, f"Launch guide HTTP {guide.status}"
                   assert "Standard product introduction package" in await guide.text()
@@ -608,10 +616,59 @@ jobs:
                   hub_body = await page.locator("body").inner_text()
                   for name in ["Lead Follow-up Strategist", "Quote-to-Booking Workflow Planner", "JSON Contract Tester", "Dev & Agent Toolbox", "LocalBiz FollowUp", "StockPulse", "MCPGuard Lite", "ExpenseSnap", "CronPulse"]:
                       assert name in hub_body, f"Missing product listing: {name}"
+                  assert "Maintenance-only · commercial gate closed" in hub_body
+                  assert "Checkout is live through x402" not in hub_body
+                  assert "Browser checkout" not in hub_body
                   assert "approved/live" in hub_body.lower() and "security approved" in hub_body.lower()
                   assert "review pending" in hub_body.lower()
                   assert await page.locator('a[href*="tool=7727"]').count() == 1
                   assert await page.locator('a[href*="tool=9754"]').count() == 1
+                  assert not errors, f"Browser JavaScript errors: {errors}"
+                  await browser.close()
+
+          asyncio.run(main())
+          PY
+
+      - name: Smoke-test public API checkout pause in Chromium
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python - <<'PY'
+          import asyncio, os
+          from playwright.async_api import async_playwright
+
+          async def main():
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page()
+                  errors = []
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/buyer-test.html"
+                  response = await page.goto(url, wait_until="networkidle", timeout=60000)
+                  assert response and response.status == 200, f"Buyer status page HTTP {response.status if response else 'none'}"
+                  assert await page.title() == "API checkout paused — JSON Contract Tester"
+                  body = await page.locator("body").inner_text()
+                  assert "Automated API checkout is paused" in body
+                  assert "No payment action is available here" in body
+                  assert "Golden River" in body and "$4 USD" in body
+                  assert "no-obligation inquiry page" in body
+                  assert "0x" not in body, "A receiving address must never appear on the paused buyer page"
+                  assert await page.locator("button, form, input, script").count() == 0, "The paused page must not expose wallet/payment controls or scripts"
+                  inquiry = await page.request.get(os.environ["PAGES_URL"] + "products/dev-agent-toolbox/payment.html")
+                  tester = await page.request.get(os.environ["PAGES_URL"] + "products/json-contract-tester/")
+                  assert inquiry.status == 200 and tester.status == 200, "The inquiry and free tester links must resolve"
+                  assert not errors, f"Browser JavaScript errors: {errors}"
+
+                  preflight_url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/payment-preflight.html"
+                  preflight_response = await page.goto(preflight_url, wait_until="networkidle", timeout=60000)
+                  assert preflight_response and preflight_response.status == 200
+                  assert await page.title() == "JSON Contract Tester API — Maintenance Preflight"
+                  preflight_body = await page.locator("body").inner_text()
+                  assert "فقط برای نگهداری فنی اپراتور است" in preflight_body
+                  assert "این صفحه دعوت به خرید یا درخواست پرداخت نیست" in preflight_body
+                  assert "maintenance-only" in preflight_body
+                  assert await page.locator("#run").count() == 1
+                  assert await page.locator("input, form").count() == 0
                   assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
 
