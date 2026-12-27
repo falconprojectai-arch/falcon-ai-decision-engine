@@ -1,9 +1,11 @@
 # Payment Operations Runbook — JSON Contract Tester
 
-Status: **Automated API checkout LIVE; human-reviewed diagnostic service INQUIRY ONLY**  
-Last reviewed: 2026-12-11
+Status: **x402 technically enabled; commercial use BLOCKED pending eligibility and settlement/refund gates; human-reviewed diagnostic service INQUIRY ONLY**  
+Last reviewed: 2026-12-27
 
 ## 1. Verified production configuration
+
+**Commercial gate (read-only check, 27 Dec 2026):** Cloudflare settings confirm `PAYMENTS_ENABLED=true` and `WALLET_VERIFICATION_ENABLED=true`. Secret binding names `PAY_TO`, `PAY_TO_EXPECTED`, and `ORDERS_ADMIN_TOKEN` are present; secret values were not read, compared, or logged. The x402 route may therefore expose an unpaid challenge, but commercial use remains blocked pending provider/jurisdiction eligibility, exact production receiver/rail verification, and complete settlement/refund controls. Do not promote the API, direct customers to checkout, request/accept payment, or treat a 402 challenge as a sale. The public buyer page source is being changed to a static no-payment status page; it is not live until the Pages deployment is separately verified.
 
 - Product: JSON Contract Tester API, machine-to-machine batch validation.
 - Public endpoint: `POST https://json-contract-tester-api.falcon-project-ai.workers.dev/v1/validate-batch`.
@@ -20,7 +22,9 @@ Last reviewed: 2026-12-11
 
 The separate human-reviewed JSON/API diagnostic is listed at a **$4 USD reference price**, but remains **inquiry only**. Its payment intake is not enabled. Do not send manual-service payment instructions, accept a manual transfer, or promise a delivery time until a separate approved manual-payment and fulfilment process exists.
 
-## 3. Automated API order lifecycle
+## 3. Automated API order lifecycle — technical reference only
+
+The lifecycle below documents technical behavior; it is not authorization to promote the API, request payment, or accept a customer transaction. Keep the API maintenance-only until every commercial gate is independently cleared and explicitly approved.
 
 1. **Unpaid request** — receives HTTP 402 challenge; no payment has occurred.
 2. **Buyer authorization** — the buyer explicitly signs the x402 payment authorization in their own wallet.
@@ -70,7 +74,7 @@ The automated reconciler does not initiate refunds. Refund execution remains an 
 
 ## 8. Outstanding launch work
 
-- Obtain the first genuine external paid API request and verify its Base settlement independently. Do not use a self-payment or fabricate a sale.
+- Do not seek or accept a paid API request while provider/jurisdiction eligibility, exact production receiver/rail, settlement/reconciliation, and refund controls remain uncleared. Continue only read-only maintenance diagnostics; do not direct buyers to x402 checkout.
 - Verify a genuine external customer Preflight inquiry arrives and produces a correctly addressed draft. The current production trigger smoke test used an internal project mailbox, not a customer.
 - Review and approve a separate manual-service payment, refund, and fulfilment policy before accepting manual diagnostic orders.
 - Await DevXTools editorial review and monitor the daily demand scout and marketplace listings; directory visibility is not evidence of customers or revenue.
