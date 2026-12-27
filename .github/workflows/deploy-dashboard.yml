@@ -617,3 +617,37 @@ jobs:
 
           asyncio.run(main())
           PY
+
+      - name: Smoke-test public API checkout pause in Chromium
+        env:
+          PAGES_URL: \${{ steps.deployment.outputs.page_url }}
+        run: |
+          python - <<'PY'
+          import asyncio, os
+          from playwright.async_api import async_playwright
+
+          async def main():
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page()
+                  errors = []
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/buyer-test.html"
+                  response = await page.goto(url, wait_until="networkidle", timeout=60000)
+                  assert response and response.status == 200, f"Buyer status page HTTP {response.status if response else 'none'}"
+                  assert await page.title() == "API checkout paused — JSON Contract Tester"
+                  body = await page.locator("body").inner_text()
+                  assert "Automated API checkout is paused" in body
+                  assert "No payment action is available here" in body
+                  assert "Golden River" in body and "$4 USD" in body
+                  assert "no-obligation inquiry page" in body
+                  assert "0x" not in body, "A receiving address must never appear on the paused buyer page"
+                  assert await page.locator("button, form, input, script").count() == 0, "The paused page must not expose wallet/payment controls or scripts"
+                  inquiry = await page.request.get(os.environ["PAGES_URL"] + "products/dev-agent-toolbox/payment.html")
+                  tester = await page.request.get(os.environ["PAGES_URL"] + "products/json-contract-tester/")
+                  assert inquiry.status == 200 and tester.status == 200, "The inquiry and free tester links must resolve"
+                  assert not errors, f"Browser JavaScript errors: {errors}"
+                  await browser.close()
+
+          asyncio.run(main())
+          PY
