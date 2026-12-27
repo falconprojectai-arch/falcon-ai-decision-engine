@@ -18,14 +18,16 @@ Example request:
 
 A successful paid response contains valid, a batch summary, per-sample results, and structured errors with instancePath, schemaPath, keyword, expected, and actual.
 
-## Buyer integration
+## Buyer-facing status and maintenance references
 
-- [Buyer quickstart](./BUYER_QUICKSTART.md): unpaid challenge inspection, browser wallet checkout, and Node.js x402 client example.
-- [Browser checkout](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html): Reown AppKit / WalletConnect buyer flow with guarded EIP-3009 signing and on-chain receipt verification.
+- [Buyer quickstart](./BUYER_QUICKSTART.md): read-only technical reference for endpoint shape and unpaid diagnostics; it contains no wallet-signing, checkout, or transfer instructions.
+- [Browser API payment status](https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/buyer-test.html): automated checkout is paused; the page does not connect a wallet, request a signature, display a receiving address, or initiate payment.
 - [OpenAPI 3.1 specification](./openapi.yaml): machine-readable endpoint and request/response contract.
 - Live discovery manifest: https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402
 - Bazaar-compatible x402 v2 manifest: https://json-contract-tester-api.falcon-project-ai.workers.dev/.well-known/x402.json
 - Live OpenAPI JSON: https://json-contract-tester-api.falcon-project-ai.workers.dev/openapi.json
+
+The machine API remains maintenance-only / secondary and is not cleared for commercial promotion or customer payment. Public x402 discovery or an unpaid HTTP 402 challenge is not authorization to pay and is not revenue. Do not direct customers to the API until provider/jurisdiction eligibility, exact production receiver/rail, settlement/reconciliation, and refund controls are independently cleared.
 
 ## Receiving-wallet ownership check
 
