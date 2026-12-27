@@ -33,9 +33,9 @@ The machine API remains maintenance-only / secondary and is not cleared for comm
 
 Receiving-wallet ownership proof was completed through the official project page on 2026-12-10 for the configured Base address. The proof was a personal-sign message only; no USDC transfer, token approval, or payment transaction was made.
 
-## No-payment preflight
+## Operator-only maintenance preflight
 
-A browser-based diagnostic page is available at https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html. It checks health, CORS, malformed-input rejection, and the live HTTP 402 x402 challenge without signing a payment or spending USDC.
+A browser-based maintenance diagnostic page is available at https://falconprojectai-arch.github.io/falcon-ai-decision-engine/products/json-contract-tester-api/payment-preflight.html. It checks health, CORS, malformed-input rejection, and the unpaid HTTP 402 x402 challenge without signing or spending. It is an operator maintenance tool, not a buyer checkout or invitation to pay. The machine API remains maintenance-only / secondary and is not cleared for customer payment.
 
 ## Payment
 
