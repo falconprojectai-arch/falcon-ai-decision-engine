@@ -229,6 +229,7 @@ jobs:
                   assert "اتاق کنترل پروژه درآمد خودکار" in dashboard_body
                   assert "۰٫۱۰ USDC" in dashboard_body and "مرجع فنی" in dashboard_body
                   assert "فقط نگهداری" in dashboard_body
+                  assert "صفحه پرداخت مرورگری (متوقف)" in dashboard_body
                   assert "۰٫۰۰۵ USDC" not in dashboard_body
                   assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
