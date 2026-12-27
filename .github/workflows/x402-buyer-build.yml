@@ -1,4 +1,4 @@
-name: Browser x402 buyer build
+name: Browser ownership and inquiry-only API status build
 
 on:
   pull_request:
@@ -19,19 +19,22 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
       - name: Install browser app dependencies
         working-directory: products/json-contract-tester-api/appkit
         run: npm install --no-audit --no-fund
-      - name: Build both wallet pages
+      - name: Build ownership and status pages
         working-directory: products/json-contract-tester-api/appkit
         run: npm run build
-      - name: Verify checkout page and bundle were emitted
+      - name: Verify the API status page is non-payment
         working-directory: products/json-contract-tester-api/appkit
         run: |
+          set -euo pipefail
           test -s dist/index.html
           test -s dist/buyer-test.html
-          grep -q "Pay once. Test a sample batch." dist/buyer-test.html
-          grep -q "Use a separate buyer wallet" dist/buyer-test.html
-          find dist/assets -type f -name 'buyer-test-*.js' | grep -q .
-          grep -R -q "Self-payment blocked" dist/assets/buyer-test-*.js
+          grep -q "Automated API checkout is paused" dist/buyer-test.html
+          grep -q "No payment action is available here" dist/buyer-test.html
+          grep -q "no-obligation inquiry page" dist/buyer-test.html
+          ! grep -Eiq "Pay once|Connect wallet|Pay 0\\.10|EIP-3009|RECIPIENT|USDC CONTRACT" dist/buyer-test.html
+          ! grep -q 'src/buyer.js' dist/buyer-test.html
+          ! find dist/assets -type f -name 'buyer-test-*.js' | grep -q .
