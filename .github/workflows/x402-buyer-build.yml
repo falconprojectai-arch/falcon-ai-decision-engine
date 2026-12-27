@@ -40,6 +40,11 @@ jobs:
           ! grep -q '<script' dist/buyer-test.html
           ! grep -q 'src/buyer.js' dist/buyer-test.html
           ! find dist/assets -type f -name 'buyer-test-*.js' | grep -q .
+          test -s ../payment-preflight.html
+          grep -q "Maintenance Preflight" ../payment-preflight.html
+          grep -q "فقط برای نگهداری فنی اپراتور است" ../payment-preflight.html
+          grep -q "maintenance-only" ../payment-preflight.html
+          ! grep -Eiq "Connect wallet|EIP-3009|0x[0-9a-fA-F]{40}" ../payment-preflight.html
 
       - name: Validate GitHub Pages deployment workflow YAML
         run: |
