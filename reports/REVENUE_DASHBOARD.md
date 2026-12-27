@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 25 December 2026, repository source and latest available Actions evidence (repository, connected intake, public demand and deployed-page verification)
+Last verified: 27 December 2026 (source, intake, demand scan and latest CI/deployment evidence; Pages verification pending), repository source and latest available Actions evidence (repository, connected intake, public demand and deployed-page verification)
 
 ## First-dollar strategy
 
@@ -247,3 +247,14 @@ This entry supersedes conflicting operational statements in the 26 December sect
 - A fresh public search of Stack Overflow and Reddit found no explicit, permission-qualified buyer request for the bounded Golden River review. No reply, pitch, DM, form submission, or directory action was made.
 - Funnel remains: qualified conversations 0; preflight requests 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified net revenue **$0.00**. No customer-support burden or delivery time was incurred.
 - Next action: owner review of PR #87, followed by PR #88 and its Pages deployment verification. Provider/jurisdiction eligibility, exact production receiver/rail, settlement/reconciliation, and refund controls remain unresolved. Direct x402 API payments are still technically enabled; this PR does not disable the Worker route.
+
+
+## Latest verification — 27 December 2026, 22:51 Asia/Tehran
+
+- **Funnel:** register 57 rows; 56 external inquiry-class rows, one internal test; NEW 0, QUALIFIED 0, VERIFIED_SETTLED 0; paid orders 0; completed reviews 0; net settled revenue $0.00.
+- **Demand:** repository 14-day public scan (Issue #50, 27 Dec 15:27 UTC) found no qualifying unanswered technical-pain signals. Fresh web search found no recent explicit buyer request with permitted commercial response. No outreach or tutorial publication.
+- **Intake:** latest production intake run succeeded but ignored a non-preflight GitHub notification; no row created. Three Golden River flows remain enabled/published; delivery draft flow has no production run and no auto-send.
+- **Source:** manual $4 service remains inquiry-only; browser tester remains local and limited to its documented JSON Schema subset; delivery template retains human review and redaction requirements.
+- **Payment:** manual payment remains paused. Owner-control proof for the configured Base address is complete but does not clear customer rail/eligibility or manual order/reconciliation/refund controls. Separate x402 API remains maintenance-only/secondary; PR #88 merged to pause public browser checkout. No payment settings or wallet operations were changed.
+- **CI:** JSON API Tests #489 and Worker deploy #220 passed after PR #88. Pages deploy #680 deployed files but failed final smoke because the operator maintenance preflight logger contained literal newlines in single-quoted JavaScript strings. Fixed in commit f218c19. Test Revenue Machine #1639 and Worker deploy #221 passed on the fix commit; JSON API Tests #490 and Pages deploy #681 were still running at this check. Public page opens were inaccessible in the web reader, so latest Pages reachability is **pending**, not verified.
+- Full run details: [evening report](./2026-12-27-revenue-scout-evening.md).
