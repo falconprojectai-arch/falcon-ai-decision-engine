@@ -227,18 +227,6 @@ jobs:
                   assert timestamp and "2026-11-02T04:20:00" not in timestamp
                   assert "اتاق کنترل پروژه درآمد خودکار" in await page.locator("body").inner_text()
                   assert not errors, f"Browser JavaScript errors: {errors}"
-
-                  preflight_url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/payment-preflight.html"
-                  preflight_response = await page.goto(preflight_url, wait_until="networkidle", timeout=60000)
-                  assert preflight_response and preflight_response.status == 200
-                  assert await page.title() == "JSON Contract Tester API — Maintenance Preflight"
-                  preflight_body = await page.locator("body").inner_text()
-                  assert "فقط برای نگهداری فنی اپراتور است" in preflight_body
-                  assert "این صفحه دعوت به خرید یا درخواست پرداخت نیست" in preflight_body
-                  assert "maintenance-only" in preflight_body
-                  assert await page.locator("#run").count() == 1
-                  assert await page.locator("input, form").count() == 0
-                  assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
 
           asyncio.run(main())
@@ -658,6 +646,18 @@ jobs:
                   inquiry = await page.request.get(os.environ["PAGES_URL"] + "products/dev-agent-toolbox/payment.html")
                   tester = await page.request.get(os.environ["PAGES_URL"] + "products/json-contract-tester/")
                   assert inquiry.status == 200 and tester.status == 200, "The inquiry and free tester links must resolve"
+                  assert not errors, f"Browser JavaScript errors: {errors}"
+
+                  preflight_url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/payment-preflight.html"
+                  preflight_response = await page.goto(preflight_url, wait_until="networkidle", timeout=60000)
+                  assert preflight_response and preflight_response.status == 200
+                  assert await page.title() == "JSON Contract Tester API — Maintenance Preflight"
+                  preflight_body = await page.locator("body").inner_text()
+                  assert "فقط برای نگهداری فنی اپراتور است" in preflight_body
+                  assert "این صفحه دعوت به خرید یا درخواست پرداخت نیست" in preflight_body
+                  assert "maintenance-only" in preflight_body
+                  assert await page.locator("#run").count() == 1
+                  assert await page.locator("input, form").count() == 0
                   assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
 
