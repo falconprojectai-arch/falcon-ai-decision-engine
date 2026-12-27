@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "products/json-contract-tester-api/appkit/**"
+      - "products/json-contract-tester-api/payment-preflight.html"
+      - "products/index.html"
+      - "products/marketplace-hub.html"
+      - "dashboard/index.html"
+      - ".github/workflows/deploy-dashboard.yml"
       - ".github/workflows/x402-buyer-build.yml"
   workflow_dispatch:
 
@@ -55,3 +60,17 @@ jobs:
               yaml.safe_load(source)
           print("GitHub Pages deployment workflow YAML parsed successfully.")
           PY
+
+      - name: Verify public catalog and dashboard do not promote x402
+        run: |
+          set -euo pipefail
+          grep -q "Maintenance-only · commercial gate closed" products/index.html
+          ! grep -q "Usage-based API · x402" products/index.html
+          ! grep -q "Browser checkout" products/index.html
+          grep -q "Maintenance-only · commercial gate closed" products/marketplace-hub.html
+          ! grep -q "Checkout is live through x402" products/marketplace-hub.html
+          ! grep -q "Browser checkout" products/marketplace-hub.html
+          grep -q "۰٫۱۰ USDC" dashboard/index.html
+          grep -q "مرجع فنی" dashboard/index.html
+          grep -q "فقط نگهداری" dashboard/index.html
+          ! grep -q "۰٫۰۰۵ USDC" dashboard/index.html
