@@ -468,3 +468,14 @@ No source in this ledger was an exact, recent, permission-qualified request for 
 - Payment remains paused for the manual service. Owner-control proof for the configured Base address was completed 10 Dec, but this is not settlement evidence and does not clear exact customer rail/eligibility or the manual order/reconciliation/refund workflow. The separate x402 API remains maintenance-only/secondary; public browser checkout pause was merged in PR #88 on 27 Dec. No wallet, network, payout, processor or Worker payment setting was changed; no transfer, signature, top-up or payment request occurred.
 - CI/deployment evidence: PR #88 is merged. JSON Contract Tester API Tests run #489 and Worker deploy #220 succeeded on the post-merge main head. Pages deploy run #680 executed the deploy step successfully but failed its final public API checkout-pause smoke test because the maintenance preflight page raised `Invalid or unexpected token`. The defect was traced to literal line breaks inside JavaScript single-quoted strings in the logger. Fixed only those escaped newline literals in commit [f218c19](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/commit/f218c19c2168cc4ba1c27416a05c16fb520e8fe9); no payment behavior was changed. On the fix commit, Test Revenue Machine #1639 passed and Worker deploy #221 passed. JSON API Tests #490 and Pages deploy #681 were still running at the end of this check. Public page opens via the web reader were inaccessible, so do not claim the latest Pages deployment or smoke suite is verified until run #681 completes successfully and public reachability is confirmed.
 - No change to pricing, scope, payment state or buyer qualification. No revenue, order, customer, or tutorial conversion is claimed. Next step: finish the already-triggered CI/Pages verification, then continue the same narrow, opt-in demand scan; wait for the already-invited peer examples without repeated follow-up.
+
+
+### Post-run CI closure — 27 December 2026
+
+The checks that were still running at the initial report cutoff have now completed successfully on application commit `f218c19c2168cc4ba1c27416a05c16fb520e8fe9`:
+- JSON Contract Tester API Tests run #490: SUCCESS; API and validator tests passed.
+- GitHub Pages deploy run #681: SUCCESS; deployment completed and Chromium smoke tests passed, including the manual payment page and the public API checkout-pause/preflight pages.
+- JSON Contract Tester Worker deploy run #221: SUCCESS; deploy and public smoke test passed.
+- The corrected maintenance preflight logger was included in the Pages smoke run; the previous `Invalid or unexpected token` error is resolved in the tested build.
+
+These are deployment/test results, not buyer or payment evidence. The web reader still could not open the Pages URLs directly; live-page verification is therefore supported by the successful GitHub Pages deployment and Chromium smoke run, not by that reader. Revenue remains $0.00.

@@ -256,5 +256,16 @@ This entry supersedes conflicting operational statements in the 26 December sect
 - **Intake:** latest production intake run succeeded but ignored a non-preflight GitHub notification; no row created. Three Golden River flows remain enabled/published; delivery draft flow has no production run and no auto-send.
 - **Source:** manual $4 service remains inquiry-only; browser tester remains local and limited to its documented JSON Schema subset; delivery template retains human review and redaction requirements.
 - **Payment:** manual payment remains paused. Owner-control proof for the configured Base address is complete but does not clear customer rail/eligibility or manual order/reconciliation/refund controls. Separate x402 API remains maintenance-only/secondary; PR #88 merged to pause public browser checkout. No payment settings or wallet operations were changed.
-- **CI:** JSON API Tests #489 and Worker deploy #220 passed after PR #88. Pages deploy #680 deployed files but failed final smoke because the operator maintenance preflight logger contained literal newlines in single-quoted JavaScript strings. Fixed in commit f218c19. Test Revenue Machine #1639 and Worker deploy #221 passed on the fix commit; JSON API Tests #490 and Pages deploy #681 were still running at this check. Public page opens were inaccessible in the web reader, so latest Pages reachability is **pending**, not verified.
+- **CI:** JSON API Tests #489 and Worker deploy #220 passed after PR #88. Pages deploy #680 deployed files but failed final smoke because the operator maintenance preflight logger contained literal newlines in single-quoted JavaScript strings. Fixed in commit f218c19. Test Revenue Machine #1639 and Worker deploy #221 passed on the fix commit; JSON API Tests #490, Pages deploy #681 and Worker deploy #221 subsequently completed successfully. Pages deployment and Chromium smoke checks passed, including the payment page and public API checkout-pause page. The web reader itself could not open the Pages URLs; verification is based on the successful deployment and Chromium smoke run.
 - Full run details: [evening report](./2026-12-27-revenue-scout-evening.md).
+
+
+### Post-run CI closure — 27 December 2026
+
+The checks that were still running at the initial report cutoff have now completed successfully on application commit `f218c19c2168cc4ba1c27416a05c16fb520e8fe9`:
+- JSON Contract Tester API Tests run #490: SUCCESS; API and validator tests passed.
+- GitHub Pages deploy run #681: SUCCESS; deployment completed and Chromium smoke tests passed, including the manual payment page and the public API checkout-pause/preflight pages.
+- JSON Contract Tester Worker deploy run #221: SUCCESS; deploy and public smoke test passed.
+- The corrected maintenance preflight logger was included in the Pages smoke run; the previous `Invalid or unexpected token` error is resolved in the tested build.
+
+These are deployment/test results, not buyer or payment evidence. The web reader still could not open the Pages URLs directly; live-page verification is therefore supported by the successful GitHub Pages deployment and Chromium smoke run, not by that reader. Revenue remains $0.00.
