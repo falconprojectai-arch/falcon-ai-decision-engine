@@ -22,10 +22,7 @@
 <script>
 const API='https://json-contract-tester-api.falcon-project-ai.workers.dev';
 const $=id=>document.getElementById(id);let lines=[];const PAYMENT_REQUIRED='Payment required';
-function log(label,data){lines.push(label+'
-'+(typeof data==='string'?data:JSON.stringify(data,null,2)));$('log').textContent=lines.join('
-
-');}
+function log(label,data){lines.push(label+'\n'+(typeof data==='string'?data:JSON.stringify(data,null,2)));$('log').textContent=lines.join('\n\n');}
 function mark(id,ok,msg){$(''+id).textContent=(ok?'✓ ':'✕ ')+msg;$(''+id).className='state '+(ok?'ok':'fail');return ok;}
 async function run(){const btn=$('run');btn.disabled=true;lines=[];['health','cors','invalid','probe','challenge'].forEach(id=>{ $(id).textContent='در حال اجرا…';$(id).className='state pending';});$('overall').textContent='در حال اجرا…';let results=[];
 try{const r=await fetch(API+'/health');const j=await r.json();const ok=r.status===200&&j.status==='ok';results.push(mark('health',ok,'HTTP '+r.status+' · '+(j.status||'بدون status')));log('HEALTH',j);}catch(e){results.push(mark('health',false,String(e)));log('HEALTH ERROR',String(e));}
