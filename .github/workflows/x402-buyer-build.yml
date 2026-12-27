@@ -35,6 +35,8 @@ jobs:
           grep -q "Automated API checkout is paused" dist/buyer-test.html
           grep -q "No payment action is available here" dist/buyer-test.html
           grep -q "no-obligation inquiry page" dist/buyer-test.html
-          ! grep -Eiq "Pay once|Connect wallet|Pay 0\\.10|EIP-3009|RECIPIENT|USDC CONTRACT" dist/buyer-test.html
+          ! grep -Eiq "Pay once|Connect wallet|Pay 0\.10|EIP-3009|RECIPIENT|USDC CONTRACT" dist/buyer-test.html
+          ! grep -Eiq '0x[0-9a-fA-F]{40}' dist/buyer-test.html
+          ! grep -q '<script' dist/buyer-test.html
           ! grep -q 'src/buyer.js' dist/buyer-test.html
           ! find dist/assets -type f -name 'buyer-test-*.js' | grep -q .
