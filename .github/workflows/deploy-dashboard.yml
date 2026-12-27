@@ -620,7 +620,7 @@ jobs:
 
       - name: Smoke-test public API checkout pause in Chromium
         env:
-          PAGES_URL: \${{ steps.deployment.outputs.page_url }}
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           python - <<'PY'
           import asyncio, os
