@@ -234,8 +234,12 @@ def test_worker_order_ledger_is_bound_to_d1_and_payment_rail_is_pinned_and_enabl
         for item in bindings
     )
     routes = (root / "products/json-contract-tester-api/src/orders.js").read_text(encoding="utf-8")
-    assert "const VERIFIED_BASE_NETWORK = 'eip155:8453';" in routes
-    assert "const VERIFIED_BASE_USDC_CONTRACT = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'.toLowerCase();" in routes
-    assert "const VERIFIED_BASE_RECEIVER = '0x6acbaf0e41534b84c60b5b6a1b4de6ad27bf90ab'.toLowerCase();" in routes
+    reconciler = (root / "products/json-contract-tester-api/src/settlement-reconciler.js").read_text(encoding="utf-8")
+    assert "const NETWORK = 'eip155:8453';" in reconciler
+    assert "const TOKEN = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'.toLowerCase();" in reconciler
+    assert "const VERIFIED_BASE_RECEIVER" not in routes
+    assert "Manual paid status is disabled" in routes
+    assert "Refunded status is disabled" in routes
+    assert "found.status!=='paid_chain_verified'" in routes
     assert "const USDC_BASE =" not in routes
     assert "const RECEIVER_BASE =" not in routes

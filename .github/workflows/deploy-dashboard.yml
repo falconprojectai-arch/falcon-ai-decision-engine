@@ -281,32 +281,21 @@ jobs:
                   page.on("pageerror", lambda error: errors.append(str(error)))
                   response = await page.goto(os.environ["PAYMENT_URL"], wait_until="networkidle", timeout=60000)
                   script_response = await page.request.get(os.environ["PAYMENT_URL"].rsplit("/", 1)[0] + "/preflight.js")
-                  payment_script_response = await page.request.get(os.environ["PAYMENT_URL"].rsplit("/", 1)[0] + "/payment.js")
-                  ledger_response = await page.request.get(os.environ["PAYMENT_URL"].rsplit("/", 1)[0] + "/payment-ledger.html")
-                  ledger_script_response = await page.request.get(os.environ["PAYMENT_URL"].rsplit("/", 1)[0] + "/ledger.js")
                   assert script_response.status == 200, f"Preflight script did not load: HTTP {script_response.status}"
-                  assert payment_script_response.status == 200, f"Payment script did not load: HTTP {payment_script_response.status}"
-                  assert ledger_response.status == 200, f"Payment ledger did not load: HTTP {ledger_response.status}"
-                  assert ledger_script_response.status == 200, f"Payment ledger script did not load: HTTP {ledger_script_response.status}"
-                  ledger_page = await page.request.get(os.environ["PAYMENT_URL"].rsplit("/", 1)[0] + "/payment-ledger.html")
-                  ledger_body = await ledger_page.text()
-                  assert "Local operator ledger" in ledger_body
-                  assert "Export JSON backup" in ledger_body
-                  ledger_script = await ledger_script_response.text()
-                  assert "Paid — manually verified" in ledger_script
                   assert response and response.status == 200, f"Unexpected HTTP response: {response.status if response else 'none'}"
                   assert await page.title() == "API & Agent Contract Review — Payment"
                   body = await page.locator("body").inner_text()
+                  html = await page.content()
                   assert "$4 USD" in body
                   assert "Payments are paused." in body
                   assert "This applies only to the manual $4 human-reviewed service on this page." in body
-                  assert "The separate automated JSON Contract Tester API is live at 0.10 USDC per batch on Base via x402." in body
-                  assert await page.locator('a[href*="buyer-test.html"]').count() == 1
-                  assert await page.locator('a[href*="BUYER_QUICKSTART.md"]').count() == 1
+                  assert "The separate automated API is not part of this manual review offer." in body
+                  assert "technically configured for x402 at $0.10 USDC per batch on Base Mainnet" in body
+                  assert "No checkout, wallet address, token/network instructions, or payment request is available here." in body
                   assert "Do not transfer USDC or submit a transaction hash for this service." in body
                   assert "No wallet signature or payment is requested." in body
                   assert "No manual order is accepted and no payment instructions are being issued." in body
-                  assert "$4 amount is a reference price, not a request for payment." in body
+                  assert "The $4 amount is a reference price, not a request for payment." in body
                   assert await page.locator("#receiving-address").count() == 0
                   assert await page.locator("#tx-form").count() == 0
                   assert await page.locator("#txid").count() == 0
@@ -314,6 +303,9 @@ jobs:
                   assert await page.locator("#preflight").count() == 1
                   assert await page.locator("#contact-email").count() == 1
                   assert await page.locator("#problem").count() == 1
+                  assert await page.locator('script[src*="payment.js"]').count() == 0
+                  assert await page.locator('script[src*="ledger.js"]').count() == 0
+                  assert "payment-ledger.html" not in html
                   assert not errors, f"Browser JavaScript errors: {errors}"
                   await browser.close()
 

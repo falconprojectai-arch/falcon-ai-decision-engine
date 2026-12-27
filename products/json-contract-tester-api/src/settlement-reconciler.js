@@ -117,35 +117,40 @@ export async function reconcilePendingX402Orders({
       const blockNumber = receiptBlock.toString();
       const now = new Date().toISOString();
       const note = 'Automatically verified on Base: successful transaction receipt, exact native USDC Transfer event, matching payer/receiver/amount, and at least 12 confirmations. Gross settlement verified; fees are not netted in this record.';
-      const update = await db.prepare(
-        "UPDATE orders SET status = ?, payer_address = ?, receipt_status = ?, received_amount_usdc = ?, block_number = ?, confirmations = ?, evidence_url = ?, operator_note = ?, updated_at = ? WHERE id = ? AND status = 'under_review' AND tx_hash = ?"
-      ).bind(
-        'paid_chain_verified', payer, 'success', String(order.amount_usdc), blockNumber,
-        confirmations, 'https://basescan.org/tx/' + txHash, note, now, order.id, txHash
-      ).run();
+      const results = await db.batch([
+        db.prepare(
+          "UPDATE orders SET status = ?, payer_address = ?, receipt_status = ?, received_amount_usdc = ?, block_number = ?, confirmations = ?, evidence_url = ?, operator_note = ?, updated_at = ? WHERE id = ? AND status = 'under_review' AND tx_hash = ?"
+        ).bind(
+          'paid_chain_verified', payer, 'success', String(order.amount_usdc), blockNumber,
+          confirmations, 'https://basescan.org/tx/' + txHash, note, now, order.id, txHash
+        ),
+        db.prepare(
+          "INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) SELECT ?,?,?,?,?,?,?,? WHERE changes() = 1"
+        ).bind(
+          crypto.randomUUID(), order.id, 'x402_chain_verified', 'under_review', 'paid_chain_verified',
+          'base_rpc_verifier',
+          JSON.stringify({
+            tx_hash: txHash,
+            network: NETWORK,
+            token_contract: TOKEN,
+            payer_address: payer,
+            recipient: receiver,
+            amount_usdc: String(order.amount_usdc),
+            block_number: blockNumber,
+            confirmations
+          }),
+          now
+        )
+      ]);
 
-      if (Number.isFinite(update?.meta?.changes) && update.meta.changes === 0) {
+      const changed = Number(results?.[0]?.meta?.changes);
+      if (changed === 0) {
         summary.skipped++;
         continue;
       }
-
-      await db.prepare(
-        'INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) VALUES (?,?,?,?,?,?,?,?)'
-      ).bind(
-        crypto.randomUUID(), order.id, 'x402_chain_verified', 'under_review', 'paid_chain_verified',
-        'base_rpc_verifier',
-        JSON.stringify({
-          tx_hash: txHash,
-          network: NETWORK,
-          token_contract: TOKEN,
-          payer_address: payer,
-          recipient: receiver,
-          amount_usdc: String(order.amount_usdc),
-          block_number: blockNumber,
-          confirmations
-        }),
-        now
-      ).run();
+      if (changed !== 1 || Number(results?.[1]?.meta?.changes) !== 1) {
+        throw new Error('settlement_order_audit_batch_incomplete');
+      }
       summary.verified++;
     } catch (error) {
       summary.errors++;

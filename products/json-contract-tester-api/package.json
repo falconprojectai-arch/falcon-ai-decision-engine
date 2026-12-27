@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test:refund-db": "node --test test/refund-db-integration.test.js",
+    "test:operator-auth": "node --test test/operator-jwt-auth.test.js"
   },
   "dependencies": {
     "@x402/core": "^2.17.0",
@@ -18,5 +20,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.145.0"
+  },
+  "engines": {
+    "node": ">=22.5.0"
   }
 }

@@ -1,6 +1,6 @@
 # Golden River — Inquiry, Order, Delivery and Reconciliation SOP
 
-Internal operating procedure. Status: **inquiry-only; manual-service payments disabled**. Last reviewed: 13 December 2026.
+Internal operating procedure. Status: **inquiry-only; manual-service payments disabled**. Last reviewed: 25 December 2026.
 
 ## 1. Product boundary
 
@@ -16,7 +16,7 @@ It is not a full JSON Schema certification, security audit, factual-truth guaran
 
 1. Prospect uses the free preflight form on the public product page.
 2. Form opens an email draft to the service inbox; the prospect must review and send it.
-3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact service inbox recipient with no subject restriction; the operator must still monitor/search the primary Gmail inbox manually as a fallback.
+3. Activepieces flow **Falcon Project AI — Free Preflight Lead Intake** (flow ID `JgUnLhVljtsan4Rpnyz2P`) watches the exact service inbox recipient. Its automated path accepts only the explicit `Free JSON contract preflight request` subject (or the documented `JSON Contract Tester - ...` variant) plus both `Contact email` and `Problem summary` fields. All other inbox messages are ignored by automation. The operator must still monitor/search the primary Gmail inbox manually as a fallback for direct human inquiries.
 4. The flow excludes known internal/test mailboxes, extracts the contact address and short issue summary, and only continues for a valid external contact address.
 5. The flow inserts a row into the internal Activepieces table **Golden River Inquiry and Order Register**, then creates an acknowledgement draft. It does not send an email automatically.
 6. Operator reviews the original message and register. A preflight request is an inquiry, not an accepted order.
@@ -129,3 +129,29 @@ Stop and leave the item in inquiry-only / unverified state if:
 - Unsupported schema features are required.
 - The recorded owner-control proof is complete. Stop if the approved chain, token contract, recipient mapping, amount, finality, or fees cannot be independently verified.
 - A refund path has not been tested.
+
+
+## Fail-closed admin settlement hardening — 25 December 2026
+
+- Disabled the assertion-only manual admin transitions `paid_manually_verified` and `refunded`. The admin order API now returns HTTP 409 for either state and excludes both from its allowed status transitions.
+- Restricted `refund_pending` to orders already marked `paid_chain_verified` by the independent Base RPC reconciler. Operator-supplied evidence fields can no longer promote an order to manually paid or refunded.
+- Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
+- This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
+- No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
+
+
+## CI follow-through — 25 December 2026
+
+- Revenue Machine #1507: PASS on commit `6d34c98f62cdc0f43a8cdb151f29156315308a21`. The first run after settlement hardening (#1506) failed only because a legacy static test expected Base network/token constants in `orders.js`; those constants correctly live in the independent `settlement-reconciler.js`. Updated the static test to assert the reconciler's pinned network/token and the admin API's fail-closed manual paid/refund states. The corrected full suite passed.
+- JSON Contract Tester API Tests #353: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`.
+- Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
+- Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
+- No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
+
+
+## Refund API guard and outstanding verifier — 25 December 2026
+
+- CI #1513 passed on commit `74f2ea1b58ae392345fe300ee133f557df778fed`: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293.
+- The API's `refund_pending` transition is only a request/intent marker from `paid_chain_verified`. It returns `pending_unverified`; caller-supplied refund TxID, amount, and recipient are ignored. The order is locked after this transition and cannot be marked `refunded` through the admin API.
+- The SOP's operational refund steps are prospective only; the production API does not yet execute, verify, or complete refunds. Do not promise or initiate refunds until a separate outgoing-transfer verifier and a non-value end-to-end test exist.
+- Required verifier design: bind to the original chain-verified incoming settlement; require an explicitly approved refund destination and amount; enforce cumulative refundable balance for partial refunds; verify the exact Base native-USDC outgoing Transfer event from the approved receiver, successful receipt, confirmation threshold, and unused TxID; record fees and UTC evidence separately. Never infer a full refund or trust an operator/customer-supplied TxID as proof.

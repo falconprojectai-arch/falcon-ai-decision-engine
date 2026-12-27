@@ -1,6 +1,6 @@
 # Revenue dashboard — Golden River
 
-Last verified: 23 December 2026 (repository source/config review)
+Last verified: 25 December 2026, repository source and latest available Actions evidence (repository, connected intake, public demand and deployed-page verification)
 
 ## First-dollar strategy
 
@@ -34,20 +34,20 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 | Primary landing-page CTA | Updated in repository | Human-reviewed offer is primary; competing API checkout sentence removed in commit 0369efad; public deployment not verified |
 | Manual service page | Updated in repository | $4 reference price; inquiry-only; API checkout promotion removed |
 | Preflight email | Existing path retained | Prospect must review and send mail draft |
-| Gmail intake trigger | Production trigger and downstream path verified with a controlled synthetic test | Activepieces run `e3uPDNeTAG6APzIafGmup` succeeded; created one register row and one acknowledgement draft. Sender was the user's own test mailbox, not a customer. Continue manual review. |
-| Internal sender suppression | Published and validated | Both project mailboxes plus the owner's designated test mailbox excluded |
+| Gmail intake trigger | Published and validated 23 December | Flow JgUnLhVljtsan4Rpnyz2P now accepts only the exact Golden River preflight subject plus Contact email and Problem summary fields. Direct inbox messages remain a manual-review fallback. Two mock-data filter tests passed; no post-publication real buyer event yet. |
+| Intake noise suppression | Published and validated | Known internal senders are excluded; all non-preflight inbox mail is ignored by the automated path. |
 | External inquiry register | Implemented and tested with sample data | Golden River Inquiry and Order Register |
-| Acknowledgement | Draft-only | Gmail draft created in synthetic test, then deleted; no auto-send |
+| Acknowledgement | Draft-only; no auto-send | 53 non-buyer acknowledgement drafts from the prior broad inbox filter were deleted on 23 December; zero drafts remain in the 7-day window. |
 | Order/delivery/reconciliation SOP | Updated | GOLDEN_RIVER_OPERATIONS_SOP.md; explicit fail-closed payment gates |
 | Payment security gate | Added to repository | PAYMENT_SECURITY_GATE.md; manual service remains disabled; separate x402 Worker has technical payment discovery enabled but is not commercially cleared |
 | Settlement audit register | Expanded | Chain ID, explorer/block/finality, duplicate TxID, recipient fingerprint, verifier/time and refund evidence fields |
-| Activepieces folder validation | Passed | 1 flow; table checked; no issues; duplicate-message guard validated |
+| Activepieces folder validation | Passed | 2 enabled flows; 1 table checked; no issues; duplicate-message guard validated |
 | Repository CI | Passed | Test Revenue Machine run 49035560877; 54 API tests and 3 JUnit export tests passed; Python suite passed after static assertion update |
-| Public deployment of latest HTML edits | **Not verified** | Direct public-page fetch failed on 16 December; latest source correction is committed but not confirmed live |
+| Public deployment of latest HTML edits | **PASS** | GitHub Pages deploy run #596 on commit 3e738bf succeeded; all Chromium smoke tests passed, including the manual payment page and JSON Contract Tester. Latest source is deployed. |
 | Payment owner-control verification | **Completed** | Official project-page personal-sign proof for the configured Base receiving address completed 2026-12-10; no transfer, token approval, or payment was made |
 | x402 API payment route | **Technically enabled; commercially gated** | Worker config has `PAYMENTS_ENABLED=true`; source advertises $0.10 USDC/batch on Base and may issue an unpaid 402 challenge when receiver pinning passes. Owner-control proof is complete; exact live receiver/rail, provider/jurisdiction eligibility, settlement and refund controls remain separate gates. |
 | Deployed x402 API price | **Resolved: $0.10 USDC/batch** | Matches Worker source, x402 manifest and API README; older $0.005 strategy references are stale and superseded. |
-| Manual admin settlement route | **Not acceptable as proof** | Code accepts operator assertions and warns it does not independently query BaseScan |
+| Manual admin settlement route | **Disabled in source** | `paid_manually_verified` and `refunded` return HTTP 409; `refund_pending` requires `paid_chain_verified`; regression CI pending |
 | Exact token/network verification | **Pending** | Manual service page is closed; x402 API may issue a payment challenge if receiver secrets match |
 | Live manual payment/refund workflow | **Not ready** | Refund flow not tested; admin settlement endpoint is assertion-only |
 
@@ -55,8 +55,8 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 
 1. Resolve the potentially live x402 API route: recheck PAY_TO/PAY_TO_EXPECTED mapping and exact production rail without exposing secrets or sending funds. Owner-control proof is already complete; do not repeat it or describe it as payment/settlement evidence. Keep the API out of promotion and do not direct customers to it until the remaining gates pass.
 2. Verify provider/jurisdiction eligibility and exact production receiver/rail without exposing secrets or sending funds; price is now reconciled at $0.10 USDC/batch.
-3. Replace or disable the manual admin assertion-only settlement path; test independent reconciliation and refunds before any manual payment acceptance.
-4. Confirm the latest GitHub Pages deployment actually serves the updated landing and service pages.
+3. **Source hardening completed 25 Dec:** assertion-only manual paid/refunded transitions are blocked. Still required: verify independent production reconciliation and execute a documented non-value refund-workflow test before any manual payment acceptance.
+4. Pages deployment and current source smoke tests are verified by run #596; continue ordinary monitoring only.
 5. Acquire genuine opt-in buyer demand through relevant public requests; no unsolicited outreach or spam.
 
 ## Operating guardrails
@@ -143,3 +143,92 @@ Views, page availability, CI runs, controlled/synthetic trigger tests, internal 
 - Latest inspected GitHub workflow for the current strategy/evidence update completed successfully. CI does not establish public deployment, buyer use, or revenue. Latest Pages deployment remains unverified.
 - Manual payment remains inquiry-only; owner-control proof is complete, while exact token/network/receiver mapping and tested reconciliation/refund workflow remain unresolved. Separate x402 API remains maintenance-only and uncleared. No financial settings or secrets were accessed or changed.
 - Funnel metrics unchanged: qualified conversations 0; genuine inquiries 0; paid inquiries 0; orders 0; completed reviews 0; independently verified net revenue $0.00.
+
+
+## Evening Scout update — 23 December 2026 (22:49 +0330)
+
+- Re-inspected the current strategy, product funnel, local JSON tester and schema guard, preflight page/script, manual $4 payment page, delivery template, Golden River SOP, payment security gate, API README/OpenAPI and latest deployment/test evidence.
+- Golden River remains the only active first-dollar offer: one contract, up to 10 synthetic/redacted payloads, human-reviewed PASS/FAIL, exact mismatch paths and fixes; $4 USD reference price; inquiry-only. The separate machine API remains distinct at $0.10 USDC/batch and is technically enabled but not cleared for promotion or customer payment.
+- Fresh market search found adjacent projects, not a permission-qualified Golden River buyer: Upwork AI invoice backend repair (posted about 4 weeks earlier, $20; Gemini API/JSON parsing plus broad full-stack fixes); Freelancer Dockerized product catalog manager (posted 7 days earlier, $250–750; JSON import validation/rollback, already in progress); Freelancer AI document extraction platform (posted 8 days earlier, $5,000–10,000; broad OCR/AI extraction build, closed). No pitch, proposal, comment or DM was sent. Daily public demand scout issue #50 reported no qualifying unanswered Stack Overflow pain signals in its 14-day scan.
+- Scheduled Market Discovery run #139 completed successfully on commit c6a34d8: 142 raw public items, 140 source links, 0 feed failures; all 142 remained unreviewed raw leads. They are research only, not buyer demand or permission to contact. No GitHub Traffic/Insights were inspected.
+- Connected Activepieces review found 18 recent NEW records were automated GitHub notifications, marketing emails, operational alerts or delivery failures, not customer inquiries. They were reclassified to DECLINED. All 57 register records are now non-buyer/internal-test entries; there are 0 NEW records, 0 genuine external inquiries, 0 qualified conversations, 0 orders and $0.00 verified revenue.
+- The Gmail intake flow had been accepting any non-internal sender with a valid From address and creating acknowledgement drafts for notifications. Updated and published its code filter: only the explicit preflight subject plus both Contact email and Problem summary fields enter automated intake. Direct human emails remain for manual inbox review. Flow validation: 6/6 steps valid; two mock-data tests passed (valid preflight accepted; GitHub notification ignored). No production real-event test after publication yet.
+- Deleted 52 auto-generated non-buyer acknowledgement drafts plus one obsolete peer-feedback acknowledgement draft. No messages were sent; zero drafts remain in the 7-day window. The already-invited peer feedback is still treated as product feedback, not buyer demand; no repeated follow-up was sent.
+- Latest relevant repository evidence: Test Revenue Machine #1476, API tests #348, browser export tests #30, Worker deploy #143 and production Monitor #33 passed on/against commit c6a34d8. Monitor #33 verified health, OpenAPI, orders DB, admin auth rejection, x402 manifests, an unpaid HTTP 402 challenge and public product-page HTTP 200; no wallet connection, signature or payment occurred.
+- Pages deploy run #594 failed because GitHub's deploy step could not retrieve artifact metadata after the Pages artifact had uploaded. A retry of the failed deploy job is running (attempt 2); until it completes and content is checked, do not claim the latest HTML source is live. Public URL availability was observed by Monitor #33 but does not prove source-version parity.
+- PayAI's live supported-kinds endpoint lists Base exact payments for x402 v1/v2 and an experimental Base v2 batch-settlement scheme. Its public pricing page states $1 = 1,000 credits and daily network-rate pricing; Base exact pricing currently lists $0.00130 (EIP-3009) and $0.00117 (Permit2) per settlement. The Base batch-settlement scheme has no separately published rate in the visible table. Public docs reviewed do not publish a merchant-country eligibility list. An inquiry was sent to info@payai.network on 22 December and no reply was found by this run; the cc to legal@payai.network bounced with 550 5.1.1. No follow-up was sent.
+- No wallet, Worker secret, network, payout, processor or payment setting was changed. No payment request, transfer, signature, top-up or test payment occurred. No customer payload or secret was collected.
+- Next: keep the $4 manual offer inquiry-only; keep x402 out of promotion; verify provider/jurisdiction eligibility and exact live receiver/rail through safe non-transfer means; complete independent reconciliation/refund controls; confirm the Pages retry and content version; wait for invited peer examples without follow-up.
+
+
+## PayAI terms clarification — 23 December 2026
+
+- The current API price of $0.10 USDC is per JSON API request batch, while the Worker uses x402 exact payment. This is not PayAI's separate experimental x402 batch-settlement scheme.
+- PayAI's live supported list includes Base exact and an experimental Base v2 batch-settlement kind. Its public pricing page lists Base exact rates by transfer method, but the Worker manifest/OpenAPI does not identify the selected transfer method in the reviewed source, so no single facilitator fee is assigned to this integration.
+- PayAI Terms (last updated 4 November 2026) require compliance with applicable laws, screen payer and recipient addresses against OFAC SDN, state on-chain transfers are irreversible, and state PayAI's own service fees are non-refundable except where law requires. The Terms do not publish a country-by-country merchant eligibility list. This reinforces the need for written provider eligibility confirmation and a separate customer refund process.
+
+
+## Final deployment and intake verification — 23 December 2026 (19:35 UTC)
+
+- GitHub Pages deploy run #596 succeeded on commit 3e738bf79d51eb0829443f45826f7ca949d6f752. All Chromium smoke tests passed, including dashboard, developer toolbox, inquiry-only payment page, mobile admin console, JSON Contract Tester, micro-products and catalogue/affiliate pages.
+- Earlier run #595 deployed successfully but its payment-page smoke test failed on an obsolete assertion that expected old API checkout copy and links. Updated the smoke test to validate the current $4 inquiry-only page, absence of wallet/TxID/payment controls, and absence of payment.js/ledger.js script references. Run #596 passed. No payment feature was enabled.
+- Test Revenue Machine run #1489 passed on the same workflow-test commit.
+- Gmail inbox review for the last 24 hours returned four threads: two GitHub notifications, one Wix marketing email, and the sent PayAI inquiry; no external buyer message. PayAI response remains pending.
+- Activepieces intake remains ENABLED with the strict preflight-only filter. No real production customer event has occurred after publication; direct emails remain manual-review fallback. Register NEW count is zero; 53 non-buyer drafts were deleted and the seven-day draft count is zero.
+
+
+## Evening scout — 24 December 2026 (22:12 Asia/Tehran)
+
+- Re-inspected strategy, product funnel, tester, preflight/checklist, manual payment page, delivery template, SOP, Dashboard and Evidence Log. Golden River remains the $4 USD reference-price, human-reviewed one-contract / up-to-10-redacted-payload service; inquiry-only.
+- Fresh market search found adjacent jobs for API/UI debugging ($10 fixed; Upwork, posted 3 days ago), n8n JSON payload transformation/debugging ($500 fixed; Upwork, posted 3 weeks ago), workspace API testing/CI (Freelancer listing showed 1 day left), and AI document/API integration ($100 fixed; Upwork, posted 2 weeks ago). None explicitly requested the bounded Golden River review; no outreach or applications were made. Full URLs and classifications are in the Evidence Log.
+- Latest main head cd9b3a7ff9d5790e6d95f00c8c7420f4e3c44c55; Test Revenue Machine run #1494 passed API, Python and JUnit suites. Last verified Pages deployment remains #596 on 3e738bf79d51eb0829443f45826f7ca949d6f752; no newer Pages deploy for the current docs head. Direct public page opens via web reader failed, so no fresh page-content parity claim is made.
+- Activepieces intake and report-draft flows remain ENABLED/published. Register: 57 existing rows; zero NEW and zero QUALIFIED. Latest intake run 8PjxvS9sCbfaZ1kJm7R9y succeeded and ignored a GitHub notification as not a preflight form. Gmail connector search was unavailable in this run due an ineligible linked-account error; no new inbox conclusion is asserted.
+- Funnel unchanged: qualified conversations 0; genuine preflights/inquiries 0; paid inquiries 0; orders 0; completed reviews 0; independently verified net revenue $0.00.
+- Manual payment remains inquiry-only; owner-control proof is recorded, but exact rail mapping and tested reconciliation/refund workflow remain unresolved. x402 remains unpromoted. No financial settings, secrets, payment instructions or customer funds were touched.
+
+
+## Fail-closed admin settlement hardening — 25 December 2026
+
+- Disabled the assertion-only manual admin transitions `paid_manually_verified` and `refunded`. The admin order API now returns HTTP 409 for either state and excludes both from its allowed status transitions.
+- Restricted `refund_pending` to orders already marked `paid_chain_verified` by the independent Base RPC reconciler. Operator-supplied evidence fields can no longer promote an order to manually paid or refunded.
+- Added regression tests for these fail-closed transitions. GitHub Actions validation is pending; do not claim the changes passed CI until the new commit's run is complete.
+- This is a code-side safety restriction only. It does not enable manual payments, alter the x402 Worker, change wallet/network/payout settings, or establish a payment/refund workflow. Manual Golden River remains inquiry-only; x402 remains technically enabled/potentially challenge-capable but commercially gated.
+- No payment request, transfer, signature, top-up, customer contact, or settlement assertion occurred. Genuine inquiries, orders, completed reviews, and independently verified net revenue remain 0 / $0.00.
+
+
+## CI follow-through — 25 December 2026
+
+- Revenue Machine #1507: PASS on commit `6d34c98f62cdc0f43a8cdb151f29156315308a21`. The first run after settlement hardening (#1506) failed only because a legacy static test expected Base network/token constants in `orders.js`; those constants correctly live in the independent `settlement-reconciler.js`. Updated the static test to assert the reconciler's pinned network/token and the admin API's fail-closed manual paid/refund states. The corrected full suite passed.
+- JSON Contract Tester API Tests #353: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`.
+- Worker Deployment #148: PASS on commit `e0c71a19cc396e1d2562da31dc3ca75a8c386616`; public smoke test passed. This confirms deployment/health only, not payment readiness or commercial authorization.
+- Remaining payment gate: no live/manual payment acceptance, no public payment request, and no revenue claim until owner-controlled receiver + exact asset/network are independently verified and manual order, reconciliation, fee accounting, and non-value refund workflow are live and tested. The code-side restriction does not itself satisfy that gate. x402 remains technically configured but commercially gated; no wallet/network/payout/processor settings were changed.
+- No transfer, signature, top-up, payment request, customer outreach, or paid-order assertion was performed. Inquiries, orders, completed service work, and independently verified net revenue remain 0 / $0.00.
+
+
+## Refund lifecycle guard and verification design — 25 December 2026
+
+- CI #1513 PASS on commit `74f2ea1b58ae392345fe300ee133f557df778fed`: [workflow](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/51708767293).
+- Admin refund action is now intent-only: `paid_chain_verified` → `refund_pending`; response is `pending_unverified`. Supplied refund TxID/amount/recipient are not persisted. Refund-pending orders are locked; `refunded` remains disabled.
+- This does not implement outgoing refund verification or payment readiness. Next design gate: exact Base native-USDC outgoing Transfer verification tied to original settlement, explicitly approved refund amount/destination, successful receipt, confirmations, duplicate-TxID prevention, and fee accounting. Partial refunds/cumulative caps must be explicit.
+- No payment/refund activity or financial configuration change occurred. Funnel remains zero and independently verified net revenue remains $0.00.
+
+
+## Evening scout — 25 December 2026
+
+- No new qualifying public buyer request, genuine preflight inquiry, paid inquiry, order, completed review or verified settlement found. Current funnel remains zero through net revenue ($0.00).
+- The invited peer's synthetic examples arrived on issue #13 on 17 December. They identified positional JUnit testcase names as a usability limitation after input reordering; fixture labels are not implemented. Feedback is not a buyer lead. No follow-up was sent.
+- Activepieces Golden River Operations now validates as 2 enabled flows and 1 table with no issues. Register: 57 rows, all declined, all NOT_AN_ORDER and NOT_REQUESTED; latest records are automated noise, not buyers. Exact preflight-subject inbox search returned no new message; no owner-approved delivery command found.
+- Latest CI: Test Revenue Machine run 1551 passed on main. Product-code commit `c9e2fc4` also passed Worker deployment, API tests and Pages deployment run 638; payment-page and deployed-product Chromium smoke tests passed. Public-page direct retrieval was inaccessible in this run.
+- Manual payment gate remains closed; exact rail mapping, provider/jurisdiction, independent reconciliation and operational refund controls remain incomplete. x402 stays maintenance-only. No financial or production settings changed.
+
+
+## Current-run correction — 26 December 2026 (22:20 Asia/Tehran)
+
+This section supersedes stale operational/deployment rows above where they conflict with the current check:
+- Latest main source head: a01cd85fa4a12c253ff99f611c4dfbab25fab178, a [skip ci] revert. No push workflow run was returned for this commit. Current main CI status is therefore not verified, not PASS.
+- Public Pages deployment: current tester, checklist and manual payment URLs could not be opened by the web reader. Repository source is present, but the current source-to-public deployment is not independently verified. The older Pages #596 result remains historical evidence only for its recorded commit.
+- Draft PR #85: its reported passing tests are for a separate, unmerged branch and do not establish main or production readiness. Issue #84's intermittent API-test failure remains without a proven root cause.
+- Connected operations: three Golden River flows are enabled/published. Latest intake run on 26 Dec succeeded but ignored a GitHub Issue #18 notification as non-preflight. Register: 57 rows; NEW 0; QUALIFIED 0; VERIFIED_SETTLED 0. Exact preflight-subject Gmail search after 25 Dec returned no threads.
+- Current funnel: permitted explicit buyer requests 0; genuine preflight inquiries 0; qualified conversations 0; paid inquiries 0; accepted orders 0; completed reviews 0; independently verified gross/net settlement $0.00.
+- Current payment gate: manual offer remains inquiry-only; no checkout/address/transfer request. Provider/jurisdiction eligibility, exact approved rail/recipient mapping, operational manual reconciliation and tested refund controls remain incomplete. x402 is maintenance-only; the $0.005 owner-directed reference versus $0.10 repository/page description discrepancy remains unresolved. No settings or funds were changed.
+- Fresh 26 Dec public search found no permission-qualified buyer request. The surfaced 13 Dec JSON-RPC article is technical research only; no outreach or new tutorial was warranted.

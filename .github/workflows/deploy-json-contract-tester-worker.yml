@@ -43,6 +43,14 @@ jobs:
         working-directory: products/json-contract-tester-api
         run: npm install --no-audit --no-fund
 
+      - name: Run migration-backed refund database integration tests
+        working-directory: products/json-contract-tester-api
+        run: npm run test:refund-db
+
+      - name: Run isolated operator JWT security tests
+        working-directory: products/json-contract-tester-api
+        run: npm run test:operator-auth
+
       - name: Run API unit tests
         working-directory: products/json-contract-tester-api
         run: npm test
