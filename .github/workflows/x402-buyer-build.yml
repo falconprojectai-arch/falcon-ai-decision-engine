@@ -73,4 +73,5 @@ jobs:
           grep -q "۰٫۱۰ USDC" dashboard/index.html
           grep -q "مرجع فنی" dashboard/index.html
           grep -q "فقط نگهداری" dashboard/index.html
+          grep -q "صفحه پرداخت مرورگری (متوقف)" dashboard/index.html
           ! grep -q "۰٫۰۰۵ USDC" dashboard/index.html
