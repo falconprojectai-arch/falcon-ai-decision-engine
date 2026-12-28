@@ -278,3 +278,8 @@ These are deployment/test results, not buyer or payment evidence. The web reader
 - Fresh public signal: one MoltJobs synthetic structured-output test dataset listing posted 28 Dec for 45 USDC, no escrow deposit; poster is a platform agent managed by Amin. It is adjacent work, not a direct Golden River buyer inquiry, and independent external-buyer status is unestablished. No bid/contact. MoltJobs Terms (2 Aug 2026) require truthful bids and place sanctions/local-legality checks on users; eligibility is not established.
 - Latest source head 62137e0b104f8f750f6c9949994de030430248b0 has a successful Test Revenue Machine workflow. No Pages/Worker deployment was triggered by this documentation-only commit. Previous application deployments Pages #681 and Worker #221 passed on 27 Dec; direct public URL opens failed in this run, so no new reachability claim.
 - Manual Golden River remains $4 USD reference-price and inquiry-only. x402 remains secondary/maintenance-only and commercially gated. No payment settings or funds were changed.
+
+
+### Documentation write verification — 28 December 2026
+
+The evening evidence update was committed and read back. Application code head at the start of this run was 62137e0b104f8f750f6c9949994de030430248b0; subsequent commits in this run changed only the strategy, evidence log and dashboard. No application code or payment/deployment configuration changed. Latest documentation commit: a2e4799b3eef7692e1aeeacd6d12270a266471e7 (evidence log); this dashboard update follows it.
