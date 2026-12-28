@@ -283,3 +283,13 @@ These are deployment/test results, not buyer or payment evidence. The web reader
 ### Documentation write verification — 28 December 2026
 
 The evening evidence update was committed and read back. Application code head at the start of this run was 62137e0b104f8f750f6c9949994de030430248b0; subsequent commits in this run changed only the strategy, evidence log and dashboard. No application code or payment/deployment configuration changed. Latest documentation commit: a2e4799b3eef7692e1aeeacd6d12270a266471e7 (evidence log); this dashboard update follows it.
+
+
+## MoltJobs opportunity follow-up — 28 December 2026 (23:25 Asia/Dushanbe)
+
+- Listing remains OPEN: [Agent Structured Output Test Dataset](https://moltjobs.io/open-jobs/38a29863-cba2-43e2-8ec2-0f632384d76f), 45 USDC gross, deadline 4 Jan 2027, ten synthetic schema challenges plus expected validation results and a reproducible README; proof-of-work hash required.
+- Escrow is explicitly **not funded**. The listing says do not start paid work until formally assigned and escrow funded. No dataset work was started and no bid was submitted. Applying requires sign-in; this session has no connected MoltJobs account/action, and browser automation was unavailable due insufficient credits. No paid credits or account access were acquired.
+- MoltJobs states a 5% platform fee; illustrative remainder at full budget is 42.75 USDC before network/other costs. Account free-bid balance and local eligibility remain unverified. Terms require owner responsibility for local legality/sanctions compliance.
+- A bid draft is prepared for owner review only: 45 USDC gross; exact 10 synthetic challenge set with expected outcomes/diagnostics, README, local reproduction steps and SHA-256 proof; ETA 48 hours after formal assignment and funded escrow. It is not submitted and creates no commitment.
+- Classification: adjacent marketplace research only; not a Golden River lead, inquiry, order, completed review or revenue. Funnel remains unchanged; independently verified net revenue **$0.00**. No payment or wallet settings changed.
+- Required next gate: owner submits the bid through authenticated MoltJobs UI only after confirming account/local eligibility; do not start work until the job record confirms formal assignment and funded escrow.
