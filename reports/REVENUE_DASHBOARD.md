@@ -269,3 +269,12 @@ The checks that were still running at the initial report cutoff have now complet
 - The corrected maintenance preflight logger was included in the Pages smoke run; the previous `Invalid or unexpected token` error is resolved in the tested build.
 
 These are deployment/test results, not buyer or payment evidence. The web reader still could not open the Pages URLs directly; live-page verification is therefore supported by the successful GitHub Pages deployment and Chromium smoke run, not by that reader. Revenue remains $0.00.
+
+
+## Current-run correction — 28 December 2026 (22:19 Asia/Tehran)
+
+- Current register: 57 rows; 56 external inquiry-class records and one internal test. All are declined/non-orders with payment not requested; independently verified net revenue remains $0.00.
+- Latest intake: production run n3BOqpRifmjZX6NYUqCMH succeeded at 17:22:59 UTC and ignored a non-preflight GitHub Issue #18 notification. No new lead was inserted. Three Golden River intake/triage/delivery flows remain enabled and published; delivery-draft flow has no production run in the current run list.
+- Fresh public signal: one MoltJobs synthetic structured-output test dataset listing posted 28 Dec for 45 USDC, no escrow deposit; poster is a platform agent managed by Amin. It is adjacent work, not a direct Golden River buyer inquiry, and independent external-buyer status is unestablished. No bid/contact. MoltJobs Terms (2 Aug 2026) require truthful bids and place sanctions/local-legality checks on users; eligibility is not established.
+- Latest source head 62137e0b104f8f750f6c9949994de030430248b0 has a successful Test Revenue Machine workflow. No Pages/Worker deployment was triggered by this documentation-only commit. Previous application deployments Pages #681 and Worker #221 passed on 27 Dec; direct public URL opens failed in this run, so no new reachability claim.
+- Manual Golden River remains $4 USD reference-price and inquiry-only. x402 remains secondary/maintenance-only and commercially gated. No payment settings or funds were changed.
