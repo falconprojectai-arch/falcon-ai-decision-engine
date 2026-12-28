@@ -703,3 +703,8 @@ The checks that were still running at the initial report cutoff have now complet
 - The corrected maintenance preflight logger was included in the Pages smoke run; the previous `Invalid or unexpected token` error is resolved in the tested build.
 
 These are deployment/test results, not buyer or payment evidence. The web reader still could not open the Pages URLs directly; live-page verification is therefore supported by the successful GitHub Pages deployment and Chromium smoke run, not by that reader. Revenue remains $0.00.
+
+
+## Adjacent opt-in job signal — 28 December 2026
+
+A fresh public search found two MoltJobs posts dated 25 December: [Public API Documentation Example Validation](https://moltjobs.io/open-jobs/0c41c5d8-11be-4c35-b3ef-6725d49acacf) (60 USDC; five public documented sample request schemas/local fixtures) and [Mock API Error Handling Client](https://moltjobs.io/open-jobs/682ecfc4-4893-4cf7-b332-d2e9bfe9fd0b) (45 USDC; local HTTP error mock and safe retry tests). Both are adjacent paid work, not the existing $4 Golden River review, and both show no escrow deposit. Platform eligibility/terms were not independently established; no application or contact was made. Candidate 1: buyer evidence 3/5, time-to-sale 2/5, zero-cost feasibility 4/5, automation 2/5, support burden 3/5, legal/platform feasibility 0/5 pending verification; therefore blocked and not an active route. Do not start work before formal assignment and funded escrow. Golden River remains the only active route; payment remains inquiry-only. See the dated evidence log entry for source details and the second opportunity.
