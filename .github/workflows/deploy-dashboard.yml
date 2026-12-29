@@ -231,7 +231,7 @@ jobs:
                   assert "فقط نگهداری" in dashboard_body
                   assert "صفحه پرداخت مرورگری (متوقف)" in dashboard_body
                   assert "۰٫۰۰۵ USDC" not in dashboard_body
-                  assert not errors, f"Browser JavaScript errors: {errors}"
+                  assert not errors, f"Preflight page browser errors: {errors}"
                   await browser.close()
 
           asyncio.run(main())
@@ -642,7 +642,16 @@ jobs:
                   browser = await p.chromium.launch()
                   page = await browser.new_page()
                   errors = []
-                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  page.on("pageerror", lambda error: errors.append({
+                      "url": page.url,
+                      "name": getattr(error, "name", "Error"),
+                      "message": str(error),
+                      "stack": getattr(error, "stack", None)
+                  }))
+                  page.on("requestfailed", lambda request: errors.append({
+                      "url": request.url,
+                      "failure": request.failure
+                  }))
                   url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/buyer-test.html"
                   response = await page.goto(url, wait_until="networkidle", timeout=60000)
                   assert response and response.status == 200, f"Buyer status page HTTP {response.status if response else 'none'}"
@@ -657,8 +666,9 @@ jobs:
                   inquiry = await page.request.get(os.environ["PAGES_URL"] + "products/dev-agent-toolbox/payment.html")
                   tester = await page.request.get(os.environ["PAGES_URL"] + "products/json-contract-tester/")
                   assert inquiry.status == 200 and tester.status == 200, "The inquiry and free tester links must resolve"
-                  assert not errors, f"Browser JavaScript errors: {errors}"
+                  assert not errors, f"Buyer page browser errors: {errors}"
 
+                  errors.clear()
                   preflight_url = os.environ["PAGES_URL"] + "products/json-contract-tester-api/payment-preflight.html"
                   preflight_response = await page.goto(preflight_url, wait_until="networkidle", timeout=60000)
                   assert preflight_response and preflight_response.status == 200
