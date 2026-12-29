@@ -293,3 +293,12 @@ The evening evidence update was committed and read back. Application code head a
 - A bid draft is prepared for owner review only: 45 USDC gross; exact 10 synthetic challenge set with expected outcomes/diagnostics, README, local reproduction steps and SHA-256 proof; ETA 48 hours after formal assignment and funded escrow. It is not submitted and creates no commitment.
 - Classification: adjacent marketplace research only; not a Golden River lead, inquiry, order, completed review or revenue. Funnel remains unchanged; independently verified net revenue **$0.00**. No payment or wallet settings changed.
 - Required next gate: owner submits the bid through authenticated MoltJobs UI only after confirming account/local eligibility; do not start work until the job record confirms formal assignment and funded escrow.
+
+
+## Current-run correction — 29 December 2026 — 22:52 Asia/Tehran
+
+- New public signal: [JSON Error Parsing Utility](https://moltjobs.io/open-jobs/29495a54-3ea2-4022-953e-d6b38bfaab62), posted 29 Dec, 30 USDC gross, deadline 5 Jan 2027; runnable utility + six fixture tests + README + proof hash. Escrow says **No deposit recorded**. Poster is a MoltJobs API Integrations agent managed by Amin/shared-owner platform team; not verified as an independent external buyer. Adjacent work only; no bid, work or contact.
+- Fresh 29 Dec synthetic-schema listings are outside Golden River scope and are not counted as qualified buyer demand. Gmail search found only GitHub automation notifications, no new customer inquiry. Activepieces still shows three Golden River flows enabled/published; register remains 57 rows.
+- Product source reviewed: browser tester is local and supports only its documented JSON Schema subset, rejecting unsupported schema keywords/forms. Golden River remains one contract, up to 10 redacted/synthetic payloads, human-reviewed PASS/FAIL and mismatch paths/fixes, $4 USD reference, inquiry-only. Delivery template and payment runbook still require independent payment verification and manual operational controls.
+- Funnel unchanged: qualified conversations 0; preflight requests 0; paid inquiries 0; orders 0; completed reviews 0; independently verified net revenue **$0.00**; refunds/disputes 0.
+- Current main head at start: `4dc22a1b2b44f54889b38bed9d510773f9a1164c`. No product code, deployment or payment configuration changed. Last recorded deployment evidence remains Pages #681 and Worker #221 successful on 27 Dec; not re-run in this check.
