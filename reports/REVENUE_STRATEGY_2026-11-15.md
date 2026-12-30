@@ -1,5 +1,7 @@
 # Revenue strategy reset — 15 November 2026
 
+> **Status correction — 30 December 2026:** The latest evidence log records an owner instruction to keep the separate x402 API at $0.005 USDC/batch and maintenance-only, while this strategy text and current public source still state $0.10 USDC/batch. This discrepancy has not been resolved in this run. Do not change Worker/payment configuration, promote the API, direct customers to it, or treat an unpaid 402 challenge as revenue. The Golden River manual review remains the primary first-dollar route and inquiry-only.
+
 > **Status correction — 25 December 2026:**
 > The assertion-only manual admin settlement API has been hardened in source: manual `paid_manually_verified` and `refunded` transitions are blocked, and `refund_pending` requires an order already independently marked `paid_chain_verified`. Regression CI is pending. This does not enable manual payments or clear payment gates.
 >
