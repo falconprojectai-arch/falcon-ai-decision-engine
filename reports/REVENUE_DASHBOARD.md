@@ -1,5 +1,18 @@
 # Revenue dashboard — Golden River
 
+Last verified: 30 December 2026 (evening public-demand scan, primary Gmail intake search, repository strategy/funnel/product/payment review, and current GitHub Actions evidence). Activepieces live table/flow status could not be re-read in this run because its connector returned a linked-account error; historical counts are not re-certified here.
+
+## Current-run verification — 30 December 2026
+
+- Public demand: no explicit, permission-qualified buyer request for the bounded Golden River review identified. The 30 Dec repository demand scout (Issue #50) also reports no qualifying unanswered technical-pain signals in its 14-day Stack Overflow scan.
+- Gmail: primary inbox search after 27 Dec returned 24 matching threads, all GitHub automation/CI notifications; no Golden River preflight inquiry was found. Activepieces register/flow state was not re-verified because its connector returned a linked-account error.
+- Agensi: API Contract Diagnostic Pro remains live and security-approved at $4; creator dashboard reports 0 uses and 0 reviews. This is listing visibility, not buyer conversion.
+- CI: Test Revenue Machine run #1656 succeeded on main commit 17c1af1e370ce2c017aafe652ce14413b79ffe6c on 30 Dec. API, Python and JUnit test steps passed.
+- Deployment: latest identified Pages deployment #681 and Worker deployment #221 succeeded on 27 Dec. No later main-branch Pages or Worker deployment was found in the inspected recent push-run window. Direct public Pages URL reads failed in this run, so no new live reachability claim is made.
+- Payment: manual $4 offer remains inquiry-only. Separate x402 API remains maintenance-only and commercially gated. Repository strategy and public source still show $0.10 USDC/batch, while the latest evidence-log owner instruction says $0.005/batch; this discrepancy remains unresolved. Do not promote or direct customers to the API, and do not change its configuration.
+- Funnel remains unchanged: no verified buyer conversation, inquiry, order, completed review or settlement established in this run. Independently verified net revenue remains $0.00.
+
+
 Last verified: 27 December 2026 (source, intake, demand scan and latest CI/deployment evidence; Pages verification pending), repository source and latest available Actions evidence (repository, connected intake, public demand and deployed-page verification)
 
 ## First-dollar strategy
