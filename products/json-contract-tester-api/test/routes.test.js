@@ -88,6 +88,10 @@ test('OpenAPI documents x402 checkout and the fail-closed configuration fallback
   assert.equal(paths.head.responses['503'].description, 'Payments are disabled or receiver configuration is invalid.');
   assert.equal(paths.post.responses['402'].description, 'x402 payment required; no payment has been made.');
   assert.equal(paths.post.responses['503'].description, 'Payments are disabled or receiver configuration is invalid.');
+  assert.equal(body.info.description.includes('$0.10 USDC per batch'), true);
+  assert.equal(paths.post['x-price-usdc-per-batch'], '0.10');
+  assert.equal(paths.post['x-payment-network'], 'eip155:8453');
+  assert.equal(paths.post['x-payment-asset'], '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913');
   assert.equal(paths.post['x-payment-info'], undefined);
   assert.equal(paths.post['x-payment-required'], undefined);
   assert.doesNotMatch(JSON.stringify(body), /0\\.005|PAYMENT-REQUIRED|x-payment-info/);
