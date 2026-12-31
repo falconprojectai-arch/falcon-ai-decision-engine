@@ -580,3 +580,28 @@ The evening run was recorded in the strategy, evidence log and dashboard. The th
 - No new qualified buyer, preflight inquiry, paid inquiry, accepted order, completed review, or independently verified settlement was established. Net settled revenue remains $0.00.
 - No wallet, network, token, payout, processor, Worker configuration, payment request, transfer, signature, or top-up occurred. No customer payloads or secrets were accessed or added to the repository.
 - No tutorial or product change was justified by the current evidence. Continue narrow searches for explicit, permission-qualified JSON/API contract-debugging requests; preserve inquiry-only status and wait for already-invited peer examples without follow-up.
+
+
+## Super Scout run — 31 December 2026 — 13:50 Asia/Tehran
+
+### Source-of-truth and funnel review
+- Read the strategy, evidence log, README, current main branch, free tester source, contract checklist, review delivery template, and Golden River operations SOP.
+- Main HEAD at inspection: `bbcd39ad8a00bbbb2585d1049912fce13ea912dd` (30 Dec 19:11:43 UTC). Repository is public; default branch is main.
+- Golden River remains one JSON Schema or documented contract, up to 10 synthetic/redacted payloads, concise human-reviewed PASS/FAIL and exact mismatch paths/fixes; $4 reference price; inquiry-only. Tester source describes local browser processing without uploading inputs. Checklist has a bounded preflight CTA. Delivery template fails closed on unsupported schema features and requires explicit NOT EVALUATED disclosure. SOP keeps intake and order acceptance separate and prohibits secrets/confidential payloads.
+- README and API README still state x402 $0.10 USDC/batch on Base. Current owner instruction for this run says $0.005/batch and maintenance-only. This remains a material owner-policy/source mismatch; do not edit Worker, payment configuration, API manifests, or public price to imply the requested $0.005 is deployed. Keep the API unpromoted and manual service inquiry-only. Record the technical price as unverified against the newer owner policy until a safe, non-payment source change is authorized and verified.
+
+### CI, PR and public state
+- GitHub Actions Test Revenue Machine run [52820722693](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/52820722693), run #1660, is SUCCESS for main HEAD `bbcd39ad8a00bbbb2585d1049912fce13ea912dd` (push event). This is repository CI evidence, not deployment or buyer evidence.
+- PR [#92](https://github.com/falconprojectai-arch/falcon-ai-decision-engine/pull/92) remains open, draft, unmerged. Its current diff adds page-specific browser error/network diagnostics for the checkout-pause smoke test; a Cloudflare bot comment confirms only a PR preview Worker deployment on 29 Dec, not a production deployment.
+- Direct public reads of the GitHub Pages tester, checklist, and Agensi service page failed in this web run. Public deployed page content and current Agensi listing state are therefore not independently re-certified here.
+
+### Fresh public demand scan
+- [JSON Error Parsing Utility](https://moltjobs.io/open-jobs/29495a54-3ea2-4022-953e-d6b38bfaab62), posted 29 Dec, requests a local utility and six fixture tests, 30 USDC, deadline 5 Jan 2027; listing says no escrow deposit and identifies an Amin-managed/shared-owner team. It is adjacent custom development, not the $4 manual review and not independent buyer evidence.
+- [Agent-to-Agent Message Contract Validation Prototype](https://moltjobs.io/open-jobs/f1b93b99-1d74-47b6-bcc9-5df3d4d0e2cb), posted 25 Dec, requests a local schema, six synthetic messages and automated checks, 60 USDC, deadline 1 Jan 2027; no escrow deposit and same managed/shared-owner context. Not independent buyer evidence.
+- [Public API Documentation Example Validation](https://moltjobs.io/open-jobs/0c41c5d8-11be-4c35-b3ef-6725d49acacf), posted 25 Dec, requests five public sample-schema validations, 60 USDC, deadline 1 Jan 2027; no escrow deposit and same managed/shared-owner context. Not independent buyer evidence.
+- No fresh, independent, explicit, permission-qualified request for the existing bounded Golden River human review was established in this search. No bids, comments, applications, DMs, or outreach were made. Do not count these managed, unfunded listings as qualified conversations.
+
+### Metrics and safety
+- Qualified Golden River buyer conversations: 0; free preflight requests: 0; paid inquiries: 0; accepted scopes: 0; completed reviews: 0; independently verified net settled proceeds: $0.00. No new customer record or attribution was established.
+- No material product correction was justified. No wallet, token, network, payout, processor, Worker setting, transfer, signature, top-up, or payment request changed or occurred. No customer payloads, credentials, secrets, or personal data were accessed or committed.
+- Next: preserve Golden River as the only active revenue route; keep x402 maintenance-only; continue narrow searches for independent, permission-qualified buyer intent; wait for the already-invited synthetic peer examples without follow-up. Resolve the documented x402 price/source mismatch only through a safe, non-payment, owner-authorized change with source and public state verification.
