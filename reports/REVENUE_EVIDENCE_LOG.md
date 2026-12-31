@@ -605,3 +605,32 @@ The evening run was recorded in the strategy, evidence log and dashboard. The th
 - Qualified Golden River buyer conversations: 0; free preflight requests: 0; paid inquiries: 0; accepted scopes: 0; completed reviews: 0; independently verified net settled proceeds: $0.00. No new customer record or attribution was established.
 - No material product correction was justified. No wallet, token, network, payout, processor, Worker setting, transfer, signature, top-up, or payment request changed or occurred. No customer payloads, credentials, secrets, or personal data were accessed or committed.
 - Next: preserve Golden River as the only active revenue route; keep x402 maintenance-only; continue narrow searches for independent, permission-qualified buyer intent; wait for the already-invited synthetic peer examples without follow-up. Resolve the documented x402 price/source mismatch only through a safe, non-payment, owner-authorized change with source and public state verification.
+
+
+## Public demand, operations and deployment check — 31 December 2026
+
+### Public demand scan
+Fresh web searches for recent explicit requests to purchase or hire JSON/API contract debugging returned tutorial and learning content, not permission-qualified buyer requests. Reviewed and excluded:
+- NextWork API Incident Lab, https://nextwork.ai/projects/4ca9b3e1-cb52-4b56-83d2-d97ae15ce61f — guided learning exercise, not a service request.
+- OpenAI Codex issue #49834, https://github.com/openai/codex/issues/49834 — technical bug report about JSON parsing; no request to hire or buy a review.
+- KitSlick guide, https://kitslick.com/guides/debug-json-api-responses/ — tutorial published 24 November 2026, not buyer intent.
+No external replies, outreach, DMs, bids, or submissions were made.
+
+### Activepieces / intake verification
+- Three Golden River-related Gmail flows are ENABLED and published: Free Preflight Lead Intake (JgUnLhVljtsan4Rpnyz2P), Owner-Approved Report Delivery Draft (9LgYoJxheWdoIbipMpCQ8), and JSON Contract Tester Email Triage (2nC38xtCRn8lHCq3zM8Qh). Three unrelated scheduled flows remain disabled.
+- Golden River Inquiry and Order Register has 57 records: 1 INTERNAL_TEST and 56 EXTERNAL_INQUIRY. Every row is declined, not an order, and payment not requested. Latest register timestamp is 23 December 2026.
+- Six latest production runs of the preflight intake flow shown in this check succeeded on 31 December. These are automation runs only, not buyer events.
+- Agent Registry: SALES-001 READY / DRAFT_AND_RECOMMEND / $0 spend; FIN-001 READY / RESEARCH_ONLY / $0 spend; CEO-001 BLOCKED; FACTORY-001 PLANNED.
+
+### Repository and deployment verification
+- Main HEAD: 6aca314745245e98d20d611dd572a389b25d4d0b, committed 31 December 2026 10:20:51 UTC.
+- Test Revenue Machine run #1662 succeeded on main HEAD at 10:20:54 UTC: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/52947084531
+- Test Revenue Machine run #1663 succeeded on branch fix/openapi-price-metadata at cd6df5b; it is not main: https://github.com/falconprojectai-arch/falcon-ai-decision-engine/actions/runs/53005596920
+- Latest successful dashboard deployment #681 and Worker deployment #221 both ran 27 December on f218c19c2168cc4ba1c27416a05c16fb520e8fe9. No newer successful deployment was found in the inspected recent run window. Main HEAD is therefore not confirmed deployed.
+
+### Product and payment state
+- Rechecked the JSON Contract Tester README and source, Golden River payment page, preflight script, review report template, operations SOP, payment security gate, and payment runbook.
+- Browser tester is local-first and validates a documented subset of JSON Schema; it does not claim full specification support.
+- Manual service remains $4 reference price and inquiry-only. Preflight opens a mailto draft; the prospect must review and send it.
+- Manual payment gate remains CLOSED. API source/README state $0.10 USDC per batch on Base; owner operating instruction says keep API maintenance-only at $0.005. Discrepancy remains unresolved; no config, wallet, rail, or payout changes made.
+- No order, completed review, payment request, or settlement. Verified net revenue remains $0.00.
