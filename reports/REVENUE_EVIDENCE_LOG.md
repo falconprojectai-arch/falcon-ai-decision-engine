@@ -656,3 +656,29 @@ No external replies, outreach, DMs, bids, or submissions were made.
 - Qualified Golden River buyer conversations: 0; free preflight requests: 0; paid inquiries: 0; accepted scopes: 0; completed reviews: 0; independently verified net settled proceeds: $0.00.
 - No customer data, secrets, credentials, or personal data accessed or committed. No payment request, transfer, signature, top-up, or settings change occurred.
 - Next: preserve Golden River as the only active route; maintain inquiry-only payment; leave x402 maintenance-only at owner-policy reference $0.005 while treating deployed/source price as unverified and inconsistent; wait for already-invited peer examples without follow-up; continue narrow independent buyer-intent searches.
+
+
+## Evening scout follow-up — 1 January 2027
+
+### Fresh public demand check
+- Re-ran public searches for explicit JSON/API contract-debugging, JSON Schema validation, payload mismatch and API response troubleshooting buyer requests. No new independent, permission-qualified buyer request matching the bounded Golden River review was established.
+- [Freelancer JSON jobs](https://www.freelancer.com/jobs/json), checked 1 Jan 2027, lists five open projects. The closest adjacent buyer brief is [One-Off SQL to REST Migration](https://www.freelancer.com/jobs/json): verified, five days remaining, asks for SQL Server stored-procedure/SSIS migration to REST with JSON and error logging; the page showed 167 bids and a $387 average bid. This is a broad SSIS/database integration implementation, not a one-contract/up-to-10-payload diagnostic; it is not qualified for Golden River and no bid or contact was made. Other listed projects are also outside the bounded offer.
+- [Public API Documentation Example Validation](https://moltjobs.io/open-jobs/0c41c5d8-11be-4c35-b3ef-6725d49acacf) was rechecked on 1 Jan: the page now says closed to applications and its original status is CANCELLED. Its original brief was Amin-managed, had no escrow deposit, and is not evidence of an independent external buyer. No application or work was started.
+- Search results on agent/service directories included seller offers, not buyer requests; they were excluded. No replies, pitches, DMs, applications, or tutorial publication were made.
+
+### Connected operations and funnel
+- Activepieces project was rechecked. Three Golden River Gmail flows remain ENABLED and published: Free Preflight Lead Intake, Owner-Approved Report Delivery Draft, and JSON Contract Tester Email Triage. The latest intake production run on 1 Jan at 15:42:55 UTC succeeded but explicitly ignored a GitHub Issue #18 notification (isPreflightForm=false, ignore=true); it did not create a buyer inquiry. The delivery-draft flow has no production runs in its current run history; triage's latest listed production runs remain 27 Dec.
+- Golden River Inquiry and Order Register remains 57 records. Current filtered checks: QUALIFIED inquiries = 0; PAID_ORDER records = 0; VERIFIED_SETTLED payment records = 0. The latest existing record remains dated 23 Dec 2026. Workflow success is not buyer activity.
+- Gmail connector search for mail after 30 Dec could not run because the connector returned link_id must identify an eligible linked account; inbox absence is therefore not asserted from Gmail in this run. Activepieces' latest intake trigger was inspected separately and was a non-preflight GitHub notification.
+
+### Source, test and deployment state
+- Current main HEAD: 3aceeadd9f0dbfe0ed4fc4d0e51e6153612b827d, committed 1 Jan 2027 10:08:25 UTC. Test Revenue Machine run #1667 passed on this exact HEAD. Daily Public Demand Scout run #24 and Scheduled Market Discovery run #168 also completed successfully on this HEAD; these are automation/CI evidence, not buyer or revenue evidence.
+- Rechecked browser tester README/source: local-first, documented JSON Schema subset only; unsupported schema features are rejected before evaluation. Rechecked the review report template: it requires redacted/synthetic samples, exact JSON Pointer/schema locations, explicit unsupported-feature disclosures, and a bounded non-security-review conclusion.
+- Rechecked the manual service page and preflight: $4 USD is a reference price only; inquiry-only; no checkout/address/transfer instructions. The form opens a mailto draft and the prospect must review and send it. Payment Security Gate remains CLOSED. Refund runbook says the refund service is internal only, with no exposed route, no approved independent RPC providers, and no operational refund workflow.
+- x402 remains maintenance-only under owner policy at $0.005/batch; checked-in API README/OpenAPI still state $0.10/batch on Base. This is an unresolved source/policy discrepancy, not a verified live price. No wallet, network, payout, processor, Worker, payment, or checkout setting was changed.
+- Latest successful Pages deployment #681 and Worker deployment #221 remain the last recorded successful deployments (27 Dec 2026 on f218c19). No newer deployment run appeared in the latest Actions run window; current main HEAD is not claimed as deployed.
+
+### Metrics and decision
+- Qualified Golden River buyer conversations: 0; free preflight requests: 0; paid inquiries: 0; accepted scopes/orders: 0; completed reviews: 0; independently verified net settled revenue: $0.00.
+- No customer data, secrets, credentials, or personal data accessed or committed. No payment request, transfer, signature, top-up, or settings change occurred.
+- Keep Golden River as the only active first-dollar route, $4 reference-price and inquiry-only. No new product, broad outreach, marketplace bid, or tutorial is justified by this scan.
