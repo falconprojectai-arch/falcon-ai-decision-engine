@@ -200,7 +200,7 @@ const openApiDocument = {
   info: {
     title: 'JSON Contract Tester API',
     version: '0.1.0',
-    description: serviceDescription
+    description: `${serviceDescription} Machine API reference price: $0.10 USDC per batch on Base Mainnet (eip155:8453).`
   },
   servers: [{ url: 'https://json-contract-tester-api.falcon-project-ai.workers.dev' }],
   paths: {
@@ -240,7 +240,10 @@ const openApiDocument = {
       post: {
         operationId: 'validateJsonBatch',
         summary: 'Validate JSON Schema for AI outputs, API responses, and webhook payloads',
-        description: serviceDescription,
+        description: `${serviceDescription} Price: $0.10 USDC per batch on Base Mainnet (eip155:8453).`,
+        'x-price-usdc-per-batch': '0.10',
+        'x-payment-network': 'eip155:8453',
+        'x-payment-asset': '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
         tags: ['json-schema-validation', 'json-validation', 'api-response-validation', 'ai-agent-output', 'structured-output', 'webhook-validation', 'contract-testing', 'regression-testing'],
                 requestBody: {
           required: true,
