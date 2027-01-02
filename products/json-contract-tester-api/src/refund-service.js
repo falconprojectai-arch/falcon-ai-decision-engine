@@ -11,7 +11,7 @@ export function usdcToBaseUnits(value) {
   const [whole, fraction = ''] = value.split('.');
   try {
     const units = BigInt(whole) * 1000000n + BigInt((fraction + '000000').slice(0, 6));
-    return units > 0n ? units.toString() : null;
+    return units > 0n && units.toString().length <= 18 ? units.toString() : null;
   } catch {
     return null;
   }
@@ -55,7 +55,9 @@ export async function reconcileAndRecordRefund({
     return fail('original_settlement_evidence_invalid');
   }
   const originalUnits = usdcToBaseUnits(String(order.received_amount_usdc || ''));
-  if (!originalUnits) return fail('original_settlement_amount_invalid');
+  if (!originalUnits || String(order.original_settlement_amount_base_units || '') !== originalUnits) {
+    return fail('original_settlement_amount_invalid');
+  }
 
   const approvalRow = await db.prepare(
     'SELECT * FROM refund_approvals WHERE approval_id = ? AND order_id = ?'
@@ -76,12 +78,15 @@ export async function reconcileAndRecordRefund({
   let priorUnits = 0n;
   try {
     for (const item of priorRefunds) {
-      if (typeof item.amountBaseUnits !== 'string' || !/^\d+$/.test(item.amountBaseUnits)) {
+      if (typeof item.amountBaseUnits !== 'string' || !/^[1-9]\d{0,17}$/.test(item.amountBaseUnits)) {
         return fail('refund_history_invalid');
       }
       priorUnits += BigInt(item.amountBaseUnits);
     }
-    const approvedUnits = BigInt(String(approvalRow.amount_base_units));
+    if (typeof approvalRow.amount_base_units !== 'string' || !/^[1-9]\d{0,17}$/.test(approvalRow.amount_base_units)) {
+      return fail('refund_approval_amount_invalid');
+    }
+    const approvedUnits = BigInt(approvalRow.amount_base_units);
     const remainingUnits = BigInt(originalUnits) - priorUnits;
     if (approvedUnits <= 0n || remainingUnits <= 0n || approvedUnits > remainingUnits) {
       return fail('refund_approval_amount_exceeds_remaining_settlement');
@@ -126,6 +131,9 @@ export async function reconcileAndRecordRefund({
   if (!checked.verified) return fail(checked.reason);
 
   const evidence = checked.evidence;
+  const finalStatus = BigInt(priorUnits) + BigInt(evidence.amountBaseUnits) === BigInt(originalUnits)
+    ? 'refunded'
+    : 'partial_refunded';
   const timestamp = now();
   const refundId = crypto.randomUUID();
   const eventId = crypto.randomUUID();
@@ -157,12 +165,12 @@ export async function reconcileAndRecordRefund({
     db.prepare(
       "INSERT INTO order_events (event_id,order_id,event_type,previous_status,new_status,actor,details_json,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?)"
     ).bind(
-      eventId, orderId, 'refund_chain_verified', 'refund_recording', 'refunded',
+      eventId, orderId, 'refund_chain_verified', 'refund_recording', finalStatus,
       'refund_reconciler', JSON.stringify(details), timestamp, refundId, orderId
     ),
     db.prepare(
-      "UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ? AND status = 'refund_recording' AND EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?) AND EXISTS (SELECT 1 FROM order_events WHERE event_id = ? AND order_id = ?)"
-    ).bind(timestamp, orderId, refundId, orderId, eventId, orderId)
+      "UPDATE orders SET status = ?, updated_at = ? WHERE id = ? AND status = 'refund_recording' AND EXISTS (SELECT 1 FROM verified_refunds WHERE refund_id = ? AND order_id = ?) AND EXISTS (SELECT 1 FROM order_events WHERE event_id = ? AND order_id = ?)"
+    ).bind(finalStatus, timestamp, orderId, refundId, orderId, eventId, orderId)
   ]);
 
   const changes = Array.isArray(results)
@@ -179,5 +187,5 @@ export async function reconcileAndRecordRefund({
     // The SQL finalization trigger rejects partial evidence/audit writes.
     throw new Error('refund_recording_transaction_incomplete');
   }
-  return { recorded: true, status: 'refunded', refundId, evidence };
+  return { recorded: true, status: finalStatus, refundId, evidence };
 }

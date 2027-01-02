@@ -10,6 +10,8 @@ test('converts USDC to exact six-decimal base units without floating point', () 
   assert.equal(usdcToBaseUnits('1.0000001'), null);
   assert.equal(usdcToBaseUnits('1e-2'), null);
   assert.equal(usdcToBaseUnits('-1'), null);
+  assert.equal(usdcToBaseUnits('999999999999.999999'), '999999999999999999');
+  assert.equal(usdcToBaseUnits('1000000000000'), null);
 });
 
 test('refuses to reconcile an order unless it is already refund_pending', async () => {
@@ -82,7 +84,7 @@ test('records only a synthetic independently verified refund through one D1 batc
   const order = {
     id: 'order-1', status: 'refund_pending', network: 'eip155:8453',
     token_contract: token, tx_hash: originalHash, recipient: receiver,
-    payer_address: payer, received_amount_usdc: '0.10'
+    payer_address: payer, received_amount_usdc: '0.10', original_settlement_amount_base_units: '100000'
   };
   const approval = {
     approval_id: 'approval-1', order_id: 'order-1',
@@ -118,13 +120,13 @@ test('records only a synthetic independently verified refund through one D1 batc
     now: () => '2026-12-25T12:00:00.000Z'
   });
   assert.equal(result.recorded, true);
-  assert.equal(result.status, 'refunded');
+  assert.equal(result.status, 'partial_refunded');
   assert.equal(result.evidence.amountBaseUnits, '50000');
   assert.equal(prepared.length, 4);
   assert.match(prepared[0].sql, /UPDATE orders SET status = 'refund_recording'/);
   assert.match(prepared[1].sql, /INSERT INTO verified_refunds/);
   assert.match(prepared[2].sql, /INSERT INTO order_events/);
-  assert.match(prepared[3].sql, /UPDATE orders SET status = 'refunded'/);
+  assert.match(prepared[3].sql, /UPDATE orders SET status = \?/);
 });
 
 
@@ -135,7 +137,7 @@ test('rejects a partial amount unless the immutable approval explicitly permits 
     tx_hash: '0x' + 'd'.repeat(64),
     recipient: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     payer_address: '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    received_amount_usdc: '0.10'
+    received_amount_usdc: '0.10', original_settlement_amount_base_units: '100000'
   };
   const approval = {
     approval_id: 'approval-1', order_id: 'order-1',
